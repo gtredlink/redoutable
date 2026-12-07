@@ -1,5 +1,8 @@
 # REDOUTABLE (`v0.1.0`)
 
+> **Try it online (work in progress):** [website](https://gtredlink.github.io/) · [browser simulator](https://gtredlink.github.io/sim/?fw=redoutable) · [downloads](https://gtredlink.github.io/#firmwares) · [native simulator](https://gtredlink.github.io/#natif)
+
+
 **Standalone "Live-Coding by Blocks" custom firmware for the M-VAVE FM-1** (AC7911 / pi32v2), inspired by **Strudel / TidalCycles**, **Sonic Pi**, **FoxDot**, **MusicLab**, and **Loopmaster** — fully playable without a computer keyboard using all **14 buttons**, the **4 knobs (`K1–K4`)**, and the **27-key mini-keyboard** of the FM-1.
 
 > **AI Transparency:** This firmware (pure C++11 cycle engine, 32-voice synth + stereo delay/FX/LFO, 240×240 Canvas UI, built-in bilingual ROM help, and documentation) is **vibecoded with Gemini Neon** on top of the open-source Felucca BSP.
