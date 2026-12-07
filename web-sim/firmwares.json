@@ -1,0 +1,15 @@
+{
+  "note": "REDOUTABLE local FM-1 hardware WASM simulator (build.sh updates redoutable-current.fwsc)",
+  "default": "redoutable",
+  "firmwares": [
+    {
+      "id": "redoutable",
+      "name": "REDOUTABLE",
+      "version": "0.0.1",
+      "author": "gtredlink",
+      "license": "GPL-3.0",
+      "about": "REDOUTABLE v0.0.1 — Live-coding par blocs & cycles pour M-VAVE FM-1 (Strudel / FoxDot / Sonic Pi / MusicLab) avec aide ROM EN/FR.",
+      "package": "./redoutable-current.fwsc"
+    }
+  ]
+}
