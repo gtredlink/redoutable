@@ -21,9 +21,9 @@ struct red_dbg {
 
 static uint8_t safe_mode;
 
-/* MIDI Out gate tracker (Ch 1..4) for clean Note Offs */
-static int8_t  g_midi_note[RED_NUM_TRACKS] = {-1, -1, -1, -1};
-static int32_t g_midi_rem[RED_NUM_TRACKS]  = {0, 0, 0, 0};
+/* MIDI Out gate tracker (Ch 1..8) for clean Note Offs */
+static int8_t  g_midi_note[RED_NUM_TRACKS] = {-1, -1, -1, -1, -1, -1, -1, -1};
+static int32_t g_midi_rem[RED_NUM_TRACKS]  = {0, 0, 0, 0, 0, 0, 0, 0};
 
 static inline uint8_t drum_to_gm_midi(int8_t d)
 {
@@ -66,7 +66,7 @@ static void render_block(int32_t *o)
             if (g_midi_note[t] >= 0) {
                 plat_midi_out(0x08u | ((uint32_t)(0x80u | t) << 8) | ((uint32_t)g_midi_note[t] << 16));
             }
-            uint8_t mnote = (t == 3u) ? drum_to_gm_midi(ev[i].pitch) : (uint8_t)ev[i].pitch;
+            uint8_t mnote = ((t & 3u) == 3u) ? drum_to_gm_midi(ev[i].pitch) : (uint8_t)ev[i].pitch;
             plat_midi_out(0x09u | ((uint32_t)(0x90u | t) << 8) |
                           ((uint32_t)mnote << 16) | ((uint32_t)ev[i].velocity << 24));
             g_midi_note[t] = (int8_t)mnote;
@@ -74,6 +74,11 @@ static void render_block(int32_t *o)
         }
     }
 
+    {
+        red_lfo_cfg_t lfo;
+        red_lfo_get(&lfo);
+        red_synth_set_lfo(lfo.target, red_lfo_value());
+    }
     red_synth_render(o, HALF_FRAMES, master_q12, (float)FS);
 
 #if FELUCCA_UAC
@@ -244,6 +249,16 @@ static void fm1_main(void)
     fm1_delay_ms(30);
     if ((fm1_in.buttons & 3u) == 3u)
         panel_setup();
+
+    /* Boot Splashscreen: Le Redoutable SNLE + Sonar + Version (~1.1 s, skippable on any button) */
+    ui_draw_splash();
+    {
+        uint32_t t_sp = fm1_ms;
+        while (fm1_ms - t_sp < 1100u) {
+            fm1_wdt_feed();
+            if (fm1_in.buttons && (fm1_ms - t_sp > 200u)) break;
+        }
+    }
     ui_init();
 
     for (;;) {
