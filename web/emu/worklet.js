@@ -44,7 +44,9 @@ class Redoutable extends AudioWorkletProcessor {
       this.sentWrites = this.ex.web_store_writes();
       this.ex.web_master(m.master ?? 4096);
       this.ex.web_boot();
-      if (m.pack) this.ex.web_start_pack(m.pack | 0);
+      const saved = m.store && Object.values(m.store).some((b) => b && b.byteLength);
+      if (saved) this.ex.web_resume();
+      else if (m.pack) this.ex.web_start_pack(m.pack | 0);
       this.port.postMessage({ type: "ready" });
     } else if (!this.ex) {
       return;
@@ -65,6 +67,7 @@ class Redoutable extends AudioWorkletProcessor {
     const ex = this.ex;
     const blits = ex.web_blits();
     const msg = { type: "frame", buttons: ex.web_lit_buttons() >>> 0, keys: ex.web_lit_keys() >>> 0,
+                  pack: ex.web_active_pack(), playing: ex.web_playing(),
                   levels: Array.from(new Uint8Array(this.mem.buffer, ex.web_btn_levels(), 14)),
                   keyLevels: Array.from(new Uint8Array(this.mem.buffer, ex.web_key_levels(), 27)) };
     if (this.frames >= 44100) {

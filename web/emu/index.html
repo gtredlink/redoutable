@@ -601,7 +601,7 @@ PACKS.forEach((name, i) => {
 packSel.value = "1";
 packSel.addEventListener("change", () => {
   const p = Number(packSel.value);
-  playing = p !== 0 ? true : playing;
+  playing = true;
   send({ type: "pack", pack: p });
   setStatus();
 });
@@ -611,7 +611,8 @@ const status = document.getElementById("status"), cpu = document.getElementById(
 function setStatus() {
   if (!node) { status.textContent = "Off"; return; }
   const p = Number(packSel.value);
-  status.textContent = `${PACKS[p]} · ${p === 0 ? "playing (blank)" : "playing"}`;
+  const name = p === 0 ? "INIT (blank)" : PACKS[p];
+  status.textContent = `${name} · ${playing ? "playing" : "stopped"}`;
 }
 async function switchOn() {
   const go = document.getElementById("go");
@@ -634,6 +635,7 @@ async function switchOn() {
         else if (m.type === "frame") {
           if (m.fb) drawScreen(m.fb);
           drawLights(m.buttons, m.keys, m.levels, m.keyLevels);
+          if (m.pack !== undefined) { packSel.value = String(m.pack); playing = !!m.playing; setStatus(); }
           if (m.load !== undefined) cpu.textContent = `${m.load}% of this computer`;
           if (m.store) saveStore(m.store);
         }

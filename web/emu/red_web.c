@@ -70,6 +70,9 @@ __attribute__((used, visibility("default"))) void web_start_pack(uint32_t pack)
         red_engine_set_playing(1);
     }
 }
+__attribute__((used, visibility("default"))) void web_resume(void) { red_engine_set_playing(1); }
+__attribute__((used, visibility("default"))) uint32_t web_active_pack(void) { return red_pack_get_active(); }
+__attribute__((used, visibility("default"))) uint32_t web_playing(void) { return red_engine_is_playing() ? 1u : 0u; }
 __attribute__((used, visibility("default"))) uint32_t web_num_packs(void) { return RED_NUM_PACKS; }
 __attribute__((used, visibility("default"))) const char *web_pack_name(uint32_t pack)
 {
