@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redoutable · native FM-1 demo</title>
+<meta name="description" content="Redoutable, the live-coding groovebox firmware for the M-VAVE FM-1, running natively in your browser in WebAssembly.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Redoutable · native FM-1 demo">
+<meta property="og:description" content="The live-coding groovebox for the M-VAVE FM-1, in WebAssembly. Eight tracks, 64 voices, 24 genre packs.">
+<meta property="og:url" content="https://gtredlink.github.io/redoutable-demo/">
+<meta property="og:image" content="https://gtredlink.github.io/assets/img/redoutable/main.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #070b11; --panel: #10161e; --line: rgba(150, 182, 205, .16); --line-strong: rgba(150, 182, 205, .32);
+    --ink: #eef5f7; --muted: #9fb0be; --faint: #70828f;
+    --accent: #40d4f8; --accent-2: #63c7ff; --lit: #40d4f8; --key-lit: #40d4f8;
+    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body { font: 400 15px/1.55 "Inter Tight", "Helvetica Neue", Arial, sans-serif; padding: 0 12px 28px; }
+  main { max-width: 1000px; margin: 0 auto; }
+  a { color: var(--accent); }
+  .top {
+    max-width: 960px; margin: 0 auto; padding: 14px 6px 10px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+    font: 500 11px/1.4 var(--mono); color: var(--faint);
+  }
+  .badge { color: var(--accent); letter-spacing: .12em; text-transform: uppercase; }
+  .sub { color: var(--faint); }
+  .top a { margin-left: auto; text-decoration: none; }
+  .top a:hover { text-decoration: underline; }
+  .device {
+    position: relative; width: 100%; max-width: 960px; margin: 0 auto;
+    aspect-ratio: 1000 / 640; filter: drop-shadow(0 20px 40px rgba(0, 0, 0, .55));
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
+  }
+  .device svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .device canvas {
+    position: absolute; left: 31.8%; top: 9.6875%; width: 20%; height: 31.25%;
+    image-rendering: pixelated; background: #000; border-radius: 2px;
+  }
+  .hit { position: absolute; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 12px; }
+  .hit.knob { cursor: ns-resize; border-radius: 50%; }
+  .hit:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .hit:hover { background: rgba(64, 212, 248, .08); box-shadow: inset 0 0 0 1px rgba(64, 212, 248, .35); }
+  .hit:active { background: rgba(64, 212, 248, .15); }
+  .hit.latched { background: rgba(255, 198, 64, .08); box-shadow: inset 0 0 0 2px rgba(255, 198, 64, .65); }
+  .lit .btnface { fill: var(--accent); }
+  .lit .legend, .lit .job { fill: #041411 !important; }
+  .held .btnface { stroke: var(--accent); stroke-width: 3; }
+  .held .keyface { stroke: var(--accent); stroke-width: 3; }
+  .lit .keyface { fill: var(--key-lit); stroke: #0b0e12; }
+  .dim .keyface { stroke: var(--accent); stroke-width: 2; stroke-opacity: .55; }
+  .start {
+    position: absolute; inset: 0; z-index: 3; display: grid; place-items: center;
+    background: rgba(4, 8, 14, .58); border-radius: 4.4% / 6.9%;
+  }
+  .start button {
+    font: 600 1.05rem var(--mono); letter-spacing: .14em; text-transform: uppercase;
+    padding: .9em 1.8em; border: 0; border-radius: 999px; cursor: pointer;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #041411;
+  }
+  .start[hidden] { display: none; }
+  .bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 8px; max-width: 960px; margin: 12px auto 0; font-size: 13px;
+  }
+  .state, .load {
+    background: rgba(255, 255, 255, .045); color: #c3d0da;
+    padding: .4em .9em; border-radius: 999px; font: 500 12px/1.4 var(--mono);
+  }
+  .load { font-variant-numeric: tabular-nums; }
+  .bar label { display: flex; align-items: center; gap: 6px; color: var(--muted); font: 500 11px var(--mono); }
+  select {
+    background: #121a23; color: var(--ink); border: 1px solid var(--line-strong);
+    border-radius: 8px; padding: .35em .5em; font: 500 12px var(--mono);
+  }
+  .bar button {
+    font: 600 12px var(--mono); color: #041411; background: var(--accent);
+    border: 0; padding: .5em 1em; border-radius: 999px; cursor: pointer;
+  }
+  .bar button.ghost { background: rgba(255, 255, 255, .06); color: var(--ink); }
+  .hint { max-width: 960px; margin: 10px auto 0; color: var(--faint); font: 500 11px/1.6 var(--mono); text-align: center; }
+  .hint kbd { color: var(--accent); border: 1px solid rgba(64, 212, 248, .35); border-radius: 4px; padding: 0 .3em; }
+  .touch-ui { display: none; }
+  @media (max-width: 760px), (pointer: coarse) {
+    .device { display: none !important; }
+    .touch-ui {
+      display: block; max-width: 900px; margin: 0 auto 10px; padding: 12px;
+      border: 1px solid var(--line); border-radius: 16px; background: rgba(255, 255, 255, .022);
+    }
+    .touch-go {
+      display: block; width: 100%; min-height: 46px; border: 0; border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #041411;
+      font: 700 13px "Inter Tight", sans-serif; cursor: pointer;
+    }
+    .touch-go[hidden] { display: none; }
+    .touch-screen-wrap { display: flex; justify-content: center; margin: 10px 0 4px; }
+    #touchScreen {
+      width: min(64vw, 240px); height: auto; image-rendering: pixelated;
+      border: 1px solid var(--line-strong); border-radius: 8px; background: #000;
+    }
+    .touch-section { margin-top: 12px; }
+    .touch-section h3 {
+      margin: 0 0 6px; color: var(--faint); font: 600 9px var(--mono);
+      letter-spacing: .12em; text-transform: uppercase;
+    }
+    .touch-buttons { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .touch-btn {
+      min-height: 42px; padding: 4px; border: 1px solid var(--line); border-radius: 8px;
+      background: rgba(255, 255, 255, .035); color: #c3d0da;
+      font: 600 10px var(--mono); cursor: pointer; touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .touch-btn.held { background: rgba(64, 212, 248, .22); border-color: rgba(64, 212, 248, .5); color: #eafff9; }
+    .touch-btn.latched { background: rgba(255, 198, 64, .18); border-color: rgba(255, 198, 64, .7); color: #ffe8c5; }
+    .touch-keys { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; }
+    .touch-key {
+      min-height: 42px; border: 1px solid #8d8f94; border-radius: 7px;
+      background: #d9dadc; color: #11151a; font: 600 9px var(--mono); cursor: pointer;
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    }
+    .touch-key.black { background: #1b2028; border-color: #070b11; color: #e8e8ea; }
+    .touch-key.held { background: var(--accent); border-color: var(--accent); color: #041411; }
+    .touch-knobs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .touch-knob { display: grid; gap: 4px; text-align: center; }
+    .touch-knob span { color: var(--muted); font: 600 9px var(--mono); }
+    .touch-knob-pad {
+      height: 62px; border: 1px solid var(--line); border-radius: 10px;
+      background: rgba(255, 255, 255, .03); cursor: ns-resize; touch-action: none; position: relative;
+    }
+    .touch-knob-pad::after {
+      content: "↕"; position: absolute; inset: 0; display: grid; place-items: center;
+      color: var(--faint); font: 600 14px var(--mono);
+    }
+  }
+  .guide {
+    max-width: 960px; margin: 20px auto 0; padding: 24px;
+    border: 1px solid var(--line); border-radius: 18px; background: rgba(255, 255, 255, .022);
+  }
+  .guide h2 { margin: 0 0 16px; font: 700 1.5rem/1.1 "Inter Tight", sans-serif; color: var(--ink); }
+  .guide-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .guide h3 { margin: 0 0 10px; color: var(--accent); font: 600 10px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+  .keys { display: grid; gap: 0; margin: 0; }
+  .keys > div { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 10px; padding: 6px 0; border-top: 1px solid rgba(160, 202, 222, .1); }
+  .keys > div:first-child { border-top: 0; }
+  .keys dt { color: var(--ink); font: 500 9px/1.6 var(--mono); white-space: pre-line; }
+  .keys dd { margin: 0; color: var(--muted); font: 400 11px/1.6 "Inter Tight", sans-serif; }
+  .guide p { margin: 10px 0 0; color: var(--muted); font: 400 11.5px/1.65 "Inter Tight", sans-serif; }
+  .guide b { color: var(--ink); }
+  .credit { max-width: 960px; margin: 12px auto 0; padding: 0 10px; color: var(--faint); font: 500 10px/1.5 var(--mono); text-align: center; }
+  @media (max-width: 700px) { .guide-grid { grid-template-columns: 1fr; } .guide { padding: 18px; } }
+</style>
+</head>
+<body>
+<div class="top">
+  <span class="badge">Redoutable · native demo</span>
+  <span class="sub">The whole firmware in WebAssembly. The FM-1 screen shows the active page.</span>
+  <a href="../">← gtredlink.github.io</a>
+</div>
+
+<main>
+  <div class="device" id="device">
+    <div class="start" id="start"><button id="go">Switch on</button></div>
+    <svg id="panel" viewBox="0 0 1000 640" role="application" aria-label="FM-1 front panel"></svg>
+    <canvas id="screen" width="240" height="240" aria-label="FM-1 screen"></canvas>
+  </div>
+
+  <div class="bar">
+    <span class="state" id="status">Off</span>
+    <span class="load" id="cpu"></span>
+    <label>Pack <select id="pack" aria-label="Genre pack"></select></label>
+    <button class="ghost" id="play" type="button">Play / pause</button>
+    <button class="ghost" id="reset" type="button" title="Forget your saved project and reload">Reset</button>
+  </div>
+  <p class="hint"><kbd>Space</kbd> play · <kbd>C</kbd> SEL (shift) · keys play and select · drag a knob · <a href="#guide">How to play ↓</a></p>
+
+  <section class="touch-ui" aria-label="Touch controls">
+    <button class="touch-go" id="touchGo" type="button">Switch on</button>
+    <div class="touch-screen-wrap"><canvas id="touchScreen" width="240" height="240" aria-label="FM-1 screen"></canvas></div>
+    <div class="touch-section"><h3>Buttons</h3><div class="touch-buttons" id="touchButtons"></div></div>
+    <div class="touch-section"><h3>Keys</h3><div class="touch-keys" id="touchKeys"></div></div>
+    <div class="touch-section"><h3>Knobs</h3><div class="touch-knobs" id="touchKnobs"></div></div>
+  </section>
+
+  <section class="guide" id="guide">
+    <h2>How to play</h2>
+    <div class="guide-grid">
+      <div>
+        <h3>Computer keyboard</h3>
+        <dl class="keys">
+          <div><dt data-keys="white">Q W E R T Y U I<br>A S D F G H J K</dt><dd>white keys</dd></div>
+          <div><dt>1 2 3 4 5 6 7 8 9 0 -</dt><dd>black keys</dd></div>
+          <div><dt data-keys="oct">Z / X</dt><dd>OCT− / OCT+</dd></div>
+          <div><dt>Space</dt><dd>PLAY</dd></div>
+          <div><dt>C / V / Enter / Esc</dt><dd>SEL / EDIT / SAVE / HOME</dd></div>
+          <div><dt>← → ↑ ↓</dt><dd>SELECT / ALGORITHM</dd></div>
+        </dl>
+        <p>FX, ENV, LFO, GLO, ARP, SEQ and REC are on-screen buttons: click them.</p>
+      </div>
+      <div>
+        <h3>Mouse, touch, shift</h3>
+        <p>Click or touch any key, button or knob. Drag a knob up or down. <b>Shift-click or right-click</b> a button to latch it, then click another control; on a touch screen, tap <b>SEL</b> to latch it.</p>
+        <p>Press <b>Switch on</b>. The demo boots on the <b>CYBER</b> pack and starts playing. Use the <b>Pack</b> menu to hear the 24 genres, and the firmware's own PRESETS knob to browse them inside the screen.</p>
+        <p>Redoutable is a live-coding groovebox: a track is an 8-step pattern of Strudel-style blocks. HOME shows the code, EDIT its blocks, ENV the voices, FX the effects. The ROM help is behind a long press on <b>GLO</b>.</p>
+      </div>
+    </div>
+  </section>
+  <p class="credit">Redoutable host build (GPL-3.0) · <a href="https://github.com/gtredlink/redoutable" target="_blank" rel="noopener">source</a> · inspired by Strudel, Sonic Pi, Loopmaster and FoxDot</p>
+</main>
+
+<script>
+"use strict";
+const NS = "http://www.w3.org/2000/svg";
+const BTN = { FX: 0, SEL: 1, ENV: 2, LFO: 3, EDIT: 4, GLO: 5, HOME: 6, SAVE: 7, ARP: 8, SEQ: 9, PLAY: 10, REC: 11, "OCT-": 12, "OCT+": 13 };
+const ENC = { SELECT: 0, ALGORITHM: 1, PRESETS: 2, KNOB1: 3, KNOB2: 4, KNOB3: 5, KNOB4: 6 };
+const WHITE_K = [0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26];
+const BLACK_K = [1, 3, 5, 8, 10, 13, 15, 17, 20, 22, 25];
+const BLACK_AFTER = [0, 1, 2, 4, 5, 7, 8, 9, 11, 12, 14];
+const BODY = "#1b2027", TRAY = "#0b0e12", KEY_W = "#d9dadc", KEY_B = "#c9cacd", KNOB = "#0a0c0f", BTNC = "#232a32", LABEL = "#e8eef4";
+const STORE_KEY = "fm1-redoutable-store";
+const PACKS = ["INIT", "CYBER", "ACID", "TECHNO", "HOUSE", "LOFI", "AMBI", "CHILL", "DRONE", "DUB", "DNB", "TRAP", "GARAGE", "CHIP", "SYNTHW", "ELECTR", "DISCO", "AFRO", "ORIENT", "LATIN", "ZEN", "IDM", "GLITCH", "MINIML", "CINEMA"];
+const PACK_CATS = ["INIT", "CLUB", "CHILL", "BASS", "RETRO", "WORLD", "IDM"];
+
+const svg = document.getElementById("panel");
+function el(tag, attrs, parent = svg) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  parent.appendChild(e);
+  return e;
+}
+function text(parent, x, y, s, size, fill = LABEL, weight = 600, cls = "btn", track = 0) {
+  const t = el("text", { x, y, "text-anchor": "middle", "font-family": "'Barlow Semi Condensed', 'Arial Narrow', Arial, sans-serif",
+                         "font-size": size, "font-weight": weight, style: `fill: ${fill}`, "letter-spacing": track ? `${track}em` : 0, class: cls,
+                         "pointer-events": "none" }, parent);
+  t.textContent = s;
+  return t;
+}
+
+// ---------------------------------------------------------------- the panel
+el("rect", { x: 4, y: 4, width: 992, height: 632, rx: 44, fill: BODY });
+const knobs = {};
+function knob(x, y, r, label, role, what) {
+  const g = el("g", { class: "ctl knob", tabindex: 0, role: "slider", "aria-label": label });
+  el("circle", { cx: x, cy: y, r: r + 5, fill: TRAY }, g);
+  el("circle", { cx: x, cy: y, r, fill: KNOB, stroke: "#3a4048", "stroke-width": 2 }, g);
+  const ind = el("line", { x1: x, y1: y - r + 5, x2: x, y2: y - r + 15, stroke: LABEL, "stroke-width": 3, "stroke-linecap": "round" }, g);
+  text(g, x, y - r - 10, label, 10.5, "#8fa0ad", 600, "legend", .08);
+  if (what) text(g, x, y + r + 20, what, 12.5, "#8fa0ad", 600, "job");
+  el("circle", { cx: x, cy: y, r: r + 14, fill: "transparent" }, g);
+  knobs[label] = { g, ind, x, y, angle: 0, role };
+  return knobs[label];
+}
+knob(105, 100, 24, "MASTER", "master", "Volume");
+knob(215, 100, 24, "SELECT", ENC.SELECT, "Move");
+knob(105, 210, 24, "PRESETS", ENC.PRESETS, "Pack");
+knob(215, 210, 24, "ALGORITHM", ENC.ALGORITHM, "Algo");
+for (let i = 0; i < 4; i++) knob(610 + i * 104, 100, 22, `KNOB${i + 1}`, ENC[`KNOB${i + 1}`], `K${i + 1}`);
+text(svg, 674, 148, "context knobs", 10.5, "#8fa0ad", 600, "legend", .08);
+
+const buttons = {};
+function button(x, y, w, h, label, what) {
+  const g = el("g", { class: "ctl", role: "button", "aria-label": label });
+  el("rect", { x, y, width: w, height: h, rx: 9, fill: BTNC, stroke: "#464c54", "stroke-width": 1.5, class: "btnface" }, g);
+  text(g, x + w / 2, y + 17, label.replace("-", "−"), 10.5, LABEL, 600, "legend", .08);
+  text(g, x + w / 2, y + 36, what, 12.5, "#8fa0ad", 600, "job");
+  buttons[label] = { g, bit: BTN[label] };
+}
+el("rect", { x: 58, y: 262, width: 210, height: 58, rx: 14, fill: TRAY });
+button(72, 272, 82, 38, "OCT-", "Octave"); button(170, 272, 82, 38, "OCT+", "Octave");
+el("rect", { x: 300, y: 44, width: 236, height: 236, rx: 26, fill: "#0a0a0b" });
+el("rect", { x: 568, y: 160, width: 400, height: 140, rx: 18, fill: TRAY });
+const ROW1 = [["FX", "FX"], ["SEL", "Shift"], ["ENV", "Voice"], ["LFO", "Mod"], ["EDIT", "Blocks"], ["GLO", "Tempo"]],
+      ROW2 = [["HOME", "Live"], ["SAVE", "Save"], ["ARP", "Arp"], ["SEQ", "Song"], ["PLAY", "Play"], ["REC", "Rec"]];
+for (let i = 0; i < 6; i++) {
+  button(582 + i * 63, 174, 54, 48, ...ROW1[i]);
+  button(582 + i * 63, 236, 54, 48, ...ROW2[i]);
+}
+
+const keys = [];
+(function keybed(x0, y0, w, h) {
+  el("rect", { x: x0, y: y0, width: w, height: h, rx: 18, fill: TRAY });
+  const pitch = (w - 24) / 16, kw = pitch * 0.78, wy = y0 + h * 0.46, wh = h * 0.49, by = y0 + h * 0.05, bh = h * 0.31;
+  const left = (i) => x0 + 12 + i * pitch + (pitch - kw) / 2;
+  for (let i = 0; i < 16; i++) {
+    const g = el("g", { class: "ctl", role: "button", "aria-label": `white key ${i + 1}` });
+    el("rect", { x: left(i), y: wy, width: kw, height: wh, rx: kw / 2, fill: KEY_W, class: "keyface white" }, g);
+    text(g, left(i) + kw / 2, wy + wh - 14, i < 8 ? `T${i + 1}` : String(i + 1), 12, "#11151a", 700, "job");
+    keys[WHITE_K[i]] = { g };
+  }
+  BLACK_AFTER.forEach((a, k) => {
+    const g = el("g", { class: "ctl", role: "button", "aria-label": `black key ${k + 1}` });
+    el("rect", { x: x0 + 12 + (a + 1) * pitch - kw / 2, y: by, width: kw, height: bh, rx: kw / 2, fill: KEY_B, class: "keyface black" }, g);
+    keys[BLACK_K[k]] = { g };
+  });
+  text(svg, x0 + w / 2, y0 + h - 12, "T1–T8: track select · other keys: play · SEL + key: alternate job", 10.5, "#8fa0ad", 600, "legend", .04);
+})(36, 340, 928, 270);
+
+// ---------------------------------------------------------------- touch targets
+const device = document.getElementById("device");
+function hit(c, cls) {
+  const b = c.g.getBBox(), d = document.createElement("div");
+  d.className = "hit" + (cls ? " " + cls : "");
+  Object.assign(d.style, { left: `${b.x / 10}%`, top: `${b.y / 6.4}%`, width: `${b.width / 10}%`, height: `${b.height / 6.4}%` });
+  for (const a of ["role", "aria-label", "tabindex"]) if (c.g.hasAttribute(a)) { d.setAttribute(a, c.g.getAttribute(a)); c.g.removeAttribute(a); }
+  c.g.setAttribute("aria-hidden", "true");
+  d.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });
+  device.appendChild(d);
+  c.hit = d;
+}
+for (const k of Object.values(knobs)) hit(k, "knob");
+for (const b of Object.values(buttons)) hit(b);
+keys.forEach((k) => hit(k));
+
+// ---------------------------------------------------------------- state and input
+let node = null, btnMask = 0, keyMask = 0, latched = 0, masterPos = 1, playing = true;
+let syncTouchUI = null;
+const masterQ = (t) => Math.round(t * 4096);
+const btnHeldBy = new Map(), keyHeldBy = new Map();
+function send(m) { if (node) node.port.postMessage(m); }
+function syncButtons() {
+  let m = latched;
+  for (const b of btnHeldBy.values()) m |= 1 << b;
+  if (m !== btnMask) { btnMask = m; send({ type: "buttons", mask: m }); }
+  for (const b of Object.values(buttons)) {
+    b.g.classList.toggle("held", !!(m & (1 << b.bit)));
+    b.g.classList.toggle("latched", !!(latched & (1 << b.bit)));
+    b.hit.classList.toggle("latched", !!(latched & (1 << b.bit)));
+    b.hit.setAttribute("aria-pressed", m & (1 << b.bit) ? "true" : "false");
+  }
+  if (syncTouchUI) syncTouchUI();
+}
+function syncKeys() {
+  let m = 0;
+  for (const k of keyHeldBy.values()) m |= 1 << k;
+  if (m !== keyMask) { keyMask = m; send({ type: "keys", mask: m }); }
+  keys.forEach((k, i) => k.g.classList.toggle("held", !!(m & (1 << i))));
+  if (syncTouchUI) syncTouchUI();
+}
+
+for (const b of Object.values(buttons)) {
+  b.hit.addEventListener("contextmenu", (e) => e.preventDefault());
+  b.hit.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    if (e.shiftKey || e.button === 2) { latched ^= 1 << b.bit; syncButtons(); return; }
+    if (latched & (1 << b.bit)) { latched &= ~(1 << b.bit); syncButtons(); return; }
+    b.hit.setPointerCapture(e.pointerId);
+    btnHeldBy.set("p" + e.pointerId, b.bit);
+    syncButtons();
+  });
+}
+keys.forEach((k, i) => {
+  k.hit.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    k.hit.setPointerCapture(e.pointerId);
+    keyHeldBy.set("p" + e.pointerId, i);
+    syncKeys();
+  });
+  if (WHITE_K.includes(i)) k.hit.addEventListener("pointermove", (e) => {
+    const id = "p" + e.pointerId;
+    if (!keyHeldBy.has(id)) return;
+    for (const w of WHITE_K) {
+      const r = keys[w].hit.getBoundingClientRect();
+      if (e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top - 40 && e.clientY < r.bottom + 40) {
+        if (keyHeldBy.get(id) !== w) { keyHeldBy.set(id, w); syncKeys(); }
+        return;
+      }
+    }
+  });
+});
+function pointerUp(e) {
+  const id = "p" + e.pointerId;
+  if (btnHeldBy.delete(id)) syncButtons();
+  if (keyHeldBy.delete(id)) syncKeys();
+}
+device.addEventListener("pointerup", pointerUp);
+device.addEventListener("pointercancel", pointerUp);
+device.addEventListener("lostpointercapture", pointerUp);
+
+function drawKnob(k) { k.ind.setAttribute("transform", `rotate(${k.angle} ${k.x} ${k.y})`); }
+function turn(k, n) {
+  if (!n) return;
+  if (k.role === "master") {
+    masterPos = Math.max(0, Math.min(1, masterPos + n / 64));
+    k.angle = -135 + 270 * masterPos;
+    send({ type: "master", value: masterQ(masterPos) });
+  } else {
+    k.angle = (k.angle + n * 18) % 360;
+    send({ type: "enc", role: k.role, n });
+  }
+  drawKnob(k);
+}
+for (const k of Object.values(knobs)) {
+  if (k.role === "master") { k.angle = -135 + 270 * masterPos; drawKnob(k); }
+  let drag = null, wheel = 0;
+  k.hit.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    k.hit.setPointerCapture(e.pointerId);
+    drag = { y: e.clientY, acc: 0 };
+  });
+  k.hit.addEventListener("pointermove", (e) => {
+    if (drag && !(e.buttons & 1)) drag = null;
+    if (!drag) return;
+    drag.acc += drag.y - e.clientY;
+    drag.y = e.clientY;
+    const step = k.role === "master" ? 3 : 7;
+    const n = Math.trunc(drag.acc / step);
+    if (n) { drag.acc -= n * step; turn(k, n); }
+  });
+  const end = () => { drag = null; };
+  k.hit.addEventListener("pointerup", end);
+  k.hit.addEventListener("pointercancel", end);
+  k.hit.addEventListener("lostpointercapture", end);
+  k.hit.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+    if (Math.abs(dy) >= 50) { turn(k, dy < 0 ? 1 : -1); wheel = 0; return; }
+    wheel -= dy;
+    const n = Math.trunc(wheel / 25);
+    if (n) { wheel -= n * 25; turn(k, n); }
+  }, { passive: false });
+  k.hit.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowUp" || e.key === "ArrowRight") { turn(k, 1); e.preventDefault(); e.stopPropagation(); }
+    if (e.key === "ArrowDown" || e.key === "ArrowLeft") { turn(k, -1); e.preventDefault(); e.stopPropagation(); }
+  });
+}
+
+const KEYMAP = {};
+"qwertyui".split("").forEach((c, i) => KEYMAP["Key" + c.toUpperCase()] = { key: WHITE_K[i] });
+"asdfghjk".split("").forEach((c, i) => KEYMAP["Key" + c.toUpperCase()] = { key: WHITE_K[8 + i] });
+"1234567890".split("").forEach((c, i) => KEYMAP["Digit" + c] = { key: BLACK_K[i] });
+KEYMAP.Minus = { key: BLACK_K[10] };
+Object.assign(KEYMAP, { Space: { btn: BTN.PLAY }, Enter: { btn: BTN.SAVE }, KeyC: { btn: BTN.SEL }, KeyV: { btn: BTN.EDIT },
+                        Escape: { btn: BTN.HOME }, KeyZ: { btn: BTN["OCT-"] }, KeyX: { btn: BTN["OCT+"] } });
+addEventListener("keydown", (e) => {
+  if (!node || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.code === "ArrowUp" || e.code === "ArrowDown") { turn(knobs.SELECT, e.code === "ArrowUp" ? 1 : -1); e.preventDefault(); return; }
+  if (e.code === "ArrowLeft" || e.code === "ArrowRight") { turn(knobs.ALGORITHM, e.code === "ArrowRight" ? 1 : -1); e.preventDefault(); return; }
+  const m = KEYMAP[e.code];
+  if (!m) return;
+  e.preventDefault();
+  if (e.repeat) return;
+  if (m.key !== undefined) { keyHeldBy.set("k" + e.code, m.key); syncKeys(); }
+  else { btnHeldBy.set("k" + e.code, m.btn); syncButtons(); }
+});
+addEventListener("keyup", (e) => {
+  const id = "k" + e.code;
+  if (keyHeldBy.delete(id)) syncKeys();
+  if (btnHeldBy.delete(id)) syncButtons();
+});
+addEventListener("blur", () => {
+  for (const id of [...btnHeldBy.keys()]) if (id[0] === "k") btnHeldBy.delete(id);
+  for (const id of [...keyHeldBy.keys()]) if (id[0] === "k") keyHeldBy.delete(id);
+  syncButtons(); syncKeys();
+});
+
+// ---------------------------------------------------------------- touch controls
+{
+  const tb = document.getElementById("touchButtons");
+  const tk = document.getElementById("touchKeys");
+  const tn = document.getElementById("touchKnobs");
+  const buttonRefs = [], keyRefs = [];
+
+  for (const [label, b] of Object.entries(buttons)) {
+    const e = document.createElement("button");
+    e.type = "button"; e.className = "touch-btn"; e.textContent = label;
+    e.setAttribute("aria-label", label);
+    if (label === "SEL") {
+      e.addEventListener("click", () => { latched ^= 1 << b.bit; syncButtons(); });
+    } else {
+      e.addEventListener("pointerdown", (ev) => {
+        ev.preventDefault(); e.setPointerCapture(ev.pointerId);
+        btnHeldBy.set("t" + ev.pointerId, b.bit); syncButtons();
+      });
+      const end = (ev) => { if (btnHeldBy.delete("t" + ev.pointerId)) syncButtons(); };
+      e.addEventListener("pointerup", end);
+      e.addEventListener("pointercancel", end);
+      e.addEventListener("lostpointercapture", end);
+    }
+    tb.appendChild(e);
+    buttonRefs.push({ el: e, bit: b.bit });
+  }
+
+  const addKey = (i, black) => {
+    const n = (black ? BLACK_K.indexOf(i) : WHITE_K.indexOf(i)) + 1;
+    const e = document.createElement("button");
+    e.type = "button"; e.className = "touch-key" + (black ? " black" : "");
+    e.textContent = (black ? "B" : "W") + n;
+    e.setAttribute("aria-label", (black ? "black" : "white") + " key " + n);
+    e.addEventListener("pointerdown", (ev) => {
+      ev.preventDefault(); e.setPointerCapture(ev.pointerId);
+      keyHeldBy.set("t" + ev.pointerId, i); syncKeys();
+    });
+    const end = (ev) => { if (keyHeldBy.delete("t" + ev.pointerId)) syncKeys(); };
+    e.addEventListener("pointerup", end);
+    e.addEventListener("pointercancel", end);
+    e.addEventListener("lostpointercapture", end);
+    tk.appendChild(e);
+    keyRefs.push({ el: e, i });
+  };
+  WHITE_K.forEach((i) => addKey(i, false));
+  BLACK_K.forEach((i) => addKey(i, true));
+
+  for (const [label, role] of [["K1", "KNOB1"], ["K2", "KNOB2"], ["K3", "KNOB3"], ["K4", "KNOB4"],
+                               ["SEL", "SELECT"], ["ALG", "ALGORITHM"], ["PRE", "PRESETS"], ["VOL", "MASTER"]]) {
+    const k = knobs[role];
+    if (!k) continue;
+    const wrap = document.createElement("div");
+    wrap.className = "touch-knob";
+    const lab = document.createElement("span");
+    lab.textContent = label;
+    const pad = document.createElement("div");
+    pad.className = "touch-knob-pad";
+    let last = null, acc = 0;
+    pad.addEventListener("pointerdown", (ev) => {
+      ev.preventDefault(); pad.setPointerCapture(ev.pointerId); last = ev.clientY; acc = 0;
+    });
+    pad.addEventListener("pointermove", (ev) => {
+      if (last === null) return;
+      acc += last - ev.clientY; last = ev.clientY;
+      const n = Math.trunc(acc / 8);
+      if (n) { acc -= n * 8; turn(k, n); }
+    });
+    const end = () => { last = null; };
+    pad.addEventListener("pointerup", end);
+    pad.addEventListener("pointercancel", end);
+    pad.addEventListener("lostpointercapture", end);
+    wrap.append(lab, pad);
+    tn.appendChild(wrap);
+  }
+
+  syncTouchUI = () => {
+    for (const { el: e, bit } of buttonRefs) {
+      e.classList.toggle("held", !!(btnMask & (1 << bit)));
+      e.classList.toggle("latched", !!(latched & (1 << bit)));
+      e.setAttribute("aria-pressed", latched & (1 << bit) ? "true" : "false");
+    }
+    for (const { el: e, i } of keyRefs) e.classList.toggle("held", !!(keyMask & (1 << i)));
+  };
+  syncTouchUI();
+}
+
+// ---------------------------------------------------------------- screen and lights
+const ctx = document.getElementById("screen").getContext("2d");
+const img = ctx.createImageData(240, 240);
+const touchCtx = document.getElementById("touchScreen").getContext("2d");
+function drawScreen(fb) {
+  const d = img.data;
+  for (let i = 0; i < 240 * 240; i++) {
+    const v = fb[i], p = ((v >> 8) | (v << 8)) & 0xFFFF;
+    d[i * 4] = ((p >> 11) & 31) * 255 / 31;
+    d[i * 4 + 1] = ((p >> 5) & 63) * 255 / 63;
+    d[i * 4 + 2] = (p & 31) * 255 / 31;
+    d[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  touchCtx.putImageData(img, 0, 0);
+}
+function drawLights(b, k, lv, kl) {
+  for (const x of Object.values(buttons)) {
+    const l = lv ? lv[x.bit] : (b & (1 << x.bit) ? 255 : 0);
+    x.g.classList.toggle("lit", l >= 128);
+  }
+  keys.forEach((x, i) => {
+    const l = kl ? kl[i] : (k & (1 << i) ? 255 : 0);
+    x.g.classList.toggle("lit", l >= 128);
+    x.g.classList.toggle("dim", l > 0 && l < 128);
+  });
+}
+
+// ---------------------------------------------------------------- storage
+function loadStore() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"), out = {};
+    for (const [o, b64] of Object.entries(raw)) out[o] = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer;
+    return out;
+  } catch { return {}; }
+}
+function saveStore(store) {
+  try {
+    const raw = {};
+    for (const [o, u8] of Object.entries(store)) { let s = ""; for (const c of u8) s += String.fromCharCode(c); raw[o] = btoa(s); }
+    localStorage.setItem(STORE_KEY, JSON.stringify(raw));
+  } catch { /* storage unavailable: this session only */ }
+}
+
+// ---------------------------------------------------------------- packs
+const packSel = document.getElementById("pack");
+PACKS.forEach((name, i) => {
+  const o = document.createElement("option");
+  const cat = i === 0 ? "INIT" : PACK_CATS[1 + Math.floor((i - 1) / 4)];
+  o.value = String(i);
+  o.textContent = i === 0 ? "INIT (blank)" : `${cat} · ${name}`;
+  packSel.appendChild(o);
+});
+packSel.value = "1";
+packSel.addEventListener("change", () => {
+  const p = Number(packSel.value);
+  playing = p !== 0 ? true : playing;
+  send({ type: "pack", pack: p });
+  setStatus();
+});
+
+// ---------------------------------------------------------------- switching on
+const status = document.getElementById("status"), cpu = document.getElementById("cpu");
+function setStatus() {
+  if (!node) { status.textContent = "Off"; return; }
+  const p = Number(packSel.value);
+  status.textContent = `${PACKS[p]} · ${p === 0 ? "playing (blank)" : "playing"}`;
+}
+async function switchOn() {
+  const go = document.getElementById("go");
+  go.disabled = true;
+  go.textContent = "Starting...";
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = "playback";
+    const ac = new AudioContext({ sampleRate: 44100, latencyHint: "playback" });
+    ac.resume();
+    const [wasm] = await Promise.all([
+      fetch("red-0.2.0.wasm?v=1").then((r) => { if (!r.ok) throw new Error(`red.wasm: ${r.status}`); return r.arrayBuffer(); }),
+      ac.audioWorklet.addModule("worklet-0.2.0.js?v=1")
+    ]);
+    node = new AudioWorkletNode(ac, "redoutable", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
+    node.connect(ac.destination);
+    const ready = new Promise((res) => {
+      node.port.onmessage = (e) => {
+        const m = e.data;
+        if (m.type === "ready") res();
+        else if (m.type === "frame") {
+          if (m.fb) drawScreen(m.fb);
+          drawLights(m.buttons, m.keys, m.levels, m.keyLevels);
+          if (m.load !== undefined) cpu.textContent = `${m.load}% of this computer`;
+          if (m.store) saveStore(m.store);
+        }
+      };
+    });
+    node.port.postMessage({ type: "load", wasm, store: loadStore(), master: masterQ(masterPos), pack: Number(packSel.value) }, [wasm]);
+    await ready;
+    await ac.resume();
+    document.getElementById("start").hidden = true;
+    const go2 = document.getElementById("touchGo");
+    if (go2) go2.hidden = true;
+    setStatus();
+    syncButtons(); syncKeys();
+  } catch (err) {
+    go.disabled = false;
+    go.textContent = "Switch on";
+    status.textContent = "Could not start: " + (err && err.message || err);
+  }
+}
+document.getElementById("go").addEventListener("click", switchOn);
+document.getElementById("touchGo").addEventListener("click", switchOn);
+document.getElementById("play").addEventListener("click", () => {
+  if (!node) return;
+  const id = "kSpace";
+  if (btnHeldBy.has(id)) return;
+  btnHeldBy.set(id, BTN.PLAY);
+  syncButtons();
+  setTimeout(() => { btnHeldBy.delete(id); syncButtons(); }, 90);
+});
+document.getElementById("reset").addEventListener("click", (e) => {
+  const b = e.currentTarget;
+  if (b.dataset.armed) {
+    try { localStorage.removeItem(STORE_KEY); } catch {}
+    location.reload();
+  } else {
+    b.dataset.armed = "1";
+    b.textContent = "Click again to reset";
+  }
+});
+
+// AZERTY: the page listens to physical key positions; show the labels printed on a French keyboard.
+if (/^fr\b/i.test(navigator.language || "")) {
+  const w = document.querySelector('[data-keys="white"]');
+  if (w) w.innerHTML = "A Z E R T Y U I<br>Q S D F G H J K";
+  const o = document.querySelector('[data-keys="oct"]');
+  if (o) o.textContent = "W / X";
+  const h = document.querySelector(".hint");
+  if (h) h.innerHTML = '<kbd>Espace</kbd> lecture · <kbd>C</kbd> SEL (majuscule) · les touches jouent et sélectionnent · glisser un potentiomètre · <a href="#guide">Comment jouer ↓</a>';
+}
+</script>
+</body>
+</html>
