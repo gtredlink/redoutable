@@ -3,12 +3,14 @@
 #pragma once
 #include <stdint.h>
 
-#define RED_NUM_TRACKS      4u
+#define RED_NUM_TRACKS      8u   /* Bank 1: T1..T4, Bank 2: T5..T8 */
 #define RED_NUM_BLOCKS      3u
+#define RED_NUM_SCENES      4u   /* Scenes A, B, C, D */
+#define RED_SONG_LEN        8u   /* 8-step Song Arranger chain */
 #define RED_MAX_TREE_NODES  64u
 #define RED_MAX_RAW_EVENTS  64u
 #define RED_MAX_GRID_SLOTS  64u
-#define RED_MAX_EVENTS      16u
+#define RED_MAX_EVENTS      24u
 #define RED_NO_NODE         0xFFu
 
 #define RED_NODE_FLAG_REL   0x01u   /* value is relative scale degree (-12..+24), else MIDI (0..127) */
@@ -29,6 +31,44 @@ typedef enum {
     RED_BLK_DEGRADE = 4,     /* K1:Speed, K2:Rev, K3:DropProb, K4:Swing */
     RED_BLK_COUNT   = 5
 } red_block_type_t;
+
+typedef enum {
+    RED_PROG_OFF = 0,
+    RED_PROG_EPIC,       /* i - VI - III - VII */
+    RED_PROG_MINOR,      /* i - iv - v - i */
+    RED_PROG_POP,        /* I - V - vi - IV */
+    RED_PROG_JAZZ,       /* ii - V - I - vi */
+    RED_PROG_ANDALUS,    /* i - VII - VI - V */
+    RED_PROG_COUNT
+} red_prog_id_t;
+
+typedef enum {
+    RED_ARP_UP = 0,
+    RED_ARP_DOWN,
+    RED_ARP_UPDN,
+    RED_ARP_RND,
+    RED_ARP_BASS,
+    RED_ARP_CHRD,
+    RED_ARP_BRK,
+    RED_ARP_EUCL,
+    RED_ARP_COUNT
+} red_arp_style_t;
+
+typedef enum {
+    RED_LFO_SIN = 0,
+    RED_LFO_TRI,
+    RED_LFO_SQR,
+    RED_LFO_SH,
+    RED_LFO_WAVE_COUNT
+} red_lfo_wave_t;
+
+typedef enum {
+    RED_LFO_TGT_FILT = 0,
+    RED_LFO_TGT_TONE,
+    RED_LFO_TGT_DLY,
+    RED_LFO_TGT_PAN,
+    RED_LFO_TGT_COUNT
+} red_lfo_target_t;
 
 typedef struct {
     uint8_t  type;           /* red_node_type_t */

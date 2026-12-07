@@ -14,21 +14,19 @@ FWSC = ROOT / "web-sim" / "redoutable-current.fwsc"
 OUT  = ROOT / "docs" / "screens"
 WORK = ROOT / "work"
 
-# Each scenario: (filename, keys_script, snap_ms, total_ms)
 SCENES = [
-    # 1. Main view (T2 active, B1=EUC 5/8, playing with sonar bar & playhead!)
-    ("main.png", "150:PLAY", 520, 560),
-    # 2. Main view on T4 Drums (SRC slot selected: CYC / TRNS / TONE / LVL)
-    ("src-drums.png", "150:PLAY,220:n7,280:n0", 480, 520),
-    # 3. Draft Editor Step-Capture (Piano -> Code with MusicLab timeline + live `0 2 [4 5] ~`!)
-    # F3=53 -> n7=C4(60->deg0), ENV(_), n10=Eb4(63->deg2), ENV(_), n14=G4(67->deg4), n15=Ab4(68->deg5)
-    ("draft-piano.png", "160:EDIT,210:n7,250:ENV,290:n10,330:ENV,370:n14,410:n15", 500, 540),
-    # 4. Global & Project screen (FoxDot scale, CPU/RAM telemetry, Flash status)
-    ("global.png", "160:GLO", 320, 360),
-    # 5. Built-in ROM Help (FR)
-    ("help-fr.png", "160:ARP", 320, 360),
-    # 6. Built-in ROM Help (EN, page 2/6)
-    ("help-en.png", "160:ARP,220:enc2:-1,260:enc0:+1", 380, 420),
+    ("splash.png",       "", 450, 500),
+    ("init-blank.png",   "260:HOME", 440, 480),
+    ("main.png",         "260:HOME,320:enc2:+1,380:PLAY", 640, 680),
+    ("seq-song.png",     "260:HOME,320:enc2:+1,380:PLAY,440:SEQ", 620, 660),
+    ("edit-blocks.png",  "260:HOME,320:enc2:+1,380:PLAY,440:EDIT,500:enc6:+1", 660, 700),
+    ("draft-piano.png",  "260:HOME,310:EDIT,360:EDIT,400:n7,440:ENV,480:n10,520:ENV,560:n14,600:n15", 680, 720),
+    ("env-voices.png",   "260:HOME,320:ENV", 460, 500),
+    ("fx-delay.png",     "260:HOME,320:enc2:+1,380:FX", 500, 540),
+    ("lfo.png",          "260:HOME,320:PLAY,380:LFO,440:enc4:+8", 600, 640),
+    ("arp-gen.png",      "260:HOME,320:ARP,380:enc2:+2", 520, 560),
+    ("global.png",       "260:HOME,320:GLO", 460, 500),
+    ("help-fr.png",      "260:HOME,310-860:SCL", 920, 960),
 ]
 
 

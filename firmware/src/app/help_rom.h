@@ -1,11 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 gtredlink — REDOUTABLE firmware for M-VAVE FM-1
- * On-device bilingual EN/FR documentation stored strictly in XIP flash (.rodata, 0 B RAM).
- * Pure ASCII only (safe on all FM-1 bitmap fonts). */
+ * On-device bilingual EN/FR documentation stored strictly in XIP flash (.rodata, 0 B RAM). */
 #pragma once
 #include <stdint.h>
 
-#define RED_HELP_PAGES 6u
+#define RED_HELP_PAGES 8u
 #define RED_HELP_LINES 6u
 
 typedef struct {
@@ -17,123 +16,163 @@ typedef struct {
 
 static const red_help_card_t RED_HELP_CARDS[RED_HELP_PAGES] = {
     {
-        "1/6 NAV & TRACKS",
-        "1/6 NAV & PISTES",
+        "1/8 HOME: LIVE CODE",
+        "1/8 HOME: CODE GLOBAL",
         {
-            "PLAY: Start/Stop cycle clock",
-            "SELECT enc: Track T1..T4 | ALGO: BPM",
-            "Keys 1-4: Slot [SRC B1 B2 B3]",
-            "Keys 5-8: Select T1..T4 | 9-12: Mute",
-            "Keys 13-27: Live play active track",
-            "FX: Mute track | SAVE: Save to Flash"
+            "Shows live Strudel code (T1-4 / T5-8)",
+            "K1:Pack (INIT + 8) | K2:Scene A..D",
+            "K3:Master DJ Filt  | K4:Delay Mix",
+            "White B1-8:Track | SEL+B1-8:Mute!",
+            "White B9-16:Play (OCT-/+:Octave!)",
+            "TOP1-4:Scn | TOP9:Shift | Hold SEL"
         },
         {
-            "PLAY: Demarrer / Arreter le cycle",
-            "Enc SELECT: Piste T1-T4 | ALGO: BPM",
-            "Touches 1-4: Slot [SRC B1 B2 B3]",
-            "Touches 5-8: Piste | 9-12: Mute T1-4",
-            "Touches 13-27: Jeu live sur la piste",
-            "FX: Mute piste | SAVE: Sauver Flash"
+            "Code Strudel live (8 pistes T1-T8) !",
+            "K1:Pack (INIT + 8) | K2:Scene A..D",
+            "K3:Filtre DJ Mstr  | K4:Delay Mix",
+            "Blanches 1-8:Piste | SEL+1-8:Mute !",
+            "Blanches 9-16:Jouer (OCT-/+:Octave)",
+            "N1-4:Scn | N9:Shift | Long SEL:Aide"
         }
     },
     {
-        "2/6 PIPELINE & BLOCKS",
-        "2/6 PIPELINE & BLOCS",
+        "2/8 SEQ: SCENES & SONG",
+        "2/8 SEQ: SCENES & SONG",
         {
-            "Chain: [SRC] -> [B1] -> [B2] -> [B3]",
-            "PRESET enc: Block type (OFF/EUC/SCL..)",
-            "EUC: K1 Puls K2 Step K3 Rot K4 Prob",
-            "SCL: K1 Scale K2 Root K3 Trns K4 Oct",
-            "EVR: K1 Cyc K2 Rev/F2/Oct+/Mut K3 Amt",
-            "DEG: K1 Spd K2 Rev K3 Drop K4 Swing"
+            "Build a full 8-track song (Scenes A-D)",
+            "K1:Mode (SCEN/SONG) | K2:Bars 1..8",
+            "K3 / OCT-/+: Move Song Step 1..8",
+            "K4:Set Step A-D | TOP1-4/5-8:Scn/Cpy",
+            "White B1-8:Track | SEL+B1-8:Mute",
+            "B9-16:Play | TOP11:Song | TOP9:Shift"
         },
         {
-            "Chaine: [SRC] -> [B1] -> [B2] -> [B3]",
-            "Enc PRESET: Type (OFF/EUC/SCL/EVR/DEG)",
-            "EUC: K1 Puls K2 Pas K3 Rot K4 Prob",
-            "SCL: K1 Gamme K2 Ton K3 Trns K4 Oct",
-            "EVR: K1 Cyc K2 Act K3 Amt K4 Offset",
-            "DEG: K1 Vit K2 Rev K3 Drop K4 Swing"
+            "Cree un morceau 8 pistes (Scenes A-D)",
+            "K1:Mode (SCEN/SONG) | K2:Mesures 1-8",
+            "K3 / OCT-/+: Curseur Chaine 1..8",
+            "K4:Scene A-D | Noires 1-4/5-8:Scn/Cp",
+            "Blanches 1-8:Piste | SEL+1-8:Mute",
+            "B9-16:Jouer | N11:Song | N9:Shift"
         }
     },
     {
-        "3/6 STEP CAPTURE (EDIT)",
-        "3/6 CAPTURE PAS (EDIT)",
+        "3/8 EDIT: BLOCKS & SNIP",
+        "3/8 EDIT: BLOCS & SUGG",
         {
-            "Press EDIT: Piano -> Code step mode",
-            "Mini-keys: Play note to add to grid",
-            "SEL: Add rest (~) | ENV: Add hold (_)",
-            "GLO: Undo last step | FX: Clear grid",
-            "K1:Grid K2:Cyc K3:Rel/Abs K4:Legato",
-            "SAVE: Apply (next cycle) | HOME: Exit"
+            "Pipeline: [SRC] > [B1] > [B2] > [B3]",
+            "OCT-/+ or TOP1-4: Move Left/Right!",
+            "PRESET enc: Autocomplete snippets",
+            "K1-K4: Tweak active slot params",
+            "EDITx2: Step Piano->Code | SEL:Shift",
+            "B1-8:Trk | SEL+B:Mute | B9-16:Play"
         },
         {
-            "Appuyer EDIT: Mode Piano -> Code pas",
-            "Clavier: Jouer note pour l'ajouter",
-            "SEL: Silence (~) | ENV: Tenue (_)",
-            "GLO: Annuler pas | FX: Tout effacer",
-            "K1:Grille K2:Cyc K3:Rel/Abs K4:Legato",
-            "SAVE: Valider (cycle) | HOME: Annuler"
+            "Pipeline: [SRC] > [B1] > [B2] > [B3]",
+            "OCT-/+ ou Noires 1-4: Gauche/Droite",
+            "Enc PRESET: Suggestions auto live !",
+            "K1-K4: Regler les 4 params du slot",
+            "EDITx2: Piano->Code | SEL:Shift",
+            "B1-8:Trk | SEL+B:Mute | B9-16:Jouer"
         }
     },
     {
-        "4/6 LIVE CAPTURE (REC)",
-        "4/6 CAPTURE LIVE (REC)",
+        "4/8 PIANO -> CODE",
+        "4/8 PIANO -> CODE",
         {
-            "Press REC: Loop record on active track",
-            "Play mini-keys live over the cycle!",
-            "Turn K1-K4 anytime to re-compress:",
-            "K1:Grid 4/8/12/16 | K2:Cycles 0.5..4",
-            "K3:Rel degree/Abs | K4:Legato density",
-            "GLO:Undo | FX:Clear | SAVE:Hot-swap"
+            "EDITx2: Step-Capture | REC: Live Loop",
+            "Mini-keys: Full 27-key piano + sound",
+            "K1:Grid 4-16 K2:Cyc K3:Rel K4:Legato",
+            "Step: SEL=~ (Rest) | ENV=_ (Hold)",
+            "GLO:Undo | FX:Clear | OCT-/+:Octave",
+            "SAVE:Hot-swap next cycle | HOME:Back"
         },
         {
-            "Appuyer REC: Enregistrement en boucle",
-            "Jouer au clavier sur le cycle actif !",
-            "Tourner K1-K4 pour recompresser live:",
-            "K1:Grille 4/8/12/16 | K2:Cycles 0.5-4",
-            "K3:Degre Rel/Abs | K4:Densite Legato",
-            "GLO:Undo | FX:Vider | SAVE:Hot-swap"
+            "EDITx2: Pas-a-pas | REC: Boucle Live",
+            "Clavier: 27 touches piano + audition",
+            "K1:Gril 4-16 K2:Cyc K3:Rel K4:Legato",
+            "Pas: SEL=~ (Sil) | ENV=_ (Tenue)",
+            "GLO:Undo | FX:Vider | OCT-/+:Octave",
+            "SAVE:Swap au cycle | HOME:Annuler"
         }
     },
     {
-        "5/6 MINI-NOTATION",
-        "5/6 MINI-NOTATION",
+        "5/8 ENV: 32 VOICES",
+        "5/8 ENV: 32 SONS/KITS",
         {
-            "Cycle = 0.0 to 1.0 (3 items=triplets)",
-            "0 2 4 : Scale degrees (FoxDot scale)",
-            "[4 5] : Subgroup (subdivided evenly)",
-            "~ : Rest (silence) | _ : Hold sustain",
-            "Track 4 Drums: x=Kick o=Snr -=Hat *=Pr",
-            "SRC knobs: K1 Cyc K2 Trns K3 Ton K4 Lvl"
+            "8 voices/kits per track (32 total)!",
+            "K1:Voice/Kit (1..8) | K2:Tone/Cutoff",
+            "K3:Decay / Release  | K4:Track Level",
+            "White B1-8: Pick voice directly",
+            "White B9-16: Audition (OCT-/+:Oct)",
+            "Black TOP1-8 or SELECT: Track T1-T8"
         },
         {
-            "Cycle = 0.0 a 1.0 (3 elem = triolets)",
-            "0 2 4 : Degres gamme globale FoxDot",
-            "[4 5] : Sous-groupe (subdivise egal)",
-            "~ : Silence | _ : Tenue (legato)",
-            "Piste 4 Drums: x=Kik o=Snr -=Hat *=Prc",
-            "SRC: K1 Cyc K2 Trns K3 Tone K4 Niveau"
+            "8 voix/kits par piste (32 au total) !",
+            "K1:Voix/Kit (1..8)  | K2:Tone/Cutoff",
+            "K3:Decay / Release  | K4:Niveau",
+            "Blanches 1-8: Choisir la voix (1..8)",
+            "Blanches 9-16: Jouer (OCT-/+:Octave)",
+            "Noires 1-8 ou SELECT: Piste T1..T8"
         }
     },
     {
-        "6/6 GLOBAL, MIDI & OTA",
-        "6/6 GLOBAL, MIDI & OTA",
+        "6/8 FX & LFO MOD",
+        "6/8 FX & MOD LFO",
         {
-            "GLO: Global Root/Scale, Lang FR/EN,",
-            "Master Drive + SAVE project to Flash.",
-            "USB & TRS MIDI Out: Ch 1..4 auto gate.",
-            "Hold SEL (or ARP): Open/Close Help.",
-            "Hold OCT- + OCT+ (5s): Firmware update",
-            "REDOUTABLE v0.0.1 by gtredlink"
+            "FX: Stereo cycle-synced Ping-Pong Dly",
+            "K1:Dly Mix K2:Div K3:DJ Filt K4:Crush",
+            "FX TOP1-8: Toggle Delay Send T1-T8",
+            "LFO: Cyclic modulation (1/4c..4c)",
+            "K1:Rate K2:Wave K3:Depth K4:Target",
+            "Targets: FILT / TONE / DLY / PAN"
         },
         {
-            "GLO: Gamme globale, Langue FR/EN,",
-            "Drive Master + SAVE projet en Flash.",
-            "Sortie MIDI USB & TRS: Canaux 1 a 4.",
-            "Maintenir SEL (ou ARP): Ouvrir Aide.",
-            "Maintenir OCT- + OCT+ (5s): Mise a jr",
-            "REDOUTABLE v0.0.1 par gtredlink"
+            "FX: Delay stereo synchro au cycle",
+            "K1:Dly Mix K2:Div K3:DJ Filt K4:Crush",
+            "FX Noires 1-8: Send Delay T1..T8",
+            "LFO: Modulation cyclique (1/4c..4c)",
+            "K1:Vit K2:Onde K3:Profond K4:Cible",
+            "Cibles: FILT / TONE / DLY / PAN"
+        }
+    },
+    {
+        "7/8 ARP: GENERATOR",
+        "7/8 ARP: GENERATEUR",
+        {
+            "Instant Strudel/FoxDot pattern gen!",
+            "K1:Style (UP/DN/RND/BASS/CHRD/BRK..)",
+            "K2:Density (1..8) | K3:Range (1-2o)",
+            "K4:Seed (32 musical variations)",
+            "Press SAVE: Hot-swap to active track",
+            "B1-8:Style | B9-16 or SELECT:T1..T8"
+        },
+        {
+            "Generateur de motifs instantane !",
+            "K1:Style (UP/DN/RND/BASS/CHRD/BRK..)",
+            "K2:Densite (1..8) | K3:Etendue 1-2o",
+            "K4:Seed (32 variations musicales)",
+            "Appuyer SAVE: Appliquer sur la piste",
+            "B1-8:Style | B9-16 ou SELECT:T1..T8"
+        }
+    },
+    {
+        "8/8 GLO, CHORDS & OTA",
+        "8/8 GLO, ACCORDS & OTA",
+        {
+            "K1:Root C..B | K2:FoxDot Global Scale",
+            "K3:Auto Chord Prog (i-VI-III-VII...)",
+            "K4:Language (EN/FR)",
+            "SAVE: Persist all 4 Scenes to Flash!",
+            "USB & TRS MIDI Out: Channels 1..4",
+            "Hold OCT-+OCT+ (5s): Firmware update"
+        },
+        {
+            "K1:Tonique | K2:Gamme globale FoxDot",
+            "K3:Progression d'accords auto (4 cyc)",
+            "K4:Langue (FR/EN)",
+            "SAVE: Sauver 4 Scenes + Song en Flash",
+            "Sortie MIDI USB & TRS: Canaux 1 a 4",
+            "Long OCT-+OCT+ (5s): Mise a jour OTA"
         }
     }
 };

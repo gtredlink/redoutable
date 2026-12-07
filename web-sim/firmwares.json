@@ -5,10 +5,10 @@
     {
       "id": "redoutable",
       "name": "REDOUTABLE",
-      "version": "0.0.1",
+      "version": "0.1.0",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "REDOUTABLE v0.0.1 — Live-coding par blocs & cycles pour M-VAVE FM-1 (Strudel / FoxDot / Sonic Pi / MusicLab) avec aide ROM EN/FR.",
+      "about": "REDOUTABLE v0.1.0 — Terminal live-coding Strudel/Sonic Pi pour FM-1 : 14 boutons mappes, Code Global, 4 Scenes + Song, 32 voix/kits, 8 Packs, Suggestions auto, Delay stereo & LFO.",
       "package": "./redoutable-current.fwsc"
     }
   ]
