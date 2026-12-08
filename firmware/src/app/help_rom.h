@@ -62,7 +62,7 @@ static const red_help_card_t RED_HELP_CARDS[RED_HELP_PAGES] = {
         {
             "EDIT cycles 1/3 Blk | 2/3 Notes | 3/3 Pno",
             "1/3: [SRC > B1..B6] OCT-/+ Left/Right",
-            "ALGO:24 Strudel Fns (SEL+ALGO:6 Cats!)",
+            "ALGO:48 Strudel Fns (SEL+ALGO:12 Cats!)",
             "TOP10:TEST solo (even stopped!) SEL+11:Clr",
             "2/3 Notes: OCT:Step K2:Note K3:~/Hold",
             "B9-16:Write Note! | B1-8:Trk | SEL+B:Mut"
@@ -70,7 +70,7 @@ static const red_help_card_t RED_HELP_CARDS[RED_HELP_PAGES] = {
         {
             "EDIT: 1/3 Blocs | 2/3 Notes | 3/3 Piano",
             "1/3: [SRC > B1..B6] OCT-/+ Gauche/Droite",
-            "ALGO:24 Fns Strudel (SEL+ALGO:6 Cats!)",
+            "ALGO:48 Fns Strudel (SEL+ALGO:12 Cats!)",
             "N10:TEST solo (meme arret!) SEL+N11:Off",
             "2/3 Notes: OCT:Pas K2:Note K3:~/Tenue",
             "B9-16:Ecrire Note! | B1-8:T1-8 SEL:Mute"

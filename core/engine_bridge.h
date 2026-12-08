@@ -67,8 +67,8 @@ void        red_track_format_src_param(uint8_t trk, uint8_t k, char *out, uint32
 #define RED_NUM_VOICES      16u  /* 8 Classic + 8 Mathematical Formula engines per family = 64 total! */
 #define RED_NUM_PACK_CATS   7u   /* 0:INIT + 6 musical categories (CLUB/CHILL/BASS/RETRO/WORLD/IDM) */
 #define RED_NUM_PACKS       25u  /* 0:INIT (blank) + 24 complete 8-track genre packs */
-#define RED_NUM_SNIP_CATS   6u   /* RHYTHM / TIME / HARMONY / JUX-OFF / GLITCH / EVOLVE */
-#define RED_NUM_SNIPPETS    25u  /* 0:OFF + 24 live-coding Strudel/Sonic Pi recipes */
+#define RED_NUM_SNIP_CATS   12u  /* RHYTHM/TIME/HARMONY/JUX-OFF/GLITCH/EVOLVE/CHUNK/FILL/ECHO/ARP-MSK/MELODY/GROOVE */
+#define RED_NUM_SNIPPETS    49u  /* 0:OFF + 48 live-coding Strudel/TidalCycles/Sonic Pi recipes */
 
 /* ENV Page 1: K1:Voice(0..15), K2:Tone, K3:Decay, K4:Level
  * ENV Page 2 (Math Sculpt): K1:Mod/Ratio(0..100), K2:Fold/Shape(0..100), K3:PitchEnv(-50..+50), K4:Noise/Sub(0..100) */

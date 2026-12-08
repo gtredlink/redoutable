@@ -77,15 +77,44 @@ static void test_6blocks_strudel_and_stepedit() {
     red_block_adjust_param(0, 1, 0, 8);  /* 5 + 8 = 13 pulses */
     CHECK(red_block_get_param(0, 1, 0) == 13 && red_block_get_param(0, 1, 1) == 32, "EUC supports up to 32 steps");
 
-    /* Run 1 cycle and verify polyphonic chord/jux/ply events fire cleanly */
+    /* Test all 8 new v0.3.0 blocks: CHUNK, FILL, ECHO, ARP (chained after CHORD!), MASK, ADD, WALK, GATE */
+    CHECK(RED_BLK_COUNT == 17u && RED_NUM_SNIP_CATS == 12u && RED_NUM_SNIPPETS == 49u,
+          "16 block types + 48 ALGO recipes across 12 categories");
+
+    red_snippet_apply(2, 0, 9);  /* T3 B1: .chd(TRI) */
+    red_snippet_apply(2, 1, 37); /* T3 B2: .arp(UP,16) — arpeggiates the CHORD! */
+    red_snippet_apply(2, 2, 33); /* T3 B3: .ech(3,1/8) */
+    red_snippet_apply(2, 3, 41); /* T3 B4: .add(EPIC) */
+    red_snippet_apply(2, 4, 43); /* T3 B5: .wlk(25%) */
+    red_snippet_apply(2, 5, 47); /* T3 B6: .dyn(CRES) */
+    red_track_format_code(2, code, sizeof(code), nullptr, nullptr);
+    std::printf("  v0.3.0 T3: %s\n", code);
+    CHECK(std::strstr(code, ".arp(up)") != nullptr && std::strstr(code, ".ech(3,1/8)") != nullptr &&
+          std::strstr(code, ".wlk(25)") != nullptr && std::strstr(code, ".dyn(crs)") != nullptr,
+          "formats CHORD+ARP+ECHO+ADD+WALK+GATE pipeline");
+
+    red_snippet_apply(3, 0, 25); /* T4 B1: .chk(4,rev) */
+    red_snippet_apply(3, 1, 29); /* T4 B2: .fil(4,r4) */
+    red_snippet_apply(3, 2, 39); /* T4 B3: .msk(CLAV) */
+    red_engine_trigger_test(3, 0);
+    CHECK(red_engine_test_cycles() == 2u, "TEST auto-uses 2 cycles for FILL block");
+    red_engine_stop_test();
+
+    /* Run 2 cycles and verify rich CHORD->ARP + ECHO + CHUNK + FILL + MASK event output */
     red_engine_set_playing(1);
     red_note_event_t ev[RED_MAX_EVENTS];
-    uint32_t t2_ev = 0;
-    for (uint32_t s = 0; s < 90000; s += 256) {
+    uint32_t t2_ev = 0, t3_ev = 0, t4_ev = 0;
+    for (uint32_t s = 0; s < 160000; s += 256) {
         uint32_t n = red_engine_advance(256, 44100.0f, ev, RED_MAX_EVENTS);
-        for (uint32_t i = 0; i < n; i++) if (ev[i].track == 1u) t2_ev++;
+        for (uint32_t i = 0; i < n; i++) {
+            if (ev[i].track == 1u) t2_ev++;
+            else if (ev[i].track == 2u) t3_ev++;
+            else if (ev[i].track == 3u) t4_ev++;
+        }
     }
     CHECK(t2_ev >= 12u, "JUX+PLY+CHORD+ITER generates rich polyphonic events");
+    CHECK(t3_ev >= 16u, "CHORD+ARP+ECHO+ADD+WALK+GATE generates live arpeggiated echoes");
+    CHECK(t4_ev >= 4u,  "CHUNK+FILL+MASK generates masked drum fills");
 
     /* In-place Step Note Editor (EDIT 2/3) */
     red_stepedit_sync(0);
@@ -129,6 +158,8 @@ static void test_25_packs_64_voices_and_v4_persist() {
     red_synth_param_adjust(0, 0, 8); /* Switch T1 to Math Formula WaveF */
     red_math_param_adjust(0, 0, 6);
     red_math_param_adjust(0, 1, 8);
+    red_snippet_apply(0, 2, 25); /* CHUNK on T1 */
+    red_snippet_apply(0, 3, 44); /* WALK LOCK on T1 */
     red_fx_adjust(1, 4); /* Delay div up to 1/2 */
     red_fx_adjust(4, 5); /* Reverb Mix */
     red_fx_adjust(6, 4); /* Chorus */

@@ -580,7 +580,8 @@ static void draw_body_env(void)
             int32_t y = 49 + (int32_t)k * 14;
             int8_t v = red_track_get_math_param(st, k);
             int32_t pct = (k == 2u) ? (v + 50) : v;
-            if (pct < 0) pct = 0; if (pct > 100) pct = 100;
+            if (pct < 0) pct = 0;
+            if (pct > 100) pct = 100;
             cv_text(6, y, &FONT_U2, ML[k], R_DIM);
             cv_rect(78, y + 3, 126, 8, R_CARD);
             if (pct > 0) cv_rect(78, y + 3, (126 * pct) / 100, 8, (k == 2u) ? R_ACCENT : R_SWAP);
@@ -985,6 +986,14 @@ static void draw_knobs_band(void)
                 else if (bt == RED_BLK_PLY) pct[k] = (k == 0) ? (((raw + 1) * 100) / 8) : (k == 2) ? (((raw + 7) * 100) / 14) : raw;
                 else if (bt == RED_BLK_CHORD) pct[k] = (k == 0) ? (((raw + 1) * 100) / 9) : (k == 1) ? (((raw + 1) * 100) / 4) : (k == 2) ? (((raw + 1) * 100) / 7) : raw;
                 else if (bt == RED_BLK_ITER) pct[k] = (k == 0) ? (((raw + 1) * 100) / 5) : (k == 1) ? (((raw + 1) * 100) / 8) : raw;
+                else if (bt == RED_BLK_CHUNK) pct[k] = (k == 0) ? (((raw + 1) * 100) / 6) : (k == 1) ? (((raw + 1) * 100) / 8) : (k == 2) ? (((raw + 1) * 100) / 3) : raw;
+                else if (bt == RED_BLK_FILL) pct[k] = (k == 0) ? (((raw + 1) * 100) / 6) : (k == 1) ? (((raw + 1) * 100) / 5) : (k == 2) ? (((raw + 1) * 100) / 8) : raw;
+                else if (bt == RED_BLK_ECHO) pct[k] = (k == 0) ? ((raw * 100) / 8) : (k == 1) ? (((raw + 1) * 100) / 8) : (k == 2) ? raw : (((raw + 12) * 100) / 24);
+                else if (bt == RED_BLK_ARP) pct[k] = (k == 0) ? (((raw + 1) * 100) / 7) : (k == 1) ? (((raw + 1) * 100) / 7) : (k == 2) ? ((raw * 100) / 3) : raw;
+                else if (bt == RED_BLK_MASK) pct[k] = (k == 0) ? (((raw + 1) * 100) / 12) : (k == 1) ? (((raw + 1) * 100) / 4) : (k == 2) ? ((raw * 100) / 15) : (raw ? 100 : 25);
+                else if (bt == RED_BLK_ADD) pct[k] = (k == 0) ? (((raw + 1) * 100) / 12) : (k == 1) ? (((raw + 1) * 100) / 5) : (k == 2) ? raw : (((raw + 12) * 100) / 24);
+                else if (bt == RED_BLK_WALK) pct[k] = (k == 0) ? raw : (k == 1) ? ((raw * 100) / 14) : (k == 2) ? (((raw + 1) * 100) / 5) : ((raw * 100) / 31);
+                else if (bt == RED_BLK_GATE) pct[k] = (k == 0) ? (((raw + 1) * 100) / 9) : (k == 1) ? (((raw + 1) * 100) / 6) : raw;
                 else pct[k] = 0;
             }
         }
