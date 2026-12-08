@@ -82,7 +82,7 @@ Every top-level button opens its view; **pressing it again** cycles through its 
 - **`FX 2/2`**: **Stereo Schroeder Reverb** (`REV`, `SIZE`), **Stereo BBD Chorus** (`CHOR`), **Analog Punch** (`PNCH`).
 - **`LFO`**: `1/8c..8c` (8 rates), `SIN/TRI/SQR/S&H`, 6 targets (`FILT/TONE/DLY/PAN/REV/CHOR`).
 - **`SEQ`**: **8 Scenes `A–H`** (`TOP 1–8` launch, **`SEL + TOP 1–8`** copy) + **16-step Song** (`1..16` bars per step, `OCT-/+` scrolls `1–8 / 9–16`). Each scene remembers its own per-track mutes, patterns & blocks!
-- **`GLO 1/2`**: **`K1 BPM (40..240)`**, `K2 Root`, `K3 Scale`, `K4 Auto Chord Prog`. **`GLO 2/2`**: `K1 Lang`, `K2 BPM`, `K3 Bank`, `K4 Panic` + telemetry. **`Hold GLO`**: 8-card ROM Help.
+- **`GLO 1/2`**: **`K1 BPM (40..240)`**, `K2 Root`, `K3 Scale`, `K4 Auto Chord Prog`. **`GLO 2/2`**: `K1 Lang (default EN)`, `K2 BPM`, `K3 Bank`, `K4 Panic` + telemetry. **`Hold GLO`**: 8-card ROM Help.
 
 ---
 

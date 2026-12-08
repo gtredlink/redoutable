@@ -86,7 +86,7 @@ Chaque bouton principal ouvre sa vue ; **rappuyer dessus** fait défiler ses pag
 - **`FX 2/2`** : **Reverb stéréo Schroeder** (`K1 REV`, `K2 SIZE`), **Chorus BBD stéréo** (`K3 CHOR`), **Punch analogique** (`K4 PNCH`).
 - **`LFO`** : `K1 Rate (1/8c..8c, 8 vitesses)`, `K2 Wave (SIN/TRI/SQR/S&H)`, `K3 Depth`, `K4 Target (FILT/TONE/DLY/PAN/REV/CHOR)`.
 - **`SEQ`** : **8 Scènes `A–H`** (`Noires 1–8` lancer, **`SEL + Noires 1–8`** copier) + **Song 16 étapes** (`1..16` mesures par étape, `OCT-/+` curseur pas `1–8 / 9–16`). Chaque scène garde en mémoire ses propres mutes, motifs et blocs !
-- **`GLO 1/2`** : **`K1 BPM (40..240)`**, `K2 Tonique`, `K3 Gamme FoxDot`, `K4 Progression d'accords (6 choix)`. **`GLO 2/2`** : `K1 Langue FR/EN`, `K2 BPM`, `K3 Bank`, `K4 Panic` + CPU0/RAM/Flash. **`Appui long GLO`** : Aide ROM 8 fiches.
+- **`GLO 1/2`** : **`K1 BPM (40..240)`**, `K2 Tonique`, `K3 Gamme FoxDot`, `K4 Progression d'accords (6 choix)`. **`GLO 2/2`** : `K1 Langue FR/EN (défaut EN)`, `K2 BPM`, `K3 Bank`, `K4 Panic` + CPU0/RAM/Flash. **`Appui long GLO`** : Aide ROM 8 fiches.
 
 ---
 

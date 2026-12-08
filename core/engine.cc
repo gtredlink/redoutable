@@ -1201,7 +1201,7 @@ void red_engine_init(void) {
     g_eng.globalScale  = RED_SCALE_MIN;
     g_eng.progId       = RED_PROG_OFF; /* Clean blank boot: no pre-applied progression */
     g_eng.activePack   = 0;            /* 0 = INIT (blank canvas) */
-    g_eng.lang         = 1; /* FR */
+    g_eng.lang         = 0; /* EN (default) */
 
     g_eng.songEnabled  = false;
     g_eng.songBarsIdx  = 1; /* 2 cycles per song step */
