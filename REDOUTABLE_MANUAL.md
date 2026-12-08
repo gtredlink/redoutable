@@ -18,7 +18,7 @@ Chaque bouton principal ouvre sa vue ; **rappuyer dessus** fait défiler ses pag
 | **`FX`** | **Cycle 2 pages** : **`1/2 Delay & DJ Filt`** (Ping-Pong, LP/HP, Crush) ↔ **`2/2 Reverb & Chorus`** (Reverb stéréo, Size, Chorus BBD, Punch) |
 | **`LFO`** | **Modulateur LFO cyclique** (`1/8c..8c`, 8 vitesses, 4 ondes, **6 cibles** : `FILT/TONE/DLY/PAN/REV/CHOR`) |
 | **`ARP`** | **Générateur de motifs** (8 styles, densité `1..16`, `1..3` oct, **64 seeds**) + **`Noire 10` (`TEST`)** avant de valider avec `SAVE` |
-| **`GLO`** | **Appui court** : **`1/2 Tempo/Gamme/Accords`** (`K1 BPM`, `K2 Note`, `K3 Gamme`, `K4 Prog`) ↔ **`2/2 Système/Langue/Flash`** · **Appui long (≥ 0.45 s)** : **Aide ROM bilingue FR/EN (8 fiches)** |
+| **`GLO`** | **Appui court** : **`1/2 Tempo/Gamme/Accords`** (`K1 BPM`, `K2 Note`, `K3 Gamme`, `K4 Prog`) ↔ **`2/2 Système/Langue/Flash`** · **Appui long (≥ 0.45 s)** : **Aide ROM bilingue de la page courante** (`K1` page préc./suiv., `K4` FR/EN) |
 | **`SEL`** | **Touche `SHIFT` pure** : `SEL + B1–8` Mute · `SEL + ALGO` catégories Strudel / BPM, `SEL + K1` banque Math · `SEL + OCT-/+` Octave · `SEL + N11` Effacer bloc |
 | **`SAVE`** | En `DRAFT` / `ARP` : **hot-swap quantifié au cycle suivant** · Ailleurs : **sauvegarde Flash `v6` double-slot** (8 pistes × 8 Scènes `A–H` × 12 blocs dynamiques + Math Sculpt + FX) |
 | **`PLAY`** | Démarre / Arrête l'horloge cyclique depuis n'importe quelle vue |
@@ -86,7 +86,7 @@ Chaque bouton principal ouvre sa vue ; **rappuyer dessus** fait défiler ses pag
 - **`FX 2/2`** : **Reverb stéréo Schroeder** (`K1 REV`, `K2 SIZE`), **Chorus BBD stéréo** (`K3 CHOR`), **Punch analogique** (`K4 PNCH`).
 - **`LFO`** : `K1 Rate (1/8c..8c, 8 vitesses)`, `K2 Wave (SIN/TRI/SQR/S&H)`, `K3 Depth`, `K4 Target (FILT/TONE/DLY/PAN/REV/CHOR)`.
 - **`SEQ`** : **8 Scènes `A–H`** (`Noires 1–8` lancer, **`SEL + Noires 1–8`** copier) + **Song 16 étapes** (`1..16` mesures par étape, `OCT-/+` curseur pas `1–8 / 9–16`). Chaque scène garde en mémoire ses propres mutes, motifs et blocs !
-- **`GLO 1/2`** : **`K1 BPM (40..240)`**, `K2 Tonique`, `K3 Gamme FoxDot`, `K4 Progression d'accords (6 choix)`. **`GLO 2/2`** : `K1 Langue FR/EN (défaut EN)`, `K2 BPM`, `K3 Bank`, `K4 Panic` + CPU0/RAM/Flash. **`Appui long GLO`** : Aide ROM 8 fiches.
+- **`GLO 1/2`** : **`K1 BPM (40..240)`**, `K2 Tonique`, `K3 Gamme FoxDot`, `K4 Progression d'accords (6 choix)`. **`GLO 2/2`** : `K1 Langue FR/EN (défaut EN)`, `K2 BPM`, `K3 Bank`, `K4 Panic` + CPU0/RAM/Flash. **`Appui long GLO`** : Aide ROM de la page courante ; `K1` pages, `K4` langue.
 
 ---
 

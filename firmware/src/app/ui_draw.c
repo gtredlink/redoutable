@@ -937,8 +937,8 @@ static void draw_knobs_band(void)
     if (g_ui.view == RED_VIEW_HELP) {
         cv_rect(6, 10, 228, 60, R_CARD);
         cv_box_outline(6, 10, 228, 60, R_BORDER);
-        cv_text_c(120, 18, &FONT_U2, fr ? "SELECT / OCT- / OCT+ : Page 1..8" : "SELECT / OCT- / OCT+ : Page 1..8", R_TXT);
-        cv_text_c(120, 36, &FONT_U2, fr ? "K1 : Langue FR / EN" : "K1 : Language EN / FR", R_SWAP);
+        cv_text_c(120, 18, &FONT_U2, fr ? "K1 : Page précédente / suivante" : "K1 : Previous / next page", R_TXT);
+        cv_text_c(120, 36, &FONT_U2, fr ? "K4 : Langue FR / EN" : "K4 : Language EN / FR", R_SWAP);
         cv_text_c(120, 52, &FONT_U2, fr ? "HOME / GLO : Fermer l'aide" : "HOME / GLO : Close help", R_DIM);
         cv_blit(0, 160);
         return;

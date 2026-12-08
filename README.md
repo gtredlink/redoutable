@@ -63,7 +63,7 @@
   - **`LFO`**: 8 cycle rates (`1/8c..8c`) & 6 targets (`FILT`, `TONE`, `DLY`, `PAN`, `REV`, `CHOR`).
 - **Pure `SEL` Shift, `GLO 1/2` Tempo/Scale, `Long-press GLO` ROM Help, Zero-Flicker LEDs & Action Toasts**:
   - **`SEL`** is a dedicated Shift key everywhere (`SEL + BOT 1..8` Mute, `SEL + ALGO` BPM or Strudel categories, `SEL + K1` Math bank, `SEL + OCT-/+` Octave, `SEL + TOP 11` Clear Block).
-  - **`GLO 1/2`** controls **Tempo (`K1 BPM`)**, Root, Global Scale, and 6 Auto Chord Progressions; **`Long-press GLO`** opens the 8-card bilingual ROM Help (`0 B` RAM).
+  - **`GLO 1/2`** controls **Tempo (`K1 BPM`)**, Root, Global Scale, and 6 Auto Chord Progressions; **`Long-press GLO`** opens the bilingual ROM Help on the current page (`0 B` RAM); `K1` turns pages, `K4` switches EN/FR.
   - Every action pops an informative confirmation toast; hardware LEDs use strictly `0 / 128 / 255` PWM levels for zero flicker.
 
 ---

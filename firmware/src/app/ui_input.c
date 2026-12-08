@@ -256,22 +256,26 @@ static void ui_input_only(void)
 
     /* ==================== HELP VIEW ==================== */
     if (g_ui.view == RED_VIEW_HELP) {
-        int32_t ds = plat_enc(EN_SELECT);
-        if (ds || (rise_btn & (1u << B_OCTUP)) || (rise_btn & (1u << B_OCTDN))) {
-            int delta = ds ? (ds > 0 ? 1 : -1) : ((rise_btn & (1u << B_OCTUP)) ? 1 : -1);
-            int p = (int)g_ui.help_page + delta;
+        /* Help from the current page: K1 turns the pages, K4 switches EN/FR. */
+        int32_t dk1 = plat_enc(EN_K1);
+        if (dk1) {
+            int p = (int)g_ui.help_page + (dk1 > 0 ? 1 : -1);
             if (p < 0) p = (int)RED_HELP_PAGES - 1;
             if (p >= (int)RED_HELP_PAGES) p = 0;
             g_ui.help_page = (uint8_t)p;
+            g_ui.force_redraw = 1;
         }
-        int32_t dk1 = plat_enc(EN_K1);
-        if (dk1) red_engine_set_lang(dk1 > 0 ? 1u : 0u);
+        int32_t dk4 = plat_enc(EN_K4);
+        if (dk4) {
+            red_engine_set_lang(dk4 > 0 ? 1u : 0u);
+            g_ui.force_redraw = 1;
+        }
         if ((rise_btn & (1u << B_HOME)) || glo_short || sel_short) {
             g_ui.view = g_ui.prev_view;
             g_ui.force_redraw = 1;
         }
-        (void)plat_enc(EN_ALGO); (void)plat_enc(EN_PRESET);
-        (void)plat_enc(EN_K2); (void)plat_enc(EN_K3); (void)plat_enc(EN_K4);
+        (void)plat_enc(EN_SELECT); (void)plat_enc(EN_ALGO); (void)plat_enc(EN_PRESET);
+        (void)plat_enc(EN_K2); (void)plat_enc(EN_K3);
         return;
     }
 
