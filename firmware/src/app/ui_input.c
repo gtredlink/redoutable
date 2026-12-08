@@ -542,14 +542,10 @@ static void ui_input_only(void)
                 if (!(rise_keys & (1u << k))) continue;
                 int b = key_to_bot(k), tp = key_to_top(k);
                 if (tp >= 0 && tp < (int)RED_NUM_SCENES) {
-                    if (sel_held) {
-                        g_ui.sel_combo_used = 1;
-                        uint8_t src = red_scene_get_active();
-                        uint32_t f = irq_save(); red_scene_copy(src, (uint8_t)tp); irq_restore(f);
-                        ui_toast3(R_SC_CHAR[src], fr ? " COPIE -> " : " COPIED -> ", R_SC_CHAR[tp], 1100);
-                    } else {
-                        ui_select_scene((uint8_t)tp, fr);
-                    }
+                    /* No scene-copy shortcut: the song chain stores the scene letter per step,
+                     * and K4 sets that letter case by case. */
+                    if (sel_held) g_ui.sel_combo_used = 1;
+                    ui_select_scene((uint8_t)tp, fr);
                 } else if (b >= 0 && b < 8) {
                     if (sel_held) { g_ui.sel_combo_used = 1; ui_toggle_mute((uint8_t)b, fr); }
                     else          { g_ui.sel_track = (uint8_t)b; }

@@ -53,7 +53,7 @@
   - Applying a function on an empty `INIT` track automatically seeds a musical starter motif (`AUTO+`) so you hear results right away!
 - **8 Independent Scenes (`A..H`) & 16-Step Song Arranger (`SEQ`)**:
   - 8 full scenes (`A` Intro, `B` Groove, `C` Break, `D` Drop, `E` Rhythm, `F` Melo, `G` Peak, `H` Outro), each retaining its own per-track mutes, patterns, and 6-block pipelines.
-  - Launch any scene `A..H` in 1 tap with **Black `1–8`** on `HOME` or `SEQ`, copy the active scene **onto that target** with **`SEL` + Black `1–8`** (the target key is the paste; there is no separate paste step), and chain up to **16 song steps** (`1..16` bars per step) saved across dual Flash slots (`v5`).
+  - Launch any scene `A..H` in 1 tap with **Black `1–8`** on `HOME` or `SEQ`, set each song step’s scene letter with **`K4`**, and chain up to **16 song steps** (`1..16` bars per step) saved across dual Flash slots (`v5`).
 - **In-Place Step Note Editor (`EDIT 2/3`) & Piano -> Code (`EDIT 3/3` / `REC`)**:
   - Press `EDIT` to cycle **`1/3 Blocs` → `2/3 Notes` → `3/3 Piano -> Code`**.
   - `EDIT 2/3` unpacks the active track's preset pattern into 8 editable steps (`OCT-/+` = step `◄ / ►`, `K2` = note with live audition, `K3` = `NOTE / ~ / _`, `K4` = velocity, `BOT 9..16` = write scale notes).

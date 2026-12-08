@@ -43,7 +43,7 @@ static const red_help_card_t RED_HELP_CARDS[RED_HELP_PAGES] = {
             "1 PRESET style, ALGO pack, PLAY",
             "2 B1..8 select track, EDIT to shape",
             "3 B9..16 play | TOP10: TEST solo",
-            "4 TOP1..8 scene | SEL+TOP: copy A->T",
+            "4 TOP1..8 scene | K4: song step letter",
             "5 SEQ: song chain top, scenes below",
             "6 SAVE: flash | long GLO: help"
         },
@@ -51,7 +51,7 @@ static const red_help_card_t RED_HELP_CARDS[RED_HELP_PAGES] = {
             "1 PRESET style, ALGO pack, PLAY",
             "2 B1..8 piste, EDIT pour editer",
             "3 B9..16 jouer | TOP10: TEST solo",
-            "4 TOP1..8 scene | SEL+TOP: copie A->T",
+            "4 TOP1..8 scene | K4: lettre du pas",
             "5 SEQ: chaine en haut, scenes dessous",
             "6 SAVE: flash | long GLO: aide"
         }

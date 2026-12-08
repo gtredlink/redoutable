@@ -293,8 +293,8 @@ static void draw_body_seq(void)
     }
 
     cv_text_c(120, 106, &FONT_U2,
-              fr ? "N1-8:Scene ` SEL+N:Copie A->T ` OCT:Pas"
-                 : "T1-8:Scene ` SEL+T:Copy A->T ` OCT:Step",
+              fr ? "N1-8:Scene ` K4:Lettre du pas ` OCT:Pas"
+                 : "T1-8:Scene ` K4:Step letter ` OCT:Step",
               R_DIM);
     cv_blit(0, 36);
 }
