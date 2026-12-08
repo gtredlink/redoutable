@@ -239,8 +239,8 @@ static void draw_body_home(void)
     }
 
     cv_text_c(120, 111, &FONT_U2,
-              fr ? "B1-8:T1-8 ` SEL+B:Mute ` N10:Test ` ALGO:Cat"
-                 : "B1-8:T1-8 ` SEL+B:Mute ` T10:Test ` ALGO:Cat",
+              fr ? "B1-8:T1-8 ` SEL+B:Mute ` PRESET:Style | ALGO:Pack"
+                 : "B1-8:T1-8 ` SEL+B:Mute ` PRESET:Style | ALGO:Pack",
               R_DIM);
     cv_blit(0, 36);
 }

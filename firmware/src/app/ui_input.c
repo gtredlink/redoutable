@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 gtredlink — REDOUTABLE firmware for M-VAVE FM-1
  * v0.2.0 Input Handler:
- * - SEL = Pure SHIFT (SEL+BOT 1..8 Mute, SEL+PRESET/ALGO Categories & Math Bank, SEL+OCT Octave)
+ * - SEL = Pure SHIFT (SEL+BOT 1..8 Mute, PRESET Styles, ALGO packs, SEL+ALGO BPM/Math Bank, SEL+OCT Octave)
  * - Long-press GLO (>= 420 ms) = Context-Aware Bilingual ROM Help (8 cards)
  * - Multi-page numbered tabs: EDIT 1/3..3/3, ENV 1/2..2/2, FX 1/2..2/2, GLO 1/2..2/2
  * - Tempo (BPM) in GLO 1/2 K1 (+ SEL+ALGO quick shortcut); ALGO in EDIT 1/3 = Strudel Functions!
@@ -189,6 +189,26 @@ static void ui_load_pack(uint8_t pk, int cat_jump)
         r_cpy(p, b + 27, red_pack_name(pk));
         red_ui_toast(b, 1150);
     }
+}
+
+/* HOME: PRESET steps the 12 styles, ALGO/K1 step the 6 packs inside the current style.
+ * Keeping the two axes separate is what makes the left encoder a genre choice and the right one a fine
+ * variation, instead of both walking the same 72-pack list. */
+static void ui_pack_step_cat(int dir)
+{
+    int cat = ((int)red_pack_cat(red_pack_get_active()) + dir) % (int)RED_NUM_PACK_CATS;
+    if (cat < 0) cat += (int)RED_NUM_PACK_CATS;
+    ui_load_pack(red_pack_first_in_cat((uint8_t)cat), 1);
+}
+static void ui_pack_step_fine(int dir)
+{
+    int active = (int)red_pack_get_active();
+    int cat = (int)red_pack_cat((uint8_t)active);
+    int first = (int)red_pack_first_in_cat((uint8_t)cat);
+    int count = (cat == 0) ? 1 : 6;
+    int idx = (active - first + dir) % count;
+    if (idx < 0) idx += count;
+    ui_load_pack((uint8_t)(first + idx), 0);
 }
 
 static void ui_input_only(void)
@@ -437,30 +457,24 @@ static void ui_input_only(void)
     case RED_VIEW_HOME: {
         int32_t d0 = plat_enc(EN_K1), d1 = plat_enc(EN_K2), d2 = plat_enc(EN_K3), d3 = plat_enc(EN_K4);
         int32_t dp = plat_enc(EN_PRESET), da = plat_enc(EN_ALGO);
-        int32_t pack_d = d0 ? d0 : dp;
-        if (pack_d) {
-            if (sel_held) {
-                /* SEL + PRESET/K1: jump across Big Pack Categories (INIT -> CLUB -> CHILL -> BASS -> RETRO -> WORLD -> IDM)! */
-                g_ui.sel_combo_used = 1;
-                int cat = ((int)red_pack_cat(red_pack_get_active()) + (pack_d > 0 ? 1 : -1)) % (int)RED_NUM_PACK_CATS;
-                if (cat < 0) cat += (int)RED_NUM_PACK_CATS;
-                ui_load_pack(red_pack_first_in_cat((uint8_t)cat), 1);
-            } else {
-                int pk = ((int)red_pack_get_active() + (pack_d > 0 ? 1 : -1)) % (int)RED_NUM_PACKS;
-                if (pk < 0) pk += (int)RED_NUM_PACKS;
-                ui_load_pack((uint8_t)pk, 0);
-            }
+        if (dp) {
+            /* PRESET = the 12 styles (INIT, CLUB, CHILL, ...), one click each. */
+            if (sel_held) g_ui.sel_combo_used = 1;
+            ui_pack_step_cat(dp > 0 ? 1 : -1);
+        }
+        if (d0) {
+            /* K1 = the same fine pack axis as ALGO (SEL+K1 still jumps styles). */
+            if (sel_held) { g_ui.sel_combo_used = 1; ui_pack_step_cat(d0 > 0 ? 1 : -1); }
+            else ui_pack_step_fine(d0 > 0 ? 1 : -1);
         }
         if (da) {
-            /* On HOME, ALGO also jumps Big Categories (or SEL+ALGO adjusts BPM) */
+            /* ALGO = the six packs inside the current style; SEL+ALGO keeps the tempo shortcut. */
             if (sel_held) {
                 g_ui.sel_combo_used = 1;
                 uint32_t f = irq_save(); red_engine_set_bpm(red_engine_get_bpm() + (float)da); irq_restore(f);
                 red_sync_synth_params();
             } else {
-                int cat = ((int)red_pack_cat(red_pack_get_active()) + (da > 0 ? 1 : -1)) % (int)RED_NUM_PACK_CATS;
-                if (cat < 0) cat += (int)RED_NUM_PACK_CATS;
-                ui_load_pack(red_pack_first_in_cat((uint8_t)cat), 1);
+                ui_pack_step_fine(da > 0 ? 1 : -1);
             }
         }
         if (d1) {

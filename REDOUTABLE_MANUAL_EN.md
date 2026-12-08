@@ -1,4 +1,4 @@
-# REDOUTABLE (`v0.4.0`) — Complete User Manual (EN)
+# REDOUTABLE (`v0.4.1`) — Complete User Manual (EN)
 
 **REDOUTABLE** is a standalone **"Live-Coding by Blocks" & Mathematical Synthesis** custom firmware for the **M-VAVE FM-1**, inspired by **Strudel / TidalCycles**, **Sonic Pi**, **FoxDot**, **MusicLab**, and **Loopmaster** — completely playable on the hardware with no computer keyboard.
 
@@ -24,7 +24,7 @@ Every top-level button opens its view; **pressing it again** cycles through its 
 | **`PLAY`** | Start / Stop the continuous cycle clock from any view |
 | **`OCT-` / `OCT+`** | **Hybrid mode**: **`◄ / ►`** in `EDIT 1/3` (slots `SRC..B6`), `EDIT 2/3` (steps `1..8`), `SEQ` (Song steps `1..16`), and `Help` · **Octave (`-2..+2`)** for live keyboard (`B9–16`) and `DRAFT` · **Hold both 5 s** = `UBOOT` |
 
-> **Encoders**: **`SELECT`** = Track `T1..T8` everywhere · **`ALGO`** = **48 Strudel Functions** in `EDIT 1/3` (`SEL + ALGO` = **12 categories**) or **Pack Categories** on `HOME` (`SEL + ALGO` = quick BPM) · **`PRESET`** = **24 Packs** on `HOME` (`SEL + PRESET` = 6 categories), **Voices/Math** on `ENV`, **Styles** on `ARP`.
+> **Encoders**: **`SELECT`** = Track `T1..T8` everywhere · **`ALGO`** = **48 Strudel Functions** in `EDIT 1/3` (`SEL + ALGO` = **12 categories**) or **6 Packs inside the current Style** on `HOME` (`SEL + ALGO` = quick BPM) · **`PRESET`** = **12 Styles** on `HOME` (`SEL + PRESET` also steps styles), **Voices/Math** on `ENV`, **Styles** on `ARP`.
 
 ### Physical FM-1 Keyboard Mapping (Zero-Flicker LEDs)
 - **Bottom WHITE `1–8` (left)**: Select Track `T1–T8` (`ENV 1/2`: pick Voice `1–8`; **`SEL + B1–8`**: **Mute / Unmute `T1–T8`** with live Mute LEDs!).
@@ -39,7 +39,7 @@ Every top-level button opens its view; **pressing it again** cycles through its 
 ![Global Live Code](docs/screens/main.png)
 
 - **Clean Blank Boot (`INIT`)**: boots silent after the **SNLE submarine splashscreen**, zero pre-applied blocks.
-- **12 Styles (`SEL + PRESET` or `ALGO`) × 6 Presets (`PRESET` or `K1`) = 72 Full-Track 8-Track Packs**:
+- **12 Styles (`PRESET`) × 6 Presets (`ALGO` or `K1`) = 72 Full-Track 8-Track Packs**:
   - **`CLUB`**: `CYBER, ACID, TECHNO, HOUSE, TRANCE, HARDTC` · **`CHILL`**: `LOFI, AMBI, CHILL, DRONE, DOWNTP, SLEEP`
   - **`BASS`**: `DUB, DNB, TRAP, GARAGE, JUNGLE, HALFTM` · **`RETRO`**: `CHIP, SYNTHW, ELECTR, DISCO, ITLDSC, VAPOR`
   - **`WORLD`**: `AFRO, ORIENT, LATIN, ZEN, BALKAN, REGGAE` · **`IDM`**: `IDM, GLITCH, MINIML, CINEMA, BREAKC, MICRO`
@@ -89,7 +89,7 @@ Every top-level button opens its view; **pressing it again** cycles through its 
 ## 6. Practical Use Cases
 
 1. **Zero-to-Groove (`INIT`)**: Pick `T4` (`B4`) → `EDIT` → turn `ALGO` to `.euc(5,8)` (auto-seeds `x - o *`) → `OCT+` (`B2`) → `SEL + ALGO` → `GLITCH` → `.ply(3)` → hit **`TOP 10` (`TEST`)** to hear solo → switch to `T1` → `ARP` (`BASS`) → `SAVE` → `PLAY`!
-2. **Edit Preset Melodies Note-by-Note**: Load **`RETRO / SYNTHW`** (`SEL + PRESET`) → pick `T3` → press `EDIT` twice (`2/3 Notes`) → move with `OCT-/+`, tweak `K2 NOTE` or play `B9–16` to rewrite steps live!
+2. **Edit Preset Melodies Note-by-Note**: Load **`RETRO / SYNTHW`** (`PRESET` then `ALGO`) → pick `T3` → press `EDIT` twice (`2/3 Notes`) → move with `OCT-/+`, tweak `K2 NOTE` or play `B9–16` to rewrite steps live!
 3. **Design & Save a Custom Math Synth**: Open `ENV 1/2` → `SEL + B1` (`WaveF`) or `SEL + B7` (`Formt`) → press `ENV` (`2/2 Sculpt`) → shape `MOD / FOLD / PENV / NOIS` → open `FX 2/2` and raise `REV` & `CHOR` → press **`SAVE`**!
 4. **Arrange a Complete Song**: Open `SEQ`, trigger all 8 Scenes `A–H` (`TOP 1–8`), copy variations (`SEL + TOP 1–8`), enable `K1 = SONG` (`TOP 11`), set `K2 BARS` (`1..16`), and edit the 16-step chain with `OCT-/+` + `K4`.
 5. **External MIDI Live-Coding Brain**: Connect USB (`REDOUTABLE FM-1`) or TRS MIDI Out — all 8 tracks output MIDI Ch 1–8 with `.jux()`, `.chd()`, `.ply()`, `.euc()`, and `.iter()` live!

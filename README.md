@@ -1,4 +1,4 @@
-# REDOUTABLE (`v0.4.0`)
+# REDOUTABLE (`v0.4.1`)
 
 > **Try it online:** [website](https://gtredlink.github.io/) · [native browser demo](https://gtredlink.github.io/redoutable-demo/) · [downloads](https://gtredlink.github.io/#firmwares)
 
@@ -8,9 +8,9 @@
 
 ---
 
-## Real Hardware Emulator Screenshots (`v0.4.0`)
+## Real Hardware Emulator Screenshots (`v0.4.1`)
 
-| Boot Splashscreen (`v0.4.0`) | Global Live Code (`HOME`) | Dynamic 12-Block Chain (`EDIT 1/3`) |
+| Boot Splashscreen (`v0.4.1`) | Global Live Code (`HOME`) | Dynamic 12-Block Chain (`EDIT 1/3`) |
 | :---: | :---: | :---: |
 | ![Boot Splash](docs/screens/splash.png) | ![Global Live Code](docs/screens/main.png) | ![6-Block Pipeline](docs/screens/edit-blocks.png) |
 
@@ -38,7 +38,7 @@
     - **ACID**: `303RAW`, `SQUELC`, `ACIDHS`, `ACIDTK`, `DETRT`, `RAVE` · **MODUL**: `TURING`, `WESTC`, `BUCHLA`, `KARPL`, `FORMNT`, `BYTEBT`
     - **GROOV**: `FUNK`, `NEOSUL`, `JAZHOP`, `BOOMB`, `NUJAZ`, `AFROBT` · **DARK**: `EBM`, `INDUS`, `DARKWV`, `WITCH`, `PHONK`, `CYBDK`
     - **SPACE**: `BERLIN`, `KOSMIK`, `PSYCHL`, `GOA`, `ORBIT`, `NEBULA` · **LIVE**: `STRUDL`, `ALGORV`, `TIDAL`, `SONCPI`, `POLYRY`, `CANON`
-  - Hold **`SEL` + turn `PRESET` / `K1`** (or turn **`ALGO`** on `HOME`) to jump directly across all **12 Styles**; turn **`PRESET` / `K1`** to browse the 6 presets inside each style!
+  - Turn **`PRESET`** to choose one of the **12 Styles** (INIT, CLUB, CHILL, ...); turn **`ALGO`** (or `K1`) to browse the **6 packs inside that style**. `SEL + PRESET/K1` also jumps styles; `SEL + ALGO` keeps the quick BPM shortcut.
 - **Dynamic 12-Block Strudel Pipeline (`EDIT 1/3`, `[SRC] > [B1..B12 +]`) & 16 Block Types**:
   - Dynamically grows with an inline **`+`** slot as you add functions (up to **12 chained blocks per track**, zero clutter when empty, `0/12..12/12` live counter, Flash `v6` 16-bit mask).
   - **Classic 8 blocks**: **`EUC`** (`.euc(0..32,1..32)`), **`SCALE`** (`±24` transp, `±3` oct), **`EVERY`** (`1..16` cyc, 10 actions), **`DEGRADE`** (11 speeds `0.25x..8x`, rev, drop, swing), **`JUX / OFF`** (10 parallel actions & 9 canon offsets `0..1/2`), **`PLY / STUT`** (`2x..16x` ratchets, `-7..+7` ramp), **`CHORD`** (9 voicings + inversions + 7 strums), **`ITER / PALIN`** (5 modes, `2..16` steps, accent & humanize).
@@ -62,7 +62,7 @@
   - **`FX 2/2`**: **Stereo Lush Schroeder Reverb** (`REV`, `SIZE`) + **Stereo BBD Chorus** (`CHOR`) + **Analog Punch** (`PNCH`).
   - **`LFO`**: 8 cycle rates (`1/8c..8c`) & 6 targets (`FILT`, `TONE`, `DLY`, `PAN`, `REV`, `CHOR`).
 - **Pure `SEL` Shift, `GLO 1/2` Tempo/Scale, `Long-press GLO` ROM Help, Zero-Flicker LEDs & Action Toasts**:
-  - **`SEL`** is a dedicated Shift key everywhere (`SEL + BOT 1..8` Mute, `SEL + PRESET/ALGO` Categories & Math Bank, `SEL + OCT-/+` Octave, `SEL + TOP 11` Clear Block).
+  - **`SEL`** is a dedicated Shift key everywhere (`SEL + BOT 1..8` Mute, `SEL + PRESET/K1` Styles, `SEL + ALGO` BPM or Math Bank, `SEL + OCT-/+` Octave, `SEL + TOP 11` Clear Block).
   - **`GLO 1/2`** controls **Tempo (`K1 BPM`)**, Root, Global Scale, and 6 Auto Chord Progressions; **`Long-press GLO`** opens the 8-card bilingual ROM Help (`0 B` RAM).
   - Every action pops an informative confirmation toast; hardware LEDs use strictly `0 / 128 / 255` PWM levels for zero flicker.
 
@@ -70,7 +70,7 @@
 
 ## Quick Use Cases
 
-1. **Jam a full 8-track set in 10 seconds**: Hold **`SEL` + turn `PRESET`** on `HOME` to pick a category (`CLUB`, `CHILL`, `BASS`, `RETRO`, `WORLD`, `IDM`), press **`PLAY`**, mute/unmute any of the 8 tracks with **`SEL` + White `1–8`**, launch all 8 scenes (`A..H`: Intro/Groove/Break/Drop/Rhythm/Melo/Peak/Outro) with **Black `1–8`**, and sweep **`K3 FILT`** / **`K4 DLY`**.
+1. **Jam a full 8-track set in 10 seconds**: Turn **`PRESET`** on `HOME` to pick a style (`CLUB`, `CHILL`, `BASS`, `RETRO`, `WORLD`, `IDM`), then **`ALGO`** for the pack inside it, press **`PLAY`**, mute/unmute any of the 8 tracks with **`SEL` + White `1–8`**, launch all 8 scenes (`A..H`: Intro/Groove/Break/Drop/Rhythm/Melo/Peak/Outro) with **Black `1–8`**, and sweep **`K3 FILT`** / **`K4 DLY`**.
 2. **Build a Strudel acid/trap line from scratch (`INIT`)**: Go to **`EDIT 1/3`**, turn **`ALGO`** on `B1` to apply `.euc(5,8)` (auto-seeds a starter motif!), press **`OCT+`** to move to `B2`, hold **`SEL` + `ALGO`** → `GLITCH` → `.ply(3)`, press **`TOP 10` (`TEST`)** to audition solo, then press **`EDIT`** (`2/3 Notes`) to customize notes with `OCT-/+` and `K2`.
 3. **Sculpt a custom Mathematical Synth sound**: Go to **`ENV 1/2`**, hold **`SEL` + `K1`** to enter the **Math Formulas** bank (`WaveF`, `Phase`, `Formt`, `ByteB`, `Modal`...), press **`ENV`** (`2/2 Sculpt`), twist `MOD / FOLD / PENV / NOIS` while playing White `9–16` or hitting **`TOP 10` (`TEST`)**, and press **`SAVE`** to store in Flash.
 
@@ -100,13 +100,13 @@
 ### 3. Build FM-1 Firmware Package (`.fwsc`)
 Requires Linux x86-64, Python 3 + Pillow, JieLi `pi32v2` toolchain (`~/.jieli/toolchain`), and AC79 SDK (`~/fw-AC79_AIoT_SDK`).
 ```bash
-./build.sh --release 0.4.0
+./build.sh --release 0.4.1
 ```
 Automatically enforces **zero `double`**, **zero heap allocation (`malloc`/`new`)**, and **`firmware/hal/`-only MMIO isolation**.
 
 ### 4. Flash to M-VAVE FM-1 (Linux)
 ```bash
-m-flasher flash build/redoutable-0.4.0.fwsc
+m-flasher flash build/redoutable-0.4.1.fwsc
 ```
 > Hold **`OCT-` + `OCT+`** for 5 seconds on REDOUTABLE to enter `UBOOT` update mode.
 

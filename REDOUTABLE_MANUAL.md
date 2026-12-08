@@ -1,4 +1,4 @@
-# REDOUTABLE (`v0.4.0`) — Manuel Utilisateur Complet (FR)
+# REDOUTABLE (`v0.4.1`) — Manuel Utilisateur Complet (FR)
 
 **REDOUTABLE** est un firmware autonome de **« Live-Coding par Blocs » & Synthèse Mathématique** pour le **M-VAVE FM-1**, inspiré de **Strudel / TidalCycles**, **Sonic Pi**, **FoxDot**, **MusicLab** et **Loopmaster** — intégralement jouable sur le boîtier (sans clavier d'ordinateur).
 
@@ -24,7 +24,7 @@ Chaque bouton principal ouvre sa vue ; **rappuyer dessus** fait défiler ses pag
 | **`PLAY`** | Démarre / Arrête l'horloge cyclique depuis n'importe quelle vue |
 | **`OCT-` / `OCT+`** | **Mode hybride** : **`◄ / ►`** dans `EDIT 1/3` (slots `SRC..B6`), `EDIT 2/3` (pas `1..8`), `SEQ` (étapes Song `1..16`) et `Aide` · **Octave (`-2..+2`)** du clavier live (`B9–16`) et `DRAFT` · **Maintien 5 s ensemble** = `UBOOT` |
 
-> **Encodeurs** : **`SELECT`** = Piste `T1..T8` partout · **`ALGO`** = **48 Fonctions Strudel** en `EDIT 1/3` (`SEL + ALGO` = **12 catégories**) ou **Catégories de Packs** sur `HOME` (`SEL + ALGO` = BPM rapide) · **`PRESET`** = **24 Packs** sur `HOME` (`SEL + PRESET` = 6 catégories), **Voix/Math** sur `ENV`, **Styles** sur `ARP`.
+> **Encodeurs** : **`SELECT`** = Piste `T1..T8` partout · **`ALGO`** = **48 Fonctions Strudel** en `EDIT 1/3` (`SEL + ALGO` = **12 catégories**) ou **6 Packs dans le Style courant** sur `HOME` (`SEL + ALGO` = BPM rapide) · **`PRESET`** = **12 Styles** sur `HOME` (`SEL + PRESET` fait aussi défiler les styles), **Voix/Math** sur `ENV`, **Styles** sur `ARP`.
 
 ### Répartition du mini-clavier physique FM-1 (LEDs sans scintillement)
 - **Touches BLANCHES `1–8` (bas gauche)** : Sélectionner piste `T1–T8` (`B1–8` en `ENV 1/2` = Voix `1–8`, **`SEL + B1–8`** = **Mute / Unmute `T1–T8`** avec LEDs de statut!).
@@ -39,7 +39,7 @@ Chaque bouton principal ouvre sa vue ; **rappuyer dessus** fait défiler ses pag
 ![Code Global Live](docs/screens/main.png)
 
 - **Démarrage à vide (`INIT`)** : silencieux après le **splashscreen SNLE sous-marin**, aucune fonction pré-appliquée.
-- **12 Grands Styles (`SEL + PRESET` ou `ALGO`) × 6 Presets (`PRESET` ou `K1`) = 72 Packs complets 8 pistes** :
+- **12 Grands Styles (`PRESET`) × 6 Presets (`ALGO` ou `K1`) = 72 Packs complets 8 pistes** :
   - **`CLUB`** : `CYBER, ACID, TECHNO, HOUSE, TRANCE, HARDTC` · **`CHILL`** : `LOFI, AMBI, CHILL, DRONE, DOWNTP, SLEEP`
   - **`BASS`** : `DUB, DNB, TRAP, GARAGE, JUNGLE, HALFTM` · **`RETRO`** : `CHIP, SYNTHW, ELECTR, DISCO, ITLDSC, VAPOR`
   - **`WORLD`** : `AFRO, ORIENT, LATIN, ZEN, BALKAN, REGGAE` · **`IDM`** : `IDM, GLITCH, MINIML, CINEMA, BREAKC, MICRO`
@@ -99,7 +99,7 @@ Chaque bouton principal ouvre sa vue ; **rappuyer dessus** fait défiler ses pag
 4. Passez sur **`T1` (Basse)** (`Blanche 1`), appuyez sur **`ARP`**, choisissez `BASS`, appuyez sur **`Noire 10` (`TEST`)**, puis **`SAVE`** pour appliquer, puis **`PLAY`** !
 
 ### Cas 2 — Modifier une mélodie d'un Pack existant note par note
-1. Sur **`HOME`**, maintenez **`SEL` + tournez `PRESET`** → **`RETRO`** → tournez `PRESET` → **`SYNTHW`**, lancez **`PLAY`**.
+1. Sur **`HOME`**, tournez **`PRESET`** → **`RETRO`** → tournez `ALGO` → **`SYNTHW`**, lancez **`PLAY`**.
 2. Sélectionnez **`T3` (Lead)** (`Blanche 3`), appuyez 2 fois sur **`EDIT`** pour ouvrir **`EDIT 2/3` (`NOTES`)**.
 3. Déplacez-vous avec **`OCT-` / `OCT+`** sur le pas 5, tournez **`K2` (`NOTE`)** (audition live !) ou tapez directement une note sur **`Blanches 9–16`**. Le code Strudel se re-compresse instantanément !
 
