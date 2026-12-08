@@ -417,11 +417,14 @@ static void ui_input_only(void)
         if (rise_keys & (1u << K_TOP[10])) {
             if (sel_held && g_ui.view == RED_VIEW_EDIT && g_ui.sel_slot > 0) {
                 g_ui.sel_combo_used = 1;
+                uint8_t sl = (uint8_t)(g_ui.sel_slot - 1u);
                 uint32_t f = irq_save();
-                red_block_set_type(g_ui.sel_track, (uint8_t)(g_ui.sel_slot - 1u), RED_BLK_NONE);
+                red_block_set_type(g_ui.sel_track, sl, RED_BLK_NONE);
                 irq_restore(f);
-                static const char *const SLN[6] = {"B1", "B2", "B3", "B4", "B5", "B6"};
-                ui_toast2(SLN[(g_ui.sel_slot - 1u) % 6u], fr ? " EFFACE" : " CLEARED", 1000);
+                char sb[10];
+                char *sp = r_cpy(sb, sb + 9, "B");
+                r_int(sp, sb + 9, (int32_t)(sl + 1u));
+                ui_toast2(sb, fr ? " EFFACE" : " CLEARED", 1000);
             } else {
                 red_song_set_enabled(!red_song_is_enabled());
                 red_ui_toast(red_song_is_enabled() ? "SONG MODE ON" : "SCENE LOOP", 950);
@@ -543,17 +546,18 @@ static void ui_input_only(void)
         break;
     }
     case RED_VIEW_EDIT: {
-        /* EDIT 1/3: 6-Block Strudel Chain [SRC > B1..B6] + ALGO/PRESET Autocomplete (SEL+ALGO = 6 Categories!) */
-        static const char *const SLN[6] = {"B1: ", "B2: ", "B3: ", "B4: ", "B5: ", "B6: "};
-        const uint8_t NSLOTS = (uint8_t)(RED_NUM_BLOCKS + 1u);
-        if (sel_short) g_ui.sel_slot = (uint8_t)((g_ui.sel_slot + 1u) % NSLOTS);
+        /* EDIT 1/3: Dynamic Strudel Chain [SRC > B1..B12 +] + 48 ALGO Recipes (SEL+ALGO = 12 Categories!) */
+        uint8_t nact = red_track_active_block_count(g_ui.sel_track);
+        uint8_t vis_slots = (uint8_t)(1u + (nact < RED_NUM_BLOCKS ? (nact + 1u) : RED_NUM_BLOCKS));
+        if (g_ui.sel_slot >= vis_slots) g_ui.sel_slot = (uint8_t)(vis_slots - 1u);
+        if (sel_short) g_ui.sel_slot = (uint8_t)((g_ui.sel_slot + 1u) % vis_slots);
         if (rise_btn & (1u << B_OCTDN)) {
             if (sel_held) { g_ui.sel_combo_used = 1; ui_adjust_octave(-1); }
-            else g_ui.sel_slot = (uint8_t)((g_ui.sel_slot + NSLOTS - 1u) % NSLOTS);
+            else g_ui.sel_slot = (uint8_t)((g_ui.sel_slot + vis_slots - 1u) % vis_slots);
         }
         if (rise_btn & (1u << B_OCTUP)) {
             if (sel_held) { g_ui.sel_combo_used = 1; ui_adjust_octave(+1); }
-            else g_ui.sel_slot = (uint8_t)((g_ui.sel_slot + 1u) % NSLOTS);
+            else g_ui.sel_slot = (uint8_t)((g_ui.sel_slot + 1u) % vis_slots);
         }
         int32_t da = plat_enc(EN_ALGO);
         int32_t dp = plat_enc(EN_PRESET);
@@ -561,7 +565,7 @@ static void ui_input_only(void)
         if (fn_d) {
             if (g_ui.sel_slot == 0u) g_ui.sel_slot = 1u; /* Turning ALGO on SRC jumps straight to B1! */
             if (sel_held) {
-                /* SEL + ALGO / PRESET: jump across the 6 Strudel Function Categories! */
+                /* SEL + ALGO / PRESET: jump across the 12 Strudel Function Categories! */
                 g_ui.sel_combo_used = 1;
                 int cat = ((int)red_snippet_cat(g_ui.snippet_idx) + (fn_d > 0 ? 1 : -1)) % (int)RED_NUM_SNIP_CATS;
                 if (cat < 0) cat += (int)RED_NUM_SNIP_CATS;
@@ -581,8 +585,11 @@ static void ui_input_only(void)
                 ui_toast3(red_snippet_cat_name(red_snippet_cat(g_ui.snippet_idx)), ": ",
                           red_snippet_code(g_ui.snippet_idx), 1350);
             } else {
-                ui_toast2(seeded ? "AUTO+ " : SLN[(g_ui.sel_slot - 1u) % 6u],
-                          red_snippet_code(g_ui.snippet_idx), 1300);
+                char sb[10];
+                char *sp = r_cpy(sb, sb + 9, "B");
+                sp = r_int(sp, sb + 9, (int32_t)g_ui.sel_slot);
+                r_cpy(sp, sb + 9, ": ");
+                ui_toast2(seeded ? "AUTO+ " : sb, red_snippet_code(g_ui.snippet_idx), 1300);
             }
         }
         for (uint8_t k = 0; k < 4u; k++) {
@@ -603,19 +610,22 @@ static void ui_input_only(void)
                 if (new_t != RED_BLK_NONE) seeded = red_track_ensure_seed(g_ui.sel_track);
                 irq_restore(f);
                 if (new_t != old_t) {
-                    ui_toast2(seeded ? "AUTO+ " : SLN[sl % 6u],
-                              new_t ? red_block_type_name(new_t) : "OFF", 1100);
+                    char sb[10];
+                    char *sp = r_cpy(sb, sb + 9, "B");
+                    sp = r_int(sp, sb + 9, (int32_t)(sl + 1u));
+                    r_cpy(sp, sb + 9, ": ");
+                    ui_toast2(seeded ? "AUTO+ " : sb, new_t ? red_block_type_name(new_t) : "OFF", 1100);
                 } else if (seeded) {
                     ui_toast2("AUTO+ ", red_block_type_name(new_t), 1100);
                 }
             }
         }
-        /* TOP 1..7 = Jump Slot [SRC, B1..B6] | BOT 1..8 = Track (SEL+BOT = Mute!) | BOT 9..16 = Play live */
+        /* TOP 1..8 = Jump Slot [SRC, B1..B7] | OCT-/+ = scroll all up to B12 | BOT 1..8 = Track (SEL+BOT = Mute!) */
         if (rise_keys) {
             for (uint32_t k = 0; k < NKEYS; k++) {
                 if (!(rise_keys & (1u << k))) continue;
                 int b = key_to_bot(k), tp = key_to_top(k);
-                if (tp >= 0 && tp < (int)NSLOTS) {
+                if (tp >= 0 && tp < 8 && tp < (int)vis_slots) {
                     g_ui.sel_slot = (uint8_t)tp;
                 } else if (b >= 0 && b < 8) {
                     if (sel_held) { g_ui.sel_combo_used = 1; ui_toggle_mute((uint8_t)b, fr); }
@@ -950,7 +960,7 @@ static void ui_update_leds(void)
             kled[K_BOT[8u + t]] = (g_ui.prev_keys & (1u << K_BOT[8u + t])) ? 255 : 0;
         }
         if (g_ui.view == RED_VIEW_EDIT) {
-            if (g_ui.sel_slot < 7u) kled[K_TOP[g_ui.sel_slot]] = 255;
+            if (g_ui.sel_slot < 8u) kled[K_TOP[g_ui.sel_slot]] = 255;
         } else if (g_ui.view == RED_VIEW_STEPEDIT) {
             kled[K_TOP[g_ui.step_cursor & 7u]] = 255;
         } else if (g_ui.view == RED_VIEW_FX) {

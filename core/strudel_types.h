@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 #define RED_NUM_TRACKS      8u   /* Bank 1: T1..T4, Bank 2: T5..T8 */
-#define RED_NUM_BLOCKS      6u   /* Chain up to 6 Strudel functions per track (B1..B6)! */
+#define RED_NUM_BLOCKS      12u  /* Dynamic chain up to 12 Strudel functions per track (B1..B12)! */
 #define RED_NUM_SCENES      8u   /* 8 Independent Scenes A..H (each with own mutes, patterns & blocks) */
 #define RED_SONG_LEN        16u  /* 16-step Song Arranger chain */
 #define RED_MAX_TREE_NODES  64u

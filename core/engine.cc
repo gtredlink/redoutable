@@ -67,16 +67,23 @@ static const char *const kMathFormulas[2][8] = {
 };
 
 static const char *const kPackCatNames[RED_NUM_PACK_CATS] = {
-    "INIT", "CLUB", "CHILL", "BASS", "RETRO", "WORLD", "IDM"
+    "INIT", "CLUB", "CHILL", "BASS", "RETRO", "WORLD", "IDM",
+    "ACID", "MODUL", "GROOV", "DARK", "SPACE", "LIVE"
 };
 static const char *const kPackNames[RED_NUM_PACKS] = {
     "INIT",
-    /* 1: CLUB  */ "CYBER",  "ACID",   "TECHNO", "HOUSE",
-    /* 2: CHILL */ "LOFI",   "AMBI",   "CHILL",  "DRONE",
-    /* 3: BASS  */ "DUB",    "DNB",    "TRAP",   "GARAGE",
-    /* 4: RETRO */ "CHIP",   "SYNTHW", "ELECTR", "DISCO",
-    /* 5: WORLD */ "AFRO",   "ORIENT", "LATIN",  "ZEN",
-    /* 6: IDM   */ "IDM",    "GLITCH", "MINIML", "CINEMA"
+    /*  1: CLUB  ( 1.. 6) */ "CYBER",  "ACID",   "TECHNO", "HOUSE",  "TRANCE", "HARDTC",
+    /*  2: CHILL ( 7..12) */ "LOFI",   "AMBI",   "CHILL",  "DRONE",  "DOWNTP", "SLEEP",
+    /*  3: BASS  (13..18) */ "DUB",    "DNB",    "TRAP",   "GARAGE", "JUNGLE", "HALFTM",
+    /*  4: RETRO (19..24) */ "CHIP",   "SYNTHW", "ELECTR", "DISCO",  "ITLDSC", "VAPOR",
+    /*  5: WORLD (25..30) */ "AFRO",   "ORIENT", "LATIN",  "ZEN",    "BALKAN", "REGGAE",
+    /*  6: IDM   (31..36) */ "IDM",    "GLITCH", "MINIML", "CINEMA", "BREAKC", "MICRO",
+    /*  7: ACID  (37..42) */ "303RAW", "SQUELC", "ACIDHS", "ACIDTK", "DETRT",  "RAVE",
+    /*  8: MODUL (43..48) */ "TURING", "WESTC",  "BUCHLA", "KARPL",  "FORMNT", "BYTEBT",
+    /*  9: GROOV (49..54) */ "FUNK",   "NEOSUL", "JAZHOP", "BOOMB",  "NUJAZ",  "AFROBT",
+    /* 10: DARK  (55..60) */ "EBM",    "INDUS",  "DARKWV", "WITCH",  "PHONK",  "CYBDK",
+    /* 11: SPACE (61..66) */ "BERLIN", "KOSMIK", "PSYCHL", "GOA",    "ORBIT",  "NEBULA",
+    /* 12: LIVE  (67..72) */ "STRUDL", "ALGORV", "TIDAL",  "SONCPI", "POLYRY", "CANON"
 };
 
 static const char *const kSnipCatNames[RED_NUM_SNIP_CATS] = {
@@ -1619,7 +1626,7 @@ const char *red_track_voice_formula(uint8_t trk, uint8_t v) {
     return red::kMathFormulas[((trk & 3u) == 3u) ? 1u : 0u][v - 8u];
 }
 
-/* ---- 24 Full-Track Genre Sound Packs across 6 Categories (stored in XIP .rodata, 0 B RAM) ---- */
+/* ---- 72 Full-Track Genre Sound Packs across 12 Styles (6 per style, in XIP .rodata, 0 B RAM) ---- */
 struct PackSpec {
     float   bpm;
     uint8_t root, scale, prog;
@@ -1630,166 +1637,467 @@ struct PackSpec {
     uint8_t lfoRate, lfoDepth, lfoTgt;
     /* Track patterns (8 slots each: -99=REST, -98=HOLD, else degree/drum) */
     int8_t  pat[4][8];
-    uint8_t blk0[4]; /* snippet idx (0..24) for block 0 on each track */
+    uint8_t blk0[4]; /* snippet idx (0..48) for block B1 on each track */
+    uint8_t blk1[4]; /* optional snippet idx (0..48) for block B2 on each track */
 };
 
 static const int8_t R = -99, H = -98;
-static const PackSpec kPacks[24] = {
-    /* ===== 1: CLUB (1..4) ===== */
-    /* 1: CYBER (124 BPM, C MIN, Reese + FMBel + DetSw + 909Cl) */
+static const PackSpec kPacks[72] = {
+    /* ===== 1: CLUB (1..6) ===== */
+    /* 1: CYBER */
     {124.0f, 0, RED_SCALE_MIN, RED_PROG_EPIC,
      {2, 0, 0, 0}, {65, 65, 60, 60}, {60, 55, 55, 50}, {88, 82, 78, 90},
      30, 1, 20, (1u<<1)|(1u<<2), 0, 22, 55, 25, 35, 1, 25, RED_LFO_TGT_FILT,
      {{0, H, R, R, 0, 2, R, R}, {0, H, 2, H, 4, 5, R, R}, {7, 5, R, R, 4, H, 2, 0}, {0, H, 2, H, 1, H, 2, 3}},
-     {0, 1, 20, 24}},
-    /* 2: ACID (132 BPM, A MIN, Acid303 + ChrdS + ZapFM + 909Cl) */
+     {0, 1, 20, 24}, {0, 0, 0, 0}},
+    /* 2: ACID */
     {132.0f, 9, RED_SCALE_MIN, RED_PROG_ANDALUS,
      {1, 3, 7, 0}, {80, 60, 75, 70}, {45, 45, 40, 45}, {92, 78, 76, 92},
      25, 0, 30, (1u<<0)|(1u<<2), 0, 15, 45, 10, 50, 2, 40, RED_LFO_TGT_TONE,
      {{0, 0, 7, 0, 3, H, 5, 2}, {0, R, R, 0, R, R, 2, R}, {7, R, 5, 4, R, 2, 0, R}, {0, 2, 1, 2, 0, 2, 1, 3}},
-     {14, 2, 23, 24}},
-    /* 3: TECHNO (136 BPM, F MIN, SubFM + ChrdS + Tranc + 909Cl) */
+     {14, 2, 23, 24}, {45, 0, 0, 29}},
+    /* 3: TECHNO */
     {136.0f, 5, RED_SCALE_MIN, RED_PROG_OFF,
      {0, 3, 6, 0}, {55, 68, 65, 75}, {50, 40, 45, 45}, {94, 80, 72, 95},
      35, 1, 35, (1u<<1)|(1u<<2), 0, 28, 65, 15, 65, 2, 35, RED_LFO_TGT_FILT,
      {{0, R, 0, 0, R, 0, 2, R}, {R, R, 0, R, R, 2, R, 0}, {7, R, R, 4, R, 7, R, 5}, {0, 2, 0, 2, 0, 2, 0, 3}},
-     {0, 4, 21, 17}},
-    /* 4: HOUSE (122 BPM, G MIN, FM80s + Organ + EPian + 909Cl) */
+     {0, 4, 21, 17}, {48, 0, 33, 30}},
+    /* 4: HOUSE */
     {122.0f, 7, RED_SCALE_DOR, RED_PROG_JAZZ,
      {4, 5, 1, 0}, {60, 65, 60, 65}, {55, 60, 55, 50}, {88, 84, 78, 90},
      22, 1, 10, (1u<<1)|(1u<<2), 0, 25, 50, 35, 40, 1, 15, RED_LFO_TGT_FILT,
      {{0, R, 0, 2, R, 4, 2, R}, {0, R, R, 2, R, 4, R, 2}, {7, H, 5, R, 4, H, 2, R}, {0, 2, 1, 2, 0, 2, 1, 3}},
-     {8, 10, 16, 8}},
+     {8, 10, 16, 8}, {0, 40, 0, 0}},
+    /* 5: TRANCE (138 BPM, A MIN, Rolling bass + euphoric chord arp) */
+    {138.0f, 9, RED_SCALE_MIN, RED_PROG_EPIC,
+     {0, 3, 6, 0}, {72, 74, 80, 72}, {42, 48, 60, 45}, {92, 84, 84, 94},
+     42, 1, 12, (1u<<1)|(1u<<2), 0, 48, 76, 45, 55, 2, 35, RED_LFO_TGT_FILT,
+     {{0, 0, 7, 0, 0, 0, 7, 0}, {0, H, 4, H, 5, H, 2, H}, {7, H, 9, H, 11, H, 7, 5}, {0, 2, 0, 2, 0, 2, 0, 3}},
+     {45, 9, 35, 29}, {0, 37, 0, 0}},
+    /* 6: HARDTC (148 BPM, F PHRYG, Industrial rave kick + sync lead) */
+    {148.0f, 5, RED_SCALE_PHRYG, RED_PROG_OFF,
+     {1, 13, 13, 12}, {82, 76, 84, 80}, {40, 38, 42, 42}, {96, 80, 82, 98},
+     28, 0, 48, (1u<<1)|(1u<<2), 0, 24, 58, 15, 78, 3, 40, RED_LFO_TGT_TONE,
+     {{0, 0, R, 0, 1, 0, R, 3}, {0, R, 1, R, 0, R, 3, R}, {7, 8, R, 7, 5, R, 3, 1}, {0, 2, 0, 2, 0, 2, 0, 1}},
+     {45, 27, 25, 29}, {0, 0, 33, 0}},
 
-    /* ===== 2: CHILL (5..8) ===== */
-    /* 5: LOFI (86 BPM, D DOR, MoogB + EPian + Flute + LoFiD) */
+    /* ===== 2: CHILL (7..12) ===== */
+    /* 7: LOFI */
     {86.0f, 2, RED_SCALE_DOR, RED_PROG_JAZZ,
      {6, 1, 5, 5}, {40, 50, 45, 40}, {70, 75, 75, 55}, {85, 86, 75, 82},
      38, 1, 15, (1u<<1)|(1u<<2), -15, 38, 65, 30, 25, 0, 20, RED_LFO_TGT_FILT,
      {{0, H, H, 2, 4, H, R, R}, {0, 2, 4, H, 6, 4, 2, R}, {7, H, R, 5, 4, H, R, R}, {0, R, 2, R, 1, R, 2, 3}},
-     {0, 10, 20, 8}},
-    /* 6: AMBI (78 BPM, F LYD, SubFM + PadWv + Choir + LoFiD) */
+     {0, 10, 20, 8}, {46, 0, 0, 0}},
+    /* 8: AMBI */
     {78.0f, 5, RED_SCALE_LYD, RED_PROG_EPIC,
      {0, 7, 4, 5}, {35, 55, 60, 30}, {90, 95, 95, 50}, {82, 88, 84, 55},
      55, 2, 5, (1u<<1)|(1u<<2), -10, 68, 88, 55, 10, 0, 45, RED_LFO_TGT_REV,
      {{0, H, H, H, 4, H, H, H}, {0, H, 2, H, 4, H, 6, H}, {7, H, H, 5, 4, H, H, R}, {0, R, R, 2, R, R, 3, R}},
-     {6, 9, 14, 20}},
-    /* 7: CHILL (94 BPM, Eb MAJ, MoogB + Kalim + Flute + Acous) */
+     {6, 9, 14, 20}, {46, 46, 35, 0}},
+    /* 9: CHILL */
     {94.0f, 3, RED_SCALE_MAJ, RED_PROG_POP,
      {6, 4, 5, 4}, {48, 60, 55, 50}, {70, 65, 75, 55}, {84, 84, 76, 78},
      34, 1, 5, (1u<<1)|(1u<<2), -5, 42, 70, 40, 20, 0, 20, RED_LFO_TGT_CHOR,
      {{0, H, R, 2, 4, H, R, 0}, {0, 2, 4, 6, 4, 2, 0, R}, {7, H, 5, H, 4, R, 2, R}, {0, R, 2, R, 1, R, 2, R}},
-     {0, 16, 13, 8}},
-    /* 8: DRONE (68 BPM, C PMIN, Reese + PadWv + Choir + DubKt) */
+     {0, 16, 13, 8}, {0, 0, 33, 0}},
+    /* 10: DRONE */
     {68.0f, 0, RED_SCALE_PENTA_MIN, RED_PROG_MINOR,
      {2, 7, 4, 2}, {30, 45, 50, 35}, {95, 98, 98, 60}, {86, 90, 84, 48},
      60, 2, 10, (1u<<0)|(1u<<1)|(1u<<2), -20, 78, 92, 65, 20, 0, 50, RED_LFO_TGT_FILT,
      {{0, H, H, H, 0, H, 2, H}, {0, H, H, 3, 4, H, H, 2}, {5, H, H, H, 7, H, 4, H}, {0, R, R, R, 3, R, R, R}},
-     {6, 21, 15, 20}},
+     {6, 21, 15, 20}, {46, 46, 46, 0}},
+    /* 11: DOWNTP (90 BPM, E DOR, Trip-hop bass + dusty harp + offbeat dynamics) */
+    {90.0f, 4, RED_SCALE_DOR, RED_PROG_MINOR,
+     {6, 2, 14, 5}, {44, 56, 54, 48}, {72, 70, 78, 52}, {88, 84, 76, 84},
+     44, 1, 14, (1u<<1)|(1u<<2), -8, 46, 72, 35, 35, 0, 25, RED_LFO_TGT_FILT,
+     {{0, H, R, 0, R, 2, H, R}, {0, 4, 2, R, 5, 4, 2, R}, {7, H, R, 4, 5, H, 2, R}, {0, R, 2, R, 1, R, 0, 3}},
+     {8, 34, 43, 8}, {0, 0, 46, 31}},
+    /* 12: SLEEP (64 BPM, F MAJ, Ultra-soft musicbox & warm pad) */
+    {64.0f, 5, RED_SCALE_MAJ, RED_PROG_POP,
+     {0, 4, 5, 4}, {28, 48, 42, 25}, {92, 88, 92, 50}, {76, 84, 78, 38},
+     52, 2, 0, (1u<<1)|(1u<<2), -25, 72, 90, 50, 5, 0, 30, RED_LFO_TGT_REV,
+     {{0, H, H, H, 2, H, H, H}, {0, R, 4, R, 2, R, 6, R}, {7, H, H, R, 4, H, H, R}, {0, R, R, R, 2, R, R, R}},
+     {6, 35, 46, 20}, {46, 0, 47, 0}},
 
-    /* ===== 3: BASS (9..12) ===== */
-    /* 9: DUB (118 BPM, G MIN, 808Bs + ChrdS + Brass + DubKt) */
+    /* ===== 3: BASS (13..18) ===== */
+    /* 13: DUB */
     {118.0f, 7, RED_SCALE_MIN, RED_PROG_MINOR,
      {7, 3, 3, 2}, {45, 60, 55, 65}, {80, 45, 70, 55}, {92, 84, 78, 88},
      58, 1, 20, (1u<<1)|(1u<<2)|(1u<<3), 0, 45, 72, 15, 55, 0, 30, RED_LFO_TGT_DLY,
      {{0, H, R, 0, R, R, 4, H}, {R, R, 0, R, R, R, 2, R}, {4, H, R, R, 2, H, R, R}, {0, R, 2, 2, 1, R, 2, 3}},
-     {0, 2, 18, 23}},
-    /* 10: DNB (166 BPM, F MIN, Reese + EPian + Tranc + DubKt) */
+     {0, 34, 18, 23}, {0, 40, 0, 0}},
+    /* 14: DNB */
     {166.0f, 5, RED_SCALE_MIN, RED_PROG_EPIC,
      {2, 1, 6, 2}, {75, 65, 75, 75}, {75, 60, 50, 45}, {92, 80, 82, 95},
      32, 1, 25, (1u<<1)|(1u<<2), 0, 26, 58, 30, 55, 2, 35, RED_LFO_TGT_FILT,
      {{0, H, H, 2, 0, H, 4, H}, {0, R, 4, R, 2, R, 5, R}, {7, 5, 4, 2, 4, 5, 7, 9}, {0, 2, 1, 2, 2, 0, 1, 3}},
-     {0, 1, 23, 24}},
-    /* 11: TRAP (140 BPM, C MIN, 808Bs + FMBel + SqSyn + 808Dp) */
+     {0, 1, 23, 30}, {0, 0, 0, 25}},
+    /* 15: TRAP */
     {140.0f, 0, RED_SCALE_MIN, RED_PROG_ANDALUS,
      {7, 0, 1, 1}, {55, 70, 60, 75}, {85, 60, 50, 50}, {95, 80, 76, 94},
      28, 0, 30, (1u<<1)|(1u<<2), 0, 30, 62, 15, 65, 1, 20, RED_LFO_TGT_TONE,
      {{0, H, R, 0, R, 3, H, R}, {0, 2, 4, R, 0, 2, 5, R}, {7, R, 5, R, 4, R, 2, 0}, {0, 2, 2, 2, 1, 2, 2, 3}},
-     {0, 14, 13, 17}},
-    /* 12: GARAGE (130 BPM, A MIN, Wobbl + Organ + Choir + Elctr) */
+     {0, 14, 13, 17}, {0, 0, 33, 29}},
+    /* 16: GARAGE */
     {130.0f, 9, RED_SCALE_MIN, RED_PROG_MINOR,
      {5, 5, 4, 3}, {65, 62, 65, 70}, {55, 50, 55, 45}, {92, 82, 74, 92},
      24, 1, 18, (1u<<1)|(1u<<2), 0, 22, 48, 25, 50, 2, 35, RED_LFO_TGT_TONE,
      {{0, R, R, 2, R, 0, 4, R}, {0, R, 2, R, 4, R, 2, 0}, {7, R, 5, 4, R, 2, R, 0}, {0, R, 2, 1, R, 0, 2, 3}},
-     {8, 10, 16, 8}},
+     {8, 10, 16, 8}, {0, 0, 0, 30}},
+    /* 17: JUNGLE (170 BPM, G MIN, Amen chopper with CHUNK + Sub8M) */
+    {170.0f, 7, RED_SCALE_MIN, RED_PROG_OFF,
+     {7, 7, 1, 4}, {52, 64, 68, 78}, {82, 82, 55, 42}, {95, 80, 76, 96},
+     38, 1, 22, (1u<<1)|(1u<<2), 0, 34, 66, 30, 62, 1, 30, RED_LFO_TGT_FILT,
+     {{0, H, H, R, 3, H, 0, R}, {0, H, 4, H, 2, H, 5, H}, {7, R, 5, R, 3, 2, 0, R}, {0, 2, 1, 2, 0, 1, 2, 3}},
+     {0, 10, 34, 25}, {0, 46, 0, 29}},
+    /* 18: HALFTM (172 BPM, D MIN, Slow heavy half-time neuro bass + glitches) */
+    {172.0f, 2, RED_SCALE_PHRYG, RED_PROG_OFF,
+     {2, 8, 11, 12}, {72, 68, 72, 80}, {78, 52, 58, 48}, {96, 78, 76, 94},
+     36, 2, 36, (1u<<1)|(1u<<2), 0, 32, 68, 25, 70, 1, 45, RED_LFO_TGT_TONE,
+     {{0, H, H, 1, 0, H, 3, R}, {0, R, 3, R, 1, R, 4, R}, {7, H, R, 8, 7, R, 3, R}, {0, R, R, 2, 1, R, 2, 3}},
+     {6, 28, 33, 6}, {0, 0, 0, 29}},
 
-    /* ===== 4: RETRO (13..16) ===== */
-    /* 13: CHIP (140 BPM, C MAJ, PlukB + Kalim + Chip8 + ChipD) */
+    /* ===== 4: RETRO (19..24) ===== */
+    /* 19: CHIP */
     {140.0f, 0, RED_SCALE_MAJ, RED_PROG_POP,
      {3, 4, 2, 7}, {75, 75, 80, 70}, {40, 45, 45, 40}, {85, 80, 82, 88},
      18, 0, 25, (1u<<2), 0, 12, 35, 10, 35, 3, 20, RED_LFO_TGT_TONE,
      {{0, 4, 0, 4, 2, 4, 5, 4}, {0, 2, 4, 7, 4, 2, 4, 5}, {7, 7, 5, 4, 2, 4, 5, 7}, {0, 2, 1, 2, 0, 0, 1, 3}},
-     {0, 5, 19, 24}},
-    /* 14: SYNTHW (112 BPM, A MIN, FM80s + PadWv + Brass + 909Cl) */
+     {0, 37, 19, 24}, {0, 0, 0, 0}},
+    /* 20: SYNTHW */
     {112.0f, 9, RED_SCALE_MIN, RED_PROG_EPIC,
      {4, 7, 3, 0}, {70, 68, 72, 65}, {55, 80, 70, 60}, {90, 84, 82, 90},
      38, 1, 12, (1u<<1)|(1u<<2)|(1u<<3), 0, 48, 74, 55, 40, 1, 25, RED_LFO_TGT_CHOR,
      {{0, 0, 0, 0, 2, 2, 4, 4}, {0, H, 2, H, 4, H, 5, H}, {7, H, 5, 4, 5, H, 7, 9}, {0, 2, 1, 2, 0, 2, 1, 3}},
-     {0, 9, 13, 0}},
-    /* 15: ELECTR (128 BPM, E MIN, 808Bs + ChrdS + ZapFM + Elctr) */
+     {0, 9, 13, 30}, {0, 0, 0, 0}},
+    /* 21: ELECTR */
     {128.0f, 4, RED_SCALE_MIN, RED_PROG_OFF,
      {7, 3, 7, 3}, {75, 68, 80, 72}, {50, 42, 45, 45}, {92, 80, 78, 92},
      26, 0, 30, (1u<<1)|(1u<<2), 0, 18, 45, 25, 50, 2, 35, RED_LFO_TGT_PAN,
      {{0, R, 0, 4, R, 2, 0, 7}, {0, R, R, 4, R, R, 2, R}, {7, 5, R, 4, 2, R, 0, 4}, {0, 2, 1, 3, 0, 2, 1, 2}},
-     {0, 2, 19, 17}},
-    /* 16: DISCO (120 BPM, D MIN, PlukB + EPian + Brass + Acous) */
+     {0, 2, 19, 17}, {45, 0, 0, 0}},
+    /* 22: DISCO */
     {120.0f, 2, RED_SCALE_DOR, RED_PROG_POP,
      {3, 1, 3, 4}, {68, 70, 72, 65}, {50, 55, 60, 50}, {88, 84, 80, 90},
      20, 1, 8, (1u<<1)|(1u<<2), 0, 24, 50, 35, 40, 1, 15, RED_LFO_TGT_FILT,
      {{0, 7, 0, 7, 2, 9, 4, 7}, {0, 2, 4, 2, 5, 4, 2, 0}, {7, R, 5, 4, 5, R, 7, 9}, {0, 2, 1, 2, 0, 2, 1, 3}},
-     {0, 11, 13, 8}},
+     {0, 11, 13, 8}, {42, 0, 0, 0}},
+    /* 23: ITLDSC (118 BPM, C MIN, Octave Italo-Disco bass + bright FM bells) */
+    {118.0f, 0, RED_SCALE_MIN, RED_PROG_EPIC,
+     {4, 0, 0, 3}, {74, 76, 78, 66}, {46, 52, 62, 48}, {90, 84, 82, 88},
+     32, 1, 8, (1u<<1)|(1u<<2), 0, 38, 66, 48, 38, 1, 20, RED_LFO_TGT_CHOR,
+     {{0, 7, 0, 7, 3, 10, 4, 11}, {0, 2, 4, 7, 4, 2, 5, 4}, {7, H, 9, 7, 5, 4, 2, 4}, {0, 2, 1, 2, 0, 2, 1, 3}},
+     {45, 33, 14, 0}, {0, 0, 0, 0}},
+    /* 24: VAPOR (84 BPM, Eb MAJ, Slowed 80s chorus haze + lush reverb) */
+    {84.0f, 3, RED_SCALE_MAJ, RED_PROG_JAZZ,
+     {4, 1, 3, 5}, {44, 54, 52, 42}, {78, 82, 86, 56}, {84, 86, 80, 74},
+     48, 2, 12, (1u<<1)|(1u<<2), -14, 62, 84, 72, 22, 0, 32, RED_LFO_TGT_CHOR,
+     {{0, H, 4, R, 2, H, 5, R}, {0, H, 2, 4, 6, H, 4, 2}, {9, H, 7, H, 5, 4, 2, R}, {0, R, 2, R, 1, R, 2, R}},
+     {6, 10, 35, 6}, {0, 46, 0, 0}},
 
-    /* ===== 5: WORLD (17..20) ===== */
-    /* 17: AFRO (116 BPM, E PMIN, SubFM + Kalim + Harp + AfroP) */
+    /* ===== 5: WORLD (25..30) ===== */
+    /* 25: AFRO */
     {116.0f, 4, RED_SCALE_PENTA_MIN, RED_PROG_OFF,
      {0, 4, 2, 6}, {55, 70, 70, 65}, {55, 60, 55, 60}, {88, 86, 80, 90},
      28, 3, 10, (1u<<1)|(1u<<2), 0, 25, 55, 20, 35, 1, 20, RED_LFO_TGT_PAN,
      {{0, H, R, 0, R, 2, 0, R}, {0, 2, 4, 2, 5, 4, 2, 0}, {7, R, 5, 4, R, 2, 4, R}, {0, 3, 2, 3, 1, 3, 2, 3}},
-     {2, 3, 1, 3}},
-    /* 18: ORIENT (108 BPM, D PHRYG, SubFM + Sitar + Flute + AfroP) */
+     {2, 3, 1, 3}, {0, 0, 0, 0}},
+    /* 26: ORIENT */
     {108.0f, 2, RED_SCALE_PHRYG, RED_PROG_ANDALUS,
      {0, 6, 5, 6}, {48, 72, 62, 65}, {65, 65, 75, 55}, {86, 86, 78, 88},
      36, 1, 8, (1u<<1)|(1u<<2), 0, 42, 70, 20, 30, 0, 25, RED_LFO_TGT_TONE,
      {{0, H, R, 1, 0, H, 3, R}, {0, 1, 3, 4, 3, 1, 0, R}, {7, 5, 4, 3, 1, 0, 1, 3}, {0, 3, 2, 3, 1, 2, 3, 2}},
-     {0, 13, 22, 1}},
-    /* 19: LATIN (104 BPM, A MIN, MoogB + EPian + Brass + AfroP) */
+     {0, 13, 22, 1}, {0, 0, 33, 0}},
+    /* 27: LATIN */
     {104.0f, 9, RED_SCALE_MIN, RED_PROG_MINOR,
      {6, 1, 3, 6}, {58, 72, 68, 65}, {55, 50, 55, 50}, {88, 86, 80, 90},
      20, 1, 8, (1u<<1)|(1u<<2), 0, 22, 48, 15, 35, 1, 15, RED_LFO_TGT_PAN,
      {{0, R, R, 4, R, R, 2, R}, {0, 2, 4, 2, 0, 4, 5, 4}, {7, R, 5, 4, R, 2, 4, 5}, {0, 3, 2, 3, 1, 3, 2, 3}},
-     {2, 9, 13, 2}},
-    /* 20: ZEN (88 BPM, G PMAJ, SubFM + Harp + Flute + Acous) */
+     {2, 39, 13, 2}, {0, 9, 0, 0}},
+    /* 28: ZEN */
     {88.0f, 7, RED_SCALE_PENTA_MAJ, RED_PROG_OFF,
      {0, 2, 5, 4}, {40, 68, 58, 40}, {80, 75, 85, 55}, {80, 86, 80, 62},
      48, 2, 0, (1u<<1)|(1u<<2), -8, 60, 82, 35, 10, 0, 30, RED_LFO_TGT_REV,
      {{0, H, H, R, 2, H, H, R}, {0, 2, 4, 7, 4, 2, 5, 4}, {9, H, 7, 5, 4, H, 2, R}, {0, R, R, 3, R, R, 2, R}},
-     {6, 21, 16, 20}},
+     {6, 21, 16, 20}, {0, 35, 0, 0}},
+    /* 29: BALKAN (136 BPM, E PHRYG, Fast festive brass & 7/12 Euclidean pulse) */
+    {136.0f, 4, RED_SCALE_PHRYG, RED_PROG_ANDALUS,
+     {6, 6, 3, 14}, {64, 76, 78, 72}, {48, 46, 58, 44}, {90, 84, 84, 90},
+     22, 0, 10, (1u<<1)|(1u<<2), 0, 28, 52, 18, 42, 1, 15, RED_LFO_TGT_PAN,
+     {{0, 4, 0, 1, 0, 4, 3, 1}, {0, 1, 3, 4, 6, 4, 3, 1}, {7, 8, 7, 6, 4, 3, 1, 0}, {0, 2, 1, 3, 0, 1, 2, 3}},
+     {3, 3, 13, 3}, {0, 0, 0, 29}},
+    /* 30: REGGAE (76 BPM, G MAJ, Deep one-drop bass + offbeat skank organ) */
+    {76.0f, 7, RED_SCALE_MAJ, RED_PROG_POP,
+     {6, 5, 3, 2}, {38, 64, 60, 58}, {82, 36, 66, 52}, {92, 86, 76, 86},
+     48, 1, 8, (1u<<1)|(1u<<2)|(1u<<3), -6, 42, 68, 22, 48, 0, 22, RED_LFO_TGT_DLY,
+     {{0, H, R, 2, 4, H, R, 0}, {0, 2, 4, 2, 0, 4, 2, 4}, {7, H, R, 5, 4, H, R, R}, {R, 2, 0, 2, 1, 2, 0, 3}},
+     {0, 40, 34, 8}, {0, 9, 0, 0}},
 
-    /* ===== 6: IDM (21..24) ===== */
-    /* 21: IDM (148 BPM, C MIN, Acid3 + FMBel + ZapFM + Elctr) */
+    /* ===== 6: IDM (31..36) ===== */
+    /* 31: IDM */
     {148.0f, 0, RED_SCALE_MIN, RED_PROG_OFF,
      {1, 0, 7, 3}, {75, 78, 72, 75}, {42, 45, 40, 40}, {88, 82, 78, 92},
      40, 3, 35, (1u<<1)|(1u<<2)|(1u<<3), 0, 30, 60, 25, 45, 3, 45, RED_LFO_TGT_PAN,
      {{0, R, 5, 0, R, 2, 7, R}, {0, 4, 7, 2, 5, 9, 4, 0}, {9, 7, R, 4, 2, 5, R, 0}, {0, 3, 1, 2, 3, 0, 1, 3}},
-     {4, 17, 15, 18}},
-    /* 22: GLITCH (134 BPM, F# MIN, Wobbl + Sitar + Chip8 + ChipD) */
+     {4, 17, 15, 18}, {0, 25, 0, 29}},
+    /* 32: GLITCH */
     {134.0f, 6, RED_SCALE_MIN, RED_PROG_ANDALUS,
      {5, 6, 2, 7}, {80, 75, 82, 78}, {38, 40, 38, 35}, {90, 82, 80, 92},
      35, 0, 55, (1u<<0)|(1u<<1)|(1u<<2), 0, 24, 52, 20, 55, 4, 60, RED_LFO_TGT_TONE,
      {{0, 7, R, 0, 3, R, 5, 2}, {0, 2, R, 6, 4, R, 7, 5}, {9, R, 5, 7, 2, 4, R, 0}, {0, 2, 3, 1, 2, 3, 0, 1}},
-     {18, 19, 20, 17}},
-    /* 23: MINIML (126 BPM, A MIN, PlukB + FMBel + SqSyn + DubKt) */
+     {18, 19, 20, 17}, {28, 0, 25, 30}},
+    /* 33: MINIML */
     {126.0f, 9, RED_SCALE_MIN, RED_PROG_OFF,
      {3, 0, 1, 2}, {55, 65, 55, 65}, {45, 50, 45, 42}, {88, 80, 74, 90},
      32, 1, 12, (1u<<1)|(1u<<2), 0, 28, 55, 20, 40, 1, 25, RED_LFO_TGT_FILT,
      {{0, R, 0, R, 2, R, 0, 4}, {0, 2, R, 4, 0, R, 5, 2}, {7, R, R, 4, R, 2, R, 0}, {0, 2, 0, 2, 1, 2, 0, 3}},
-     {21, 1, 22, 4}},
-    /* 24: CINEMA (96 BPM, D MIN, Reese + PadWv + Brass + Acous) */
+     {21, 1, 22, 4}, {45, 0, 0, 0}},
+    /* 34: CINEMA */
     {96.0f, 2, RED_SCALE_MIN, RED_PROG_EPIC,
      {2, 7, 3, 4}, {55, 62, 72, 55}, {85, 92, 82, 65}, {90, 88, 86, 84},
      42, 2, 10, (1u<<1)|(1u<<2), 0, 62, 85, 50, 45, 0, 35, RED_LFO_TGT_FILT,
      {{0, H, H, H, 0, H, 2, H}, {0, H, 2, H, 4, H, 5, H}, {7, H, 5, H, 4, 5, 7, H}, {0, R, R, 0, 1, R, 2, 3}},
-     {0, 10, 14, 0}},
+     {0, 10, 14, 0}, {47, 46, 0, 0}},
+    /* 35: BREAKC (184 BPM, A MIN, Hyper-fast breakcore + modal glitches) */
+    {184.0f, 9, RED_SCALE_MIN, RED_PROG_OFF,
+     {2, 15, 11, 10}, {82, 78, 80, 85}, {44, 34, 38, 32}, {94, 80, 78, 96},
+     28, 0, 50, (1u<<1)|(1u<<2), 0, 20, 48, 18, 65, 3, 55, RED_LFO_TGT_PAN,
+     {{0, H, R, 2, 0, R, 5, 3}, {0, 7, R, 3, 5, R, 2, 9}, {9, 7, 5, R, 4, 7, 2, 0}, {0, 1, 2, 1, 0, 3, 1, 2}},
+     {0, 18, 25, 17}, {0, 0, 0, 29}},
+    /* 36: MICRO (122 BPM, C LYD, Microsound clicks, karplus & Turing walk) */
+    {122.0f, 0, RED_SCALE_LYD, RED_PROG_OFF,
+     {10, 10, 9, 9}, {62, 74, 72, 76}, {32, 36, 40, 28}, {86, 82, 78, 86},
+     44, 3, 18, (1u<<1)|(1u<<2)|(1u<<3), 0, 42, 72, 28, 25, 2, 40, RED_LFO_TGT_PAN,
+     {{0, R, R, 4, R, 2, R, 0}, {0, 4, R, 6, R, 2, 7, R}, {9, R, 6, R, 4, R, 2, R}, {0, 3, R, 2, 1, R, 3, 2}},
+     {45, 43, 36, 4}, {0, 45, 0, 28}},
+
+    /* ===== 7: ACID (37..42) ===== */
+    /* 37: 303RAW (134 BPM, E MIN, Classic squelchy TB-303 pattern + 909) */
+    {134.0f, 4, RED_SCALE_MIN, RED_PROG_OFF,
+     {1, 1, 7, 0}, {84, 72, 70, 72}, {38, 42, 46, 46}, {95, 76, 74, 94},
+     28, 1, 32, (1u<<0)|(1u<<1), 0, 18, 46, 12, 58, 2, 45, RED_LFO_TGT_TONE,
+     {{0, 0, 7, 0, 3, 0, 5, 7}, {0, R, 4, R, 0, R, 5, R}, {7, R, 5, 4, R, 2, 0, R}, {0, 2, 0, 2, 0, 2, 0, 3}},
+     {45, 1, 33, 29}, {42, 0, 0, 0}},
+    /* 38: SQUELC (128 BPM, G PHRYG, Phase-distorted acid + echoing stabs) */
+    {128.0f, 7, RED_SCALE_PHRYG, RED_PROG_ANDALUS,
+     {9, 3, 1, 0}, {86, 68, 78, 70}, {42, 44, 48, 44}, {94, 80, 78, 92},
+     34, 1, 38, (1u<<0)|(1u<<2), 0, 22, 52, 20, 54, 2, 50, RED_LFO_TGT_FILT,
+     {{0, 1, 0, 7, 3, 1, 0, 4}, {R, 0, R, 3, R, 1, R, 4}, {7, 8, R, 4, 3, R, 1, 0}, {0, 2, 1, 2, 0, 2, 1, 3}},
+     {45, 34, 25, 24}, {0, 0, 0, 0}},
+    /* 39: ACIDHS (124 BPM, A DOR, Chicago Acid House with swung 808/909) */
+    {124.0f, 9, RED_SCALE_DOR, RED_PROG_MINOR,
+     {1, 5, 1, 1}, {78, 66, 68, 68}, {44, 52, 50, 48}, {92, 82, 76, 92},
+     26, 1, 22, (1u<<0)|(1u<<1), 0, 26, 54, 28, 48, 1, 35, RED_LFO_TGT_TONE,
+     {{0, R, 0, 7, R, 2, 4, 0}, {0, R, 2, R, 4, R, 6, R}, {7, H, 5, R, 4, R, 2, 0}, {0, 2, 1, 2, 0, 2, 1, 3}},
+     {8, 10, 16, 8}, {45, 0, 0, 0}},
+    /* 40: ACIDTK (140 BPM, F MIN, Hypnotic Berlin Acid Techno) */
+    {140.0f, 5, RED_SCALE_MIN, RED_PROG_OFF,
+     {1, 8, 13, 0}, {84, 72, 76, 76}, {40, 42, 44, 42}, {95, 80, 78, 96},
+     36, 1, 36, (1u<<0)|(1u<<1)|(1u<<2), 0, 32, 66, 18, 64, 2, 42, RED_LFO_TGT_FILT,
+     {{0, 0, 3, 0, 7, 0, 2, 5}, {0, R, R, 4, R, 2, R, 0}, {7, R, 5, R, 7, R, 4, 2}, {0, 2, 0, 2, 0, 2, 0, 3}},
+     {21, 4, 33, 30}, {45, 0, 0, 0}},
+    /* 41: DETRT (130 BPM, D MIN, Detroit Techno soulful chord stabs + 909) */
+    {130.0f, 2, RED_SCALE_MIN, RED_PROG_JAZZ,
+     {4, 3, 6, 0}, {66, 72, 74, 70}, {50, 56, 62, 48}, {90, 86, 80, 92},
+     38, 1, 14, (1u<<1)|(1u<<2), 0, 38, 68, 42, 48, 1, 28, RED_LFO_TGT_FILT,
+     {{0, R, 0, 2, R, 4, R, 2}, {0, R, R, 4, R, 2, R, 5}, {7, H, 5, 4, R, 2, 4, 5}, {0, 2, 1, 2, 0, 2, 1, 3}},
+     {0, 10, 33, 8}, {0, 48, 0, 29}},
+    /* 42: RAVE (142 BPM, C MIN, 90s warehouse stab + hoover + break roll) */
+    {142.0f, 0, RED_SCALE_MIN, RED_PROG_EPIC,
+     {2, 3, 0, 0}, {78, 78, 84, 76}, {52, 46, 56, 46}, {94, 86, 84, 96},
+     32, 1, 28, (1u<<1)|(1u<<2), 0, 36, 66, 40, 62, 2, 30, RED_LFO_TGT_FILT,
+     {{0, 0, 4, 0, 2, 2, 5, 4}, {0, R, 0, 2, R, 4, R, 5}, {7, 7, R, 5, 4, H, 7, 9}, {0, 2, 1, 2, 0, 2, 1, 3}},
+     {0, 11, 14, 29}, {0, 0, 0, 0}},
+
+    /* ===== 8: MODUL (43..48 — Mathematical Formula Sound Lab Showcase!) ===== */
+    /* 43: TURING (118 BPM, D DOR, Pure Turing Machine WALK + Wavefolder + Modal) */
+    {118.0f, 2, RED_SCALE_DOR, RED_PROG_OFF,
+     {8, 8, 12, 9}, {66, 72, 68, 70}, {52, 56, 60, 46}, {90, 84, 80, 88},
+     42, 1, 12, (1u<<1)|(1u<<2), 0, 44, 72, 32, 35, 1, 32, RED_LFO_TGT_TONE,
+     {{0, R, 0, 2, R, 0, 4, R}, {0, 2, 4, 2, 0, 4, 5, 2}, {7, 5, 4, 2, 4, 5, 7, 4}, {0, 3, 1, 2, 0, 2, 3, 1}},
+     {44, 43, 35, 1}, {0, 0, 43, 0}},
+    /* 44: WESTC (112 BPM, F LYD, Buchla West-Coast WaveF + RingM + FMDrM) */
+    {112.0f, 5, RED_SCALE_LYD, RED_PROG_OFF,
+     {8, 11, 8, 8}, {70, 74, 72, 68}, {48, 52, 58, 44}, {88, 84, 80, 88},
+     46, 3, 10, (1u<<1)|(1u<<2)|(1u<<3), 0, 48, 76, 35, 28, 2, 40, RED_LFO_TGT_PAN,
+     {{0, R, 4, 0, R, 2, 6, R}, {0, 4, 2, 6, 4, 2, 7, 4}, {7, R, 6, 4, 2, R, 4, 7}, {0, 2, 3, 0, 1, 3, 2, 3}},
+     {2, 36, 25, 3}, {0, 0, 0, 0}},
+    /* 45: BUCHLA (124 BPM, C PMAJ, Bouncing Karplus + Modal percussion) */
+    {124.0f, 0, RED_SCALE_PENTA_MAJ, RED_PROG_OFF,
+     {9, 10, 12, 14}, {62, 76, 70, 72}, {50, 58, 62, 42}, {88, 86, 80, 86},
+     40, 1, 6, (1u<<1)|(1u<<2), 0, 42, 70, 28, 30, 1, 35, RED_LFO_TGT_PAN,
+     {{0, H, 2, R, 4, R, 2, 0}, {0, 2, 4, 5, 7, 5, 4, 2}, {9, R, 7, 5, R, 4, 2, 5}, {0, 3, 2, 1, 0, 2, 3, 2}},
+     {1, 34, 43, 2}, {0, 0, 0, 25}},
+    /* 46: KARPL (106 BPM, A MIN, Physical plucked strings Karpl + WoodM + Echo) */
+    {106.0f, 9, RED_SCALE_MIN, RED_PROG_EPIC,
+     {10, 10, 10, 14}, {58, 72, 76, 66}, {64, 68, 72, 48}, {88, 86, 82, 84},
+     38, 1, 4, (1u<<1)|(1u<<2), 0, 46, 74, 30, 24, 0, 22, RED_LFO_TGT_REV,
+     {{0, H, 4, R, 2, H, 5, R}, {0, 2, 4, 7, 4, 2, 5, 4}, {7, H, 5, 4, 2, 4, 5, 7}, {0, R, 2, 3, 1, R, 2, 3}},
+     {0, 13, 35, 1}, {0, 33, 0, 0}},
+    /* 47: FORMNT (120 BPM, D MIN, VOSIM Vocal Formant Choir & Acid Talking Bass) */
+    {120.0f, 2, RED_SCALE_MIN, RED_PROG_MINOR,
+     {14, 14, 14, 12}, {74, 70, 76, 70}, {56, 68, 72, 48}, {90, 86, 82, 90},
+     36, 1, 16, (1u<<1)|(1u<<2), 0, 50, 78, 45, 42, 1, 38, RED_LFO_TGT_TONE,
+     {{0, R, 0, 3, R, 2, 0, 4}, {0, H, 2, H, 4, H, 3, H}, {7, H, 5, 3, 4, H, 2, 0}, {0, 2, 1, 2, 0, 2, 1, 3}},
+     {0, 9, 16, 0}, {0, 47, 0, 29}},
+    /* 48: BYTEBT (138 BPM, C CHROM, Pure Bytebeat math synth + Glitc drums!) */
+    {138.0f, 0, RED_SCALE_PENTA_MIN, RED_PROG_OFF,
+     {15, 15, 15, 10}, {78, 76, 80, 80}, {42, 40, 44, 36}, {90, 82, 80, 92},
+     26, 0, 45, (1u<<1)|(1u<<2), 0, 20, 46, 15, 52, 3, 45, RED_LFO_TGT_TONE,
+     {{0, 0, 3, 0, 5, 0, 3, 2}, {0, 3, 5, 7, 5, 3, 2, 0}, {7, 5, R, 3, 5, 7, 9, 5}, {0, 2, 1, 3, 0, 3, 1, 2}},
+     {25, 17, 19, 18}, {0, 0, 0, 29}},
+
+    /* ===== 9: GROOV (49..54) ===== */
+    /* 49: FUNK (110 BPM, E MIXO, Slap PlukB + Clav EPian + Funky Brass + Swung Acous) */
+    {110.0f, 4, RED_SCALE_MIXO, RED_PROG_OFF,
+     {3, 1, 3, 4}, {72, 74, 76, 68}, {46, 44, 54, 48}, {92, 86, 80, 92},
+     16, 0, 10, (1u<<1)|(1u<<2), 0, 20, 44, 24, 48, 1, 18, RED_LFO_TGT_FILT,
+     {{0, R, 0, 2, R, 4, 5, 7}, {0, 2, R, 4, 0, R, 5, 4}, {7, R, 5, 4, R, 2, 4, R}, {0, 2, 1, 2, 0, 0, 1, 3}},
+     {8, 39, 48, 8}, {45, 0, 0, 30}},
+    /* 50: NEOSUL (88 BPM, Ab MAJ, Warm MoogB + Lush 7th EPian + Swung LoFi) */
+    {88.0f, 8, RED_SCALE_MAJ, RED_PROG_JAZZ,
+     {6, 1, 5, 5}, {46, 60, 56, 48}, {72, 76, 78, 52}, {88, 88, 78, 84},
+     32, 1, 8, (1u<<1)|(1u<<2), -6, 42, 68, 42, 30, 0, 18, RED_LFO_TGT_CHOR,
+     {{0, H, R, 4, 2, H, R, 5}, {0, H, 2, 4, 6, H, 4, R}, {9, H, 7, 5, 4, H, 2, R}, {0, R, 2, R, 1, R, 2, 3}},
+     {8, 10, 16, 8}, {0, 46, 0, 0}},
+    /* 51: JAZHOP (92 BPM, F DOR, Upright Moog + Rhodes 7th + Flute solo) */
+    {92.0f, 5, RED_SCALE_DOR, RED_PROG_JAZZ,
+     {6, 1, 5, 4}, {48, 62, 60, 52}, {68, 70, 74, 50}, {88, 86, 80, 86},
+     30, 1, 10, (1u<<1)|(1u<<2), -8, 36, 64, 26, 32, 0, 20, RED_LFO_TGT_FILT,
+     {{0, H, 2, R, 4, 3, 2, R}, {0, 2, 4, 6, 4, 2, 3, R}, {7, 5, 4, 6, 7, 9, 7, 4}, {0, R, 2, 0, 1, R, 2, 3}},
+     {8, 10, 43, 8}, {0, 0, 0, 0}},
+    /* 52: BOOMB (90 BPM, C MIN, Heavy Boom-Bap 90s Hip-Hop + dusty chords) */
+    {90.0f, 0, RED_SCALE_MIN, RED_PROG_MINOR,
+     {6, 3, 1, 5}, {45, 58, 56, 64}, {66, 52, 54, 48}, {94, 84, 76, 94},
+     24, 1, 22, (1u<<1)|(1u<<2), -6, 26, 52, 16, 58, 0, 15, RED_LFO_TGT_FILT,
+     {{0, H, R, 0, R, 3, 2, R}, {0, R, R, 2, R, R, 4, R}, {7, R, 5, 3, R, 2, 0, R}, {0, 2, 0, 2, 1, 2, 0, 3}},
+     {8, 9, 20, 8}, {0, 0, 0, 30}},
+    /* 53: NUJAZ (116 BPM, D DOR, Broken-beat Nu-Jazz + organ + syncopated drums) */
+    {116.0f, 2, RED_SCALE_DOR, RED_PROG_JAZZ,
+     {3, 5, 3, 4}, {60, 68, 66, 64}, {54, 58, 62, 46}, {90, 84, 80, 90},
+     30, 1, 8, (1u<<1)|(1u<<2), 0, 32, 60, 30, 38, 1, 22, RED_LFO_TGT_PAN,
+     {{0, R, 2, 4, R, 0, 5, R}, {0, 2, 4, 6, 4, 2, 0, 4}, {9, R, 7, 5, 6, R, 4, 2}, {0, 3, 2, 1, 0, 2, 3, 1}},
+     {8, 10, 33, 1}, {0, 0, 0, 8}},
+    /* 54: AFROBT (114 BPM, G MIXO, Afrobeat interlocking bass, guitar & perc) */
+    {114.0f, 7, RED_SCALE_MIXO, RED_PROG_OFF,
+     {3, 4, 3, 6}, {62, 72, 74, 70}, {52, 50, 58, 52}, {90, 86, 82, 92},
+     24, 1, 6, (1u<<1)|(1u<<2), 0, 24, 50, 18, 42, 1, 18, RED_LFO_TGT_PAN,
+     {{0, R, 0, 2, 4, R, 2, 0}, {0, 2, 4, 2, 5, 4, 2, 0}, {7, 5, R, 4, 5, 7, 9, 7}, {0, 3, 2, 3, 1, 3, 2, 3}},
+     {39, 1, 13, 3}, {0, 0, 0, 0}},
+
+    /* ===== 10: DARK (55..60) ===== */
+    /* 55: EBM (124 BPM, C MIN, Relentless 16th EBM bass + metallic snares) */
+    {124.0f, 0, RED_SCALE_MIN, RED_PROG_OFF,
+     {4, 11, 13, 13}, {78, 72, 78, 76}, {44, 42, 48, 46}, {95, 80, 80, 94},
+     26, 0, 36, (1u<<1)|(1u<<2), 0, 28, 60, 20, 62, 2, 30, RED_LFO_TGT_FILT,
+     {{0, 0, 3, 0, 0, 0, 5, 3}, {0, R, 3, R, 0, R, 5, R}, {7, R, 6, 5, R, 3, 2, 0}, {0, 2, 1, 2, 0, 2, 1, 3}},
+     {45, 25, 33, 0}, {0, 0, 0, 29}},
+    /* 56: INDUS (132 BPM, F PHRYG, Heavy Industrial Noise/Metal + RingM) */
+    {132.0f, 5, RED_SCALE_PHRYG, RED_PROG_OFF,
+     {11, 11, 13, 15}, {84, 78, 82, 84}, {48, 44, 50, 52}, {96, 80, 80, 96},
+     32, 0, 58, (1u<<1)|(1u<<2)|(1u<<3), 0, 38, 74, 15, 75, 2, 48, RED_LFO_TGT_TONE,
+     {{0, H, 1, 0, 0, H, 3, 1}, {0, R, 1, R, 3, R, 1, R}, {7, 8, R, 7, 3, R, 1, 0}, {0, 2, 1, 3, 0, 2, 1, 3}},
+     {27, 18, 25, 30}, {0, 0, 0, 0}},
+    /* 57: DARKWV (116 BPM, A MIN, Cold Post-Punk / Darkwave Reese + Choir) */
+    {116.0f, 9, RED_SCALE_MIN, RED_PROG_EPIC,
+     {2, 7, 4, 3}, {58, 60, 64, 64}, {64, 82, 80, 50}, {90, 84, 82, 90},
+     44, 1, 14, (1u<<1)|(1u<<2), -6, 58, 82, 62, 42, 1, 28, RED_LFO_TGT_CHOR,
+     {{0, 0, 0, 2, 0, 0, 3, 2}, {0, H, 2, H, 4, H, 5, H}, {7, H, 5, 4, 3, H, 2, 0}, {0, 2, 1, 2, 0, 2, 1, 3}},
+     {0, 9, 35, 0}, {0, 46, 0, 0}},
+    /* 58: WITCH (74 BPM, C# MIN, Slow Witch-House sub + shimmering chopped lead) */
+    {74.0f, 1, RED_SCALE_MIN, RED_PROG_ANDALUS,
+     {7, 7, 0, 1}, {48, 56, 74, 68}, {88, 86, 66, 48}, {94, 84, 80, 90},
+     50, 1, 28, (1u<<1)|(1u<<2), -10, 68, 88, 55, 58, 0, 35, RED_LFO_TGT_REV,
+     {{0, H, H, 0, 3, H, 2, H}, {0, H, 3, H, 4, H, 2, H}, {7, 5, 7, 9, 7, 5, 3, 2}, {0, 2, 2, 1, 0, 2, 1, 3}},
+     {0, 10, 14, 17}, {0, 46, 33, 0}},
+    /* 59: PHONK (128 BPM, G MIN, Memphis Drift Phonk 808 + Cowbell FMBel!) */
+    {128.0f, 7, RED_SCALE_PHRYG, RED_PROG_OFF,
+     {7, 0, 0, 1}, {66, 84, 82, 76}, {78, 42, 44, 46}, {96, 88, 82, 96},
+     18, 0, 46, (1u<<1)|(1u<<2), 0, 22, 48, 12, 78, 1, 20, RED_LFO_TGT_TONE,
+     {{0, H, 0, 1, 0, H, 3, 1}, {0, 3, 4, 3, 0, 3, 6, 4}, {7, R, 6, 4, 3, R, 1, 0}, {0, 2, 1, 2, 0, 2, 1, 3}},
+     {0, 11, 13, 17}, {0, 0, 0, 29}},
+    /* 60: CYBDK (122 BPM, D MIN, Midtempo Cyberpunk Darksynth heavy bass) */
+    {122.0f, 2, RED_SCALE_PHRYG, RED_PROG_ANDALUS,
+     {2, 8, 13, 12}, {76, 70, 80, 76}, {64, 58, 62, 50}, {96, 82, 82, 94},
+     34, 1, 42, (1u<<1)|(1u<<2), 0, 38, 68, 35, 70, 1, 38, RED_LFO_TGT_FILT,
+     {{0, H, 0, 1, 0, H, 4, 3}, {0, R, 3, 4, 0, R, 6, 4}, {7, H, 8, 7, 4, H, 3, 1}, {0, 2, 1, 2, 0, 2, 1, 3}},
+     {0, 14, 34, 30}, {0, 0, 0, 0}},
+
+    /* ===== 11: SPACE (61..66 — CHORD->ARP & Cosmic Echo Showcase!) ===== */
+    /* 61: BERLIN (116 BPM, C MIN, Classic Tangerine Dream Berlin-School CHORD->ARP!) */
+    {116.0f, 0, RED_SCALE_MIN, RED_PROG_EPIC,
+     {6, 7, 0, 3}, {62, 68, 72, 54}, {66, 84, 58, 44}, {90, 84, 84, 78},
+     48, 1, 6, (1u<<0)|(1u<<1)|(1u<<2), 0, 56, 82, 48, 28, 0, 36, RED_LFO_TGT_FILT,
+     {{0, H, 0, H, 4, H, 2, H}, {0, H, 2, H, 4, H, 5, H}, {7, H, H, 5, 4, H, 2, H}, {0, R, 2, R, 0, R, 3, R}},
+     {37, 9, 34, 1}, {0, 37, 0, 0}},
+    /* 62: KOSMIK (108 BPM, F LYD, Krautrock motorik pulse + hypnotic Arp Up-Down) */
+    {108.0f, 5, RED_SCALE_LYD, RED_PROG_OFF,
+     {6, 2, 12, 4}, {58, 68, 70, 56}, {60, 74, 72, 48}, {88, 84, 82, 82},
+     46, 1, 8, (1u<<1)|(1u<<2), 0, 54, 80, 44, 30, 0, 32, RED_LFO_TGT_PAN,
+     {{0, 0, 4, 0, 2, 2, 6, 4}, {0, H, 4, H, 2, H, 6, H}, {7, H, 6, H, 4, H, 2, H}, {0, 2, 1, 2, 0, 2, 1, 2}},
+     {0, 10, 36, 0}, {0, 38, 0, 0}},
+    /* 63: PSYCHL (96 BPM, D DOR, Psybient / Psydub shimmering echoes & sitar) */
+    {96.0f, 2, RED_SCALE_DOR, RED_PROG_MINOR,
+     {0, 6, 14, 2}, {52, 72, 64, 56}, {76, 68, 74, 50}, {90, 86, 80, 82},
+     56, 1, 10, (1u<<1)|(1u<<2)|(1u<<3), -4, 62, 86, 45, 36, 0, 40, RED_LFO_TGT_DLY,
+     {{0, H, R, 0, 4, H, R, 2}, {0, 2, 4, 6, 4, 2, 3, 0}, {7, R, 6, 4, R, 3, 2, R}, {0, R, 2, 3, 1, R, 2, 3}},
+     {0, 34, 35, 1}, {0, 0, 0, 0}},
+    /* 64: GOA (144 BPM, E PHRYG, Classic Goa Psytrance 16th rolling bass + acid arp!) */
+    {144.0f, 4, RED_SCALE_PHRYG, RED_PROG_OFF,
+     {1, 6, 6, 0}, {78, 76, 82, 74}, {38, 44, 52, 42}, {94, 82, 84, 94},
+     42, 1, 20, (1u<<1)|(1u<<2), 0, 38, 68, 32, 62, 2, 45, RED_LFO_TGT_TONE,
+     {{0, 0, 0, 0, 1, 0, 0, 3}, {0, 1, 3, 4, 6, 4, 3, 1}, {7, 8, 7, 6, 4, 3, 1, 0}, {0, 2, 0, 2, 0, 2, 0, 3}},
+     {45, 37, 36, 29}, {0, 0, 0, 0}},
+    /* 65: ORBIT (102 BPM, A MIN, Deep orbital arpeggios & harmonic math pads) */
+    {102.0f, 9, RED_SCALE_MIN, RED_PROG_EPIC,
+     {0, 12, 4, 9}, {46, 66, 64, 48}, {82, 86, 88, 46}, {86, 86, 82, 72},
+     52, 2, 4, (1u<<1)|(1u<<2), -6, 66, 88, 55, 22, 0, 35, RED_LFO_TGT_CHOR,
+     {{0, H, H, 4, 2, H, H, 5}, {0, H, 2, H, 4, H, 6, H}, {7, H, 5, H, 4, H, 2, H}, {0, R, 3, R, 2, R, 3, R}},
+     {46, 9, 35, 2}, {0, 38, 0, 0}},
+    /* 66: NEBULA (72 BPM, G LYD, Vast ambient space chords + slow shimmer) */
+    {72.0f, 7, RED_SCALE_LYD, RED_PROG_EPIC,
+     {2, 7, 12, 9}, {36, 58, 60, 34}, {94, 96, 94, 55}, {84, 88, 84, 52},
+     58, 2, 0, (1u<<0)|(1u<<1)|(1u<<2), -12, 78, 94, 68, 12, 0, 48, RED_LFO_TGT_REV,
+     {{0, H, H, H, 4, H, H, H}, {0, H, 4, H, 6, H, 2, H}, {9, H, 7, H, 6, H, 4, H}, {0, R, R, 3, R, R, 2, R}},
+     {6, 10, 35, 20}, {46, 46, 47, 0}},
+
+    /* ===== 12: LIVE (67..72 — Pure Strudel / Algorave Live-Coding Showcases!) ===== */
+    /* 67: STRUDL (128 BPM, C MIN, Iconic Strudel poly-blocks: EUC + JUX + CHUNK + FILL) */
+    {128.0f, 0, RED_SCALE_MIN, RED_PROG_OFF,
+     {1, 0, 1, 0}, {70, 72, 72, 72}, {48, 48, 52, 44}, {90, 84, 82, 92},
+     32, 1, 18, (1u<<1)|(1u<<2), 0, 28, 56, 22, 46, 2, 28, RED_LFO_TGT_FILT,
+     {{0, 0, 4, 2, 0, 3, 5, 2}, {0, 2, 4, 5, 7, 5, 4, 2}, {7, 5, 4, 2, 4, 5, 7, 9}, {0, 2, 1, 2, 0, 2, 1, 3}},
+     {41, 1, 13, 29}, {0, 25, 33, 0}},
+    /* 68: ALGORV (142 BPM, A MIN, Full Algorave banger: CHUNK + PLY + ECHO + FILL!) */
+    {142.0f, 9, RED_SCALE_MIN, RED_PROG_ANDALUS,
+     {1, 8, 7, 3}, {78, 76, 80, 78}, {42, 44, 42, 40}, {94, 82, 82, 95},
+     34, 0, 34, (1u<<1)|(1u<<2), 0, 24, 54, 20, 60, 3, 40, RED_LFO_TGT_PAN,
+     {{0, 0, 7, 0, 3, 0, 5, 2}, {0, 4, 2, 7, 5, 2, 4, 0}, {9, 7, 5, 4, 7, 5, 2, 0}, {0, 2, 1, 3, 0, 2, 1, 3}},
+     {25, 17, 36, 29}, {45, 0, 0, 25}},
+    /* 69: TIDAL (134 BPM, D DOR, Classic TidalCycles ITER + PALIN + CHUNK showcase) */
+    {134.0f, 2, RED_SCALE_DOR, RED_PROG_OFF,
+     {4, 4, 2, 8}, {68, 74, 74, 72}, {48, 50, 52, 44}, {90, 84, 80, 90},
+     36, 1, 14, (1u<<1)|(1u<<2), 0, 32, 62, 26, 42, 2, 32, RED_LFO_TGT_PAN,
+     {{0, 2, 4, 0, 5, 4, 2, 0}, {0, 2, 4, 6, 4, 2, 5, 4}, {7, 6, 4, 2, 0, 2, 4, 6}, {0, 3, 1, 2, 0, 2, 3, 1}},
+     {21, 22, 26, 3}, {0, 0, 0, 30}},
+    /* 70: SONCPI (120 BPM, G MIN, Sonic Pi live_loop vibe: Prophecy + Prophet + Echo) */
+    {120.0f, 7, RED_SCALE_MIN, RED_PROG_EPIC,
+     {6, 1, 0, 0}, {64, 68, 72, 68}, {58, 60, 62, 48}, {90, 86, 82, 90},
+     38, 1, 12, (1u<<1)|(1u<<2), 0, 40, 68, 36, 44, 1, 26, RED_LFO_TGT_FILT,
+     {{0, H, 4, 2, 0, H, 5, 4}, {0, 2, 4, 7, 4, 2, 5, 4}, {7, H, 5, 4, 2, 4, 5, 7}, {0, 2, 1, 2, 0, 2, 1, 3}},
+     {42, 33, 16, 29}, {0, 0, 0, 0}},
+    /* 71: POLYRY (126 BPM, F PMAJ, Interlocking 5/8, 7/12, 3/8 & 5/16 polyrhythms!) */
+    {126.0f, 5, RED_SCALE_PENTA_MAJ, RED_PROG_OFF,
+     {3, 4, 2, 6}, {64, 74, 72, 70}, {50, 52, 54, 48}, {88, 86, 82, 90},
+     30, 3, 6, (1u<<1)|(1u<<2), 0, 34, 62, 24, 34, 1, 28, RED_LFO_TGT_PAN,
+     {{0, 2, 4, 2, 0, 4, 2, 5}, {0, 2, 4, 7, 5, 4, 2, 0}, {9, 7, 5, 4, 2, 4, 5, 7}, {0, 3, 2, 1, 0, 2, 3, 1}},
+     {1, 3, 2, 4}, {0, 21, 33, 0}},
+    /* 72: CANON (114 BPM, C MAJ, Generative Bach/Reich phase canon with OFF + WALK!) */
+    {114.0f, 0, RED_SCALE_MAJ, RED_PROG_POP,
+     {10, 2, 5, 14}, {56, 70, 66, 58}, {64, 68, 76, 46}, {86, 86, 82, 78},
+     44, 1, 4, (1u<<1)|(1u<<2), 0, 50, 78, 38, 22, 0, 26, RED_LFO_TGT_REV,
+     {{0, 2, 4, 2, 0, 4, 5, 4}, {0, 2, 4, 6, 7, 6, 4, 2}, {7, 5, 4, 2, 0, 2, 4, 5}, {0, R, 2, R, 1, R, 2, 3}},
+     {21, 16, 15, 2}, {0, 33, 43, 0}},
 };
 
 void red_pack_load(uint8_t pack_idx) {
@@ -1820,23 +2128,27 @@ void red_pack_load(uint8_t pack_idx) {
     g_eng.fx.punch       = pk.punch;
 
     g_eng.lfo.rate_idx   = kLfoMap[pk.lfoRate % 5u];
-    g_eng.lfo.wave       = (pack_idx == 22u) ? RED_LFO_SH : RED_LFO_SIN;
+    g_eng.lfo.wave       = (pack_idx == 32u || pack_idx == 35u || pack_idx == 48u) ? RED_LFO_SH : RED_LFO_SIN;
     g_eng.lfo.depth      = pk.lfoDepth;
     g_eng.lfo.target     = pk.lfoTgt;
 
     for (uint8_t t = 0; t < 4u; t++) {
-        g_eng.tracks[t].voice     = pk.voice[t];
-        g_eng.tracks[t].tone      = pk.tone[t];
-        g_eng.tracks[t].decay     = pk.decay[t];
-        g_eng.tracks[t].level     = pk.level[t];
-        g_eng.tracks[t].transpose = 0;
+        g_eng.tracks[t].voice      = (uint8_t)(pk.voice[t] % RED_NUM_VOICES);
+        g_eng.tracks[t].tone       = pk.tone[t];
+        g_eng.tracks[t].decay      = pk.decay[t];
+        g_eng.tracks[t].level      = pk.level[t];
+        g_eng.tracks[t].transpose  = 0;
         g_eng.tracks[t].hasPending = false;
     }
-    /* Bank 2 voices complement Bank 1 per genre */
-    g_eng.tracks[4].voice = (uint8_t)((pk.voice[0] + 7u) % 8u); g_eng.tracks[4].tone = 45; g_eng.tracks[4].decay = 75; g_eng.tracks[4].level = 72;
-    g_eng.tracks[5].voice = 7u; /* PadWv */                     g_eng.tracks[5].tone = 55; g_eng.tracks[5].decay = 85; g_eng.tracks[5].level = 70;
-    g_eng.tracks[6].voice = (uint8_t)((pk.voice[2] + 4u) % 8u); g_eng.tracks[6].tone = 60; g_eng.tracks[6].decay = 75; g_eng.tracks[6].level = 68;
-    g_eng.tracks[7].voice = (uint8_t)((pk.voice[3] + 6u) % 8u); g_eng.tracks[7].tone = 65; g_eng.tracks[7].decay = 50; g_eng.tracks[7].level = 72;
+    /* Bank 2 voices complement Bank 1 per genre (preserving Classic/Math family!) */
+    g_eng.tracks[4].voice = (uint8_t)((pk.voice[0] >= 8u) ? 8u + ((pk.voice[0] + 1u) % 8u) : ((pk.voice[0] + 7u) % 8u));
+    g_eng.tracks[4].tone = 45; g_eng.tracks[4].decay = 75; g_eng.tracks[4].level = 72;
+    g_eng.tracks[5].voice = (pk.voice[1] >= 8u) ? 12u : 7u; /* AddHv or PadWv */
+    g_eng.tracks[5].tone = 55; g_eng.tracks[5].decay = 85; g_eng.tracks[5].level = 70;
+    g_eng.tracks[6].voice = (uint8_t)((pk.voice[2] >= 8u) ? 8u + ((pk.voice[2] + 3u) % 8u) : ((pk.voice[2] + 4u) % 8u));
+    g_eng.tracks[6].tone = 60; g_eng.tracks[6].decay = 75; g_eng.tracks[6].level = 68;
+    g_eng.tracks[7].voice = (uint8_t)((pk.voice[3] >= 8u) ? 8u + ((pk.voice[3] + 2u) % 8u) : ((pk.voice[3] + 6u) % 8u));
+    g_eng.tracks[7].tone = 65; g_eng.tracks[7].decay = 50; g_eng.tracks[7].level = 72;
     g_eng.fx.send_mask = (uint8_t)(pk.sendMask | (1u << 5) | (1u << 6));
 
     /* Populate Scene B (Main Groove) from PackSpec */
@@ -1857,6 +2169,11 @@ void red_pack_load(uint8_t pack_idx) {
             const red::SnippetDef &sn = red::kSnippets[pk.blk0[t]];
             sB.blocks[t][0].type = sn.blk_type;
             for (int j = 0; j < 4; j++) sB.blocks[t][0].p[j] = sn.p[j];
+        }
+        if (pk.blk1[t] > 0 && pk.blk1[t] < RED_NUM_SNIPPETS) {
+            const red::SnippetDef &sn = red::kSnippets[pk.blk1[t]];
+            sB.blocks[t][1].type = sn.blk_type;
+            for (int j = 0; j < 4; j++) sB.blocks[t][1].p[j] = sn.p[j];
         }
     }
     /* Populate Bank 2 layers (T5 SUB, T6 PAD, T7 SYN, T8 PRC) so Scene D/G hit with all 8 tracks */
@@ -1891,9 +2208,9 @@ void red_pack_load(uint8_t pack_idx) {
 
     red::copyScene(g_eng.scenes[3], sB);
     g_eng.scenes[3].muteMask = 0x00u; /* Drop: all 8 tracks! */
-    red::blockInit(g_eng.scenes[3].blocks[2][1], RED_BLK_EVERY);
-    g_eng.scenes[3].blocks[2][1].p[0] = 2;
-    g_eng.scenes[3].blocks[2][1].p[1] = red::EVERY_OCTP;
+    red::blockInit(g_eng.scenes[3].blocks[2][2], RED_BLK_EVERY);
+    g_eng.scenes[3].blocks[2][2].p[0] = 2;
+    g_eng.scenes[3].blocks[2][2].p[1] = red::EVERY_OCTP;
 
     red::copyScene(g_eng.scenes[4], sB);
     g_eng.scenes[4].muteMask = (uint8_t)~((1u << 0) | (1u << 3) | (1u << 4) | (1u << 7)); /* E: Rhythm */
@@ -1903,12 +2220,12 @@ void red_pack_load(uint8_t pack_idx) {
 
     red::copyScene(g_eng.scenes[6], sB);
     g_eng.scenes[6].muteMask = 0x00u; /* G: Peak (all 8 + double-time drums & shimmer lead) */
-    red::blockInit(g_eng.scenes[6].blocks[3][1], RED_BLK_EVERY);
-    g_eng.scenes[6].blocks[3][1].p[0] = 4;
-    g_eng.scenes[6].blocks[3][1].p[1] = red::EVERY_FAST2;
-    red::blockInit(g_eng.scenes[6].blocks[2][1], RED_BLK_JUX);
-    g_eng.scenes[6].blocks[2][1].p[0] = red::JUX_OCTP;
-    g_eng.scenes[6].blocks[2][1].p[1] = 70;
+    red::blockInit(g_eng.scenes[6].blocks[3][2], RED_BLK_EVERY);
+    g_eng.scenes[6].blocks[3][2].p[0] = 4;
+    g_eng.scenes[6].blocks[3][2].p[1] = red::EVERY_FAST2;
+    red::blockInit(g_eng.scenes[6].blocks[2][2], RED_BLK_JUX);
+    g_eng.scenes[6].blocks[2][2].p[0] = red::JUX_OCTP;
+    g_eng.scenes[6].blocks[2][2].p[1] = 70;
 
     red::copyScene(g_eng.scenes[7], sB);
     g_eng.scenes[7].muteMask = (uint8_t)~((1u << 1) | (1u << 4) | (1u << 5)); /* H: Outro */
@@ -1922,12 +2239,12 @@ const char *red_pack_name(uint8_t pack_idx)  { return red::kPackNames[pack_idx %
 uint8_t     red_pack_cat(uint8_t pack_idx) {
     pack_idx %= RED_NUM_PACKS;
     if (pack_idx == 0u) return 0u;
-    return (uint8_t)(1u + ((pack_idx - 1u) / 4u));
+    return (uint8_t)(1u + ((pack_idx - 1u) / 6u));
 }
 const char *red_pack_cat_name(uint8_t cat_idx) { return red::kPackCatNames[cat_idx % RED_NUM_PACK_CATS]; }
 uint8_t     red_pack_first_in_cat(uint8_t cat_idx) {
     cat_idx %= RED_NUM_PACK_CATS;
-    return (cat_idx == 0u) ? 0u : (uint8_t)(1u + (cat_idx - 1u) * 4u);
+    return (cat_idx == 0u) ? 0u : (uint8_t)(1u + (cat_idx - 1u) * 6u);
 }
 
 const char *red_snippet_code(uint8_t idx) {
@@ -2000,6 +2317,15 @@ const char *red_lfo_target_name(uint8_t tgt)   { return red::kLfoTgtNames[tgt % 
 uint8_t red_block_get_type(uint8_t trk, uint8_t slot) {
     if (trk >= RED_NUM_TRACKS || slot >= RED_NUM_BLOCKS) return RED_BLK_NONE;
     return red::curScene().blocks[trk][slot].type;
+}
+uint8_t red_track_active_block_count(uint8_t trk) {
+    if (trk >= RED_NUM_TRACKS) return 0u;
+    const red::SceneData &sc = red::curScene();
+    uint8_t last = 0u;
+    for (uint8_t b = 0u; b < RED_NUM_BLOCKS; b++) {
+        if (sc.blocks[trk][b].type != RED_BLK_NONE) last = (uint8_t)(b + 1u);
+    }
+    return last;
 }
 void red_block_set_type(uint8_t trk, uint8_t slot, uint8_t type) {
     if (trk >= RED_NUM_TRACKS || slot >= RED_NUM_BLOCKS) return;
@@ -2516,8 +2842,8 @@ uint32_t red_draft_get_grid(uint8_t *out_types, int8_t *out_vals, uint32_t max_s
     return gsz;
 }
 
-/* ---- Compact Dual-Object Flash Persistence (v5: 8 tracks x 8 scenes A..H across OBJ_PROJ + OBJ_BANKB) ---- */
-static const uint32_t kPersistMagicV5 = 0x35444552u; /* "RED5" */
+/* ---- Compact Dual-Object Flash Persistence (v6: 8 tracks x 8 scenes A..H x 12 dynamic blocks across OBJ_PROJ + OBJ_BANKB) ---- */
+static const uint32_t kPersistMagicV6 = 0x36444552u; /* "RED6" */
 
 static uint32_t saveStateInternal(uint8_t part, void *dst, uint32_t max_len) {
     if (!dst || max_len < 64u) return 0u;
@@ -2527,8 +2853,8 @@ static uint32_t saveStateInternal(uint8_t part, void *dst, uint32_t max_len) {
     auto put16 = [&](uint16_t v) { put8((uint8_t)(v & 0xFFu)); put8((uint8_t)(v >> 8)); };
     auto put32 = [&](uint32_t v) { put16((uint16_t)(v & 0xFFFFu)); put16((uint16_t)(v >> 16)); };
 
-    put32(kPersistMagicV5);
-    put8(5u);
+    put32(kPersistMagicV6);
+    put8(6u);
     put8(part); /* 0 = globals+A..D, 1 = E..H, 2 = full globals+A..H */
 
     if (part == 0u || part == 2u) {
@@ -2579,11 +2905,11 @@ static uint32_t saveStateInternal(uint8_t part, void *dst, uint32_t max_len) {
         put8(sc.muteMask);
         for (uint32_t t = 0; t < RED_NUM_TRACKS; t++) {
             put8(sc.cyclesIdx[t]);
-            uint8_t bmask = 0;
+            uint16_t bmask = 0u;
             for (uint32_t k = 0; k < RED_NUM_BLOCKS; k++) {
-                if (sc.blocks[t][k].type != RED_BLK_NONE) bmask |= (uint8_t)(1u << k);
+                if (sc.blocks[t][k].type != RED_BLK_NONE) bmask |= (uint16_t)(1u << k);
             }
-            put8(bmask);
+            put16(bmask);
             for (uint32_t k = 0; k < RED_NUM_BLOCKS; k++) {
                 if (!(bmask & (1u << k))) continue;
                 put8(sc.blocks[t][k].type);
@@ -2615,8 +2941,8 @@ static int loadStateInternal(uint8_t expect_part, const void *src, uint32_t len)
     auto get16 = [&]() -> uint16_t { uint16_t lo = get8(); return (uint16_t)(lo | ((uint16_t)get8() << 8)); };
     auto get32 = [&]() -> uint32_t { uint32_t lo = get16(); return lo | ((uint32_t)get16() << 16); };
 
-    if (get32() != kPersistMagicV5) return -2;
-    if (get8() != 5u) return -3;
+    if (get32() != kPersistMagicV6) return -2;
+    if (get8() != 6u) return -3;
     uint8_t part = get8();
     if (expect_part != 0xFFu && part != expect_part) return -4;
 
@@ -2670,7 +2996,7 @@ static int loadStateInternal(uint8_t expect_part, const void *src, uint32_t len)
         sc.muteMask = get8();
         for (uint32_t t = 0; t < RED_NUM_TRACKS; t++) {
             sc.cyclesIdx[t] = (uint8_t)(get8() % 6u);
-            uint8_t bmask = get8();
+            uint16_t bmask = get16();
             for (uint32_t k = 0; k < RED_NUM_BLOCKS; k++) {
                 if (bmask & (1u << k)) {
                     sc.blocks[t][k].type = (uint8_t)(get8() % RED_BLK_COUNT);

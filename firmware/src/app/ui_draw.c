@@ -299,17 +299,20 @@ static void draw_body_seq(void)
     cv_blit(0, 36);
 }
 
-/* 3. EDIT 1/3: Active Track 6-Block Pipeline [SRC > B1..B6] + ALGO Autocomplete */
+/* 3. EDIT 1/3: Dynamic Track Pipeline [SRC > B1..B12 +] + 48 ALGO Recipes */
 static void draw_body_edit(void)
 {
     uint8_t st = g_ui.sel_track;
     uint16_t tcol = R_TRK_COL[st];
     int fr = (red_engine_get_lang() != 0);
     int show_snip = (g_ui.sel_slot > 0 && (int32_t)(g_ui.snippet_until_ms - plat_ms()) > 0);
+    uint8_t nact = red_track_active_block_count(st);
+    uint8_t vis_slots = (uint8_t)(1u + (nact < RED_NUM_BLOCKS ? (nact + 1u) : RED_NUM_BLOCKS));
+    if (g_ui.sel_slot >= vis_slots) g_ui.sel_slot = (uint8_t)(vis_slots - 1u);
 
     cv_begin(240, 124, R_BG);
 
-    /* Active track header + voice name + page 1/3 */
+    /* Active track header + voice name + dynamic block counter (e.g. "2/12 1/3") */
     {
         char hdr[40];
         char *p = r_cpy(hdr, hdr + sizeof(hdr) - 1, R_TRK_TAG[st]);
@@ -318,31 +321,46 @@ static void draw_body_edit(void)
         p = r_cpy(p, hdr + sizeof(hdr) - 1, " : ");
         r_cpy(p, hdr + sizeof(hdr) - 1, red_track_voice_name(st, red_track_get_voice(st)));
         cv_text(6, 2, &FONT_U2, hdr, tcol);
-        cv_text_r(234, 2, &FONT_U2, fr ? "BLOCS 1/3" : "BLOCKS 1/3", R_SWAP);
+
+        char pg[20];
+        p = r_int(pg, pg + sizeof(pg) - 1, (int32_t)nact);
+        p = r_cpy(p, pg + sizeof(pg) - 1, "/");
+        p = r_int(p, pg + sizeof(pg) - 1, (int32_t)RED_NUM_BLOCKS);
+        r_cpy(p, pg + sizeof(pg) - 1, " [1/3]");
+        cv_text_r(234, 2, &FONT_U2, pg, R_SWAP);
     }
 
-    /* Scrolling 4-slot window over 7 slots [SRC, B1..B6] */
-    uint8_t win0 = (g_ui.sel_slot >= 4u) ? 3u : 0u;
-    for (uint8_t i = 0; i < 4u; i++) {
+    /* Dynamic scrolling 4-slot window over [SRC, B1..Bn, +] (up to 12 blocks!) */
+    uint8_t show_n = (vis_slots < 4u) ? vis_slots : 4u;
+    uint8_t win0 = 0u;
+    if (vis_slots > 4u && g_ui.sel_slot >= 3u) {
+        win0 = (uint8_t)(g_ui.sel_slot - 2u);
+        if (win0 + 4u > vis_slots) win0 = (uint8_t)(vis_slots - 4u);
+    }
+    for (uint8_t i = 0; i < show_n; i++) {
         uint8_t s = (uint8_t)(win0 + i);
         int32_t x = 6 + (int32_t)i * 58;
         int is_slot = (s == g_ui.sel_slot);
+        int is_add  = (s > nact);
         char label[12];
-        if (s == 0u) r_cpy(label, label + 11, "SRC");
-        else {
+        if (s == 0u) {
+            r_cpy(label, label + 11, "SRC");
+        } else {
             uint8_t bt = red_block_get_type(st, (uint8_t)(s - 1u));
-            if (bt) r_cpy(label, label + 11, red_block_type_name(bt));
-            else {
-                label[0] = 'B'; label[1] = (char)('0' + s); label[2] = '\0';
+            if (bt) {
+                r_cpy(label, label + 11, red_block_type_name(bt));
+            } else {
+                char *lp = r_cpy(label, label + 11, is_add ? "+ B" : "B");
+                r_int(lp, label + 11, (int32_t)s);
             }
         }
         cv_rect(x, 20, 52, 21, is_slot ? tcol : R_CARD);
-        if (!is_slot) cv_box_outline(x, 20, 52, 21, R_BORDER);
-        cv_text_c(x + 26, 23, &FONT_U2, label, is_slot ? R_BG : R_TXT);
-        if (i < 3u) cv_text(x + 53, 23, &FONT_U2, ">", R_DIM);
+        if (!is_slot) cv_box_outline(x, 20, 52, 21, is_add ? R_SWAP : R_BORDER);
+        cv_text_c(x + 26, 23, &FONT_U2, label, is_slot ? R_BG : (is_add ? R_SWAP : R_TXT));
+        if (i + 1u < show_n) cv_text(x + 53, 23, &FONT_U2, ">", R_DIM);
     }
     if (win0 > 0u) cv_text(1, 23, &FONT_U2, "<", R_SWAP);
-    else           cv_text(234, 23, &FONT_U2, ">", R_SWAP);
+    if (win0 + show_n < vis_slots) cv_text(234, 23, &FONT_U2, ">", R_SWAP);
 
     /* Enlarged Focus One-Liner with live playhead (y = 46..72) */
     {
@@ -372,7 +390,7 @@ static void draw_body_edit(void)
     cv_rect(4, 76, 232, 30, show_snip ? RGB(22, 38, 54) : R_CARD);
     cv_box_outline(4, 76, 232, 30, show_snip ? R_SWAP : R_BORDER);
     if (g_ui.sel_slot == 0) {
-        cv_text(10, 79, &FONT_U2, fr ? "EDIT:Notes 2/3 ` ALGO:Fn sur B1-B6" : "EDIT:Notes 2/3 ` ALGO:Fn on B1-B6", R_TXT);
+        cv_text(10, 79, &FONT_U2, fr ? "EDIT:Notes 2/3 ` ALGO:+Fn (max 12)" : "EDIT:Notes 2/3 ` ALGO:+Fn (max 12)", R_TXT);
         cv_text(10, 93, &FONT_U2, fr ? "N10:TEST solo ` ARP:Generer motif" : "T10:TEST solo ` ARP:Gen pattern", R_DIM);
     } else {
         char sc[48];
@@ -818,8 +836,8 @@ static void draw_body_global(void)
         {
             int clean = (g_ui.saved_hash != 0u && g_ui.saved_hash == red_state_hash());
             cv_text(8, 62, &FONT_U2,
-                    clean ? (fr ? "Flash v5: Sauve (OK)" : "Flash v5: Saved (clean)")
-                          : (fr ? "Flash v5: Modifie (SAVE)" : "Flash v5: Modified (SAVE)"),
+                    clean ? (fr ? "Flash v6: Sauve (OK)" : "Flash v6: Saved (clean)")
+                          : (fr ? "Flash v6: Modifie (SAVE)" : "Flash v6: Modified (SAVE)"),
                     clean ? R_TRK_COL[3] : R_SWAP);
         }
         cv_text(8, 82, &FONT_U2, "USB: REDOUTABLE FM-1 ` MIDI Ch 1-8", R_DIM);

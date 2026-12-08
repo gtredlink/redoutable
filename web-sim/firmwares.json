@@ -5,10 +5,10 @@
     {
       "id": "redoutable",
       "name": "REDOUTABLE",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "author": "gtredlink",
       "license": "GPL-3.0",
-      "about": "REDOUTABLE v0.3.0 — 8-track Strudel/TidalCycles live-coding groovebox: 16 block types, 48 ALGO recipes (12 cats), 8 scenes A-H, 16-step song, 64 voices/math formulas, 24 genre packs, stereo FX & Flash v5.",
+      "about": "REDOUTABLE v0.4.0 — 8-track Strudel/TidalCycles live-coding groovebox: 72 genre packs (12 styles x 6), dynamic 12-block chain (16 types, 48 ALGO recipes), 8 scenes A-H, 16-step song, 64 voices/math formulas, stereo FX & Flash v6.",
       "package": "./redoutable-current.fwsc"
     }
   ]
