@@ -96,6 +96,7 @@ Every top-level button opens its view; **pressing it again** cycles through its 
 - **Slot menu:** hold `SAVE` for ≥ 0.45 s to open the 8-slot browser. Empty slots show `EMPTY`; used slots show their pack, scene and BPM.
 - **Pick a slot:** turn `K1` (wrap-around) or press White `1–8` (`SLOT 1..8`).
 - **Write:** press `SAVE`. Overwriting a used slot asks for confirmation (`OVERWRITE SLOT n`), then a second `SAVE` within 2.5 s writes it.
+- **Delete:** inside the slot menu only, press `SEL` + `SAVE` on a used slot. After `DELETE SLOT n?`, a second `SEL` + `SAVE` within 2.5 s erases it; the live project and the boot copy are untouched.
 - **Load:** press `PLAY`. The slot is restored immediately and also becomes the boot state.
 - **Close:** `HOME` or `GLO`.
 - A factory-fresh REDOUTABLE starts on `SLOT 1`; after that the last saved/loaded slot is remembered.

@@ -5,7 +5,7 @@ All notable changes to **REDOUTABLE** follow [Semantic Versioning](https://semve
 ## [0.4.1] — 2026-12-08
 
 ### Added
-- **8 project save slots:** short `SAVE` quick-saves to the selected slot; holding `SAVE` (≥ 0.45 s) opens an 8-slot browser with pack/scene/BPM metadata. `K1` or White `1–8` picks a slot, `SAVE` writes (second press confirms overwrite), `PLAY` loads, `HOME`/`GLO` closes. The selected slot is remembered, a fresh unit starts on `SLOT 1`, and a short `SAVE` keeps the `DRAFT`/`ARP` hot-swap while a long press still opens the slots. The boot copy is kept in sync on every save/load.
+- **8 project save slots:** short `SAVE` quick-saves to the selected slot; holding `SAVE` (≥ 0.45 s) opens an 8-slot browser with pack/scene/BPM metadata. `K1` or White `1–8` picks a slot, `SAVE` writes (second press confirms overwrite), `SEL`+`SAVE` deletes (second press confirms), `PLAY` loads, `HOME`/`GLO` closes. The selected slot is remembered, a fresh unit starts on `SLOT 1`, and a short `SAVE` keeps the `DRAFT`/`ARP` hot-swap while a long press still opens the slots. The boot copy is kept in sync on every save/load.
 
 ### Changed
 - **HOME pack navigation, one axis per encoder:** `PRESET` now steps the **12 Styles** (`INIT`, `CLUB`, `CHILL`, …, `LIVE`), while `ALGO` (or `K1`) walks the **72 packs in order**, continuing into the next Style after the sixth pack. `SEL + ALGO` keeps the quick BPM shortcut; there is no hidden SEL+PRESET/K1 style shortcut. The old behaviour walked both encoders through the same 72-pack list, which made fine selection awkward.

@@ -50,8 +50,10 @@ typedef struct {
     uint8_t  save_slot;        /* quick-save target 0..7 */
     uint8_t  save_used;        /* bitmask of valid save slots */
     uint8_t  save_confirm;     /* slot armed for overwrite, 0xFF = none */
+    uint8_t  save_delete;      /* slot armed for deletion, 0xFF = none */
     uint8_t  save_long_fired;  /* SAVE held long enough to open the slot menu */
     uint32_t save_confirm_until_ms;
+    uint32_t save_delete_until_ms;
     uint32_t save_hold_ms;
     uint8_t  save_meta_bpm[RED_SAVE_SLOTS];
     uint8_t  save_meta_pack[RED_SAVE_SLOTS];
@@ -141,6 +143,22 @@ static int red_slot_save(uint8_t slot)
     uint32_t len1 = red_state_save_part(1u, buf, PLAT_STORE_MAX);
     if (!len1) return -2;
     return plat_store_save(OBJ_SLOT_B(slot), buf, len1);
+}
+
+/* Delete = write a tiny tombstone through the normal A/B commit path: both parts
+ * become invalid, so the slot reads EMPTY. A power cut after one part only hides
+ * the slot (both parts must be valid), never resurrects half of it. */
+static int red_slot_erase(uint8_t slot)
+{
+    if (slot >= RED_SAVE_SLOTS) return -1;
+    uint8_t tomb = 0u;
+    int rc = plat_store_save(OBJ_SLOT_A(slot), &tomb, 1u);
+    if (rc != 0) return rc;
+    rc = plat_store_save(OBJ_SLOT_B(slot), &tomb, 1u);
+    if (rc != 0) return rc;
+    if (g_ui.saved_slot == (int8_t)slot) g_ui.saved_slot = -1;
+    if (g_ui.save_delete == slot) g_ui.save_delete = 0xFFu;
+    return 0;
 }
 
 /* Save the live state to the selected slot and to the boot copy. Returns 0 saved,

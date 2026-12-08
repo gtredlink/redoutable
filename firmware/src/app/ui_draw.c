@@ -314,14 +314,15 @@ static void draw_body_save(void)
         int sel = (s == g_ui.save_slot);
         int used = ((g_ui.save_used >> s) & 1u) != 0;
         int confirm = (g_ui.save_confirm == s);
-        uint16_t edge = confirm ? R_SWAP : (sel ? R_ACCENT : R_BORDER);
+        int del = (g_ui.save_delete == s);
+        uint16_t edge = del ? R_REC : (confirm ? R_SWAP : (sel ? R_ACCENT : R_BORDER));
 
         cv_rect(x, y, 114, 23, sel ? R_CARD_HI : R_CARD);
         cv_box_outline(x, y, 114, 23, edge);
-        cv_rect(x + 4, y + 3, 14, 17, sel ? R_ACCENT : R_CARD_HI);
+        cv_rect(x + 4, y + 3, 14, 17, del ? R_REC : (sel ? R_ACCENT : R_CARD_HI));
         {
             char nb[3] = {(char)('1' + s), 0, 0};
-            cv_text_c(x + 11, y + 6, &FONT_U2, nb, sel ? R_BG : R_TXT);
+            cv_text_c(x + 11, y + 6, &FONT_U2, nb, (sel || del) ? R_BG : R_TXT);
         }
         if (used) {
             char line[20];
@@ -914,7 +915,7 @@ static void draw_body_band(void)
     sig = fnv_mix(sig, g_ui.env_page | ((uint32_t)g_ui.fx_page << 2) | ((uint32_t)g_ui.glo_page << 4) | ((uint32_t)g_ui.step_cursor << 8));
     sig = fnv_mix(sig, g_ui.song_edit_pos | ((uint32_t)g_ui.snippet_idx << 8) | ((uint32_t)red_pack_get_active() << 16));
     sig = fnv_mix(sig, (uint32_t)g_ui.save_slot | ((uint32_t)g_ui.save_used << 8) |
-                       ((uint32_t)g_ui.save_confirm << 16));
+                       ((uint32_t)g_ui.save_confirm << 16) | ((uint32_t)g_ui.save_delete << 24));
     for (uint8_t s = 0; s < RED_SAVE_SLOTS; s++)
         sig = fnv_mix(sig, (uint32_t)g_ui.save_meta_bpm[s] |
                            ((uint32_t)g_ui.save_meta_pack[s] << 8) |
@@ -967,7 +968,8 @@ static void draw_knobs_band(void)
     uint32_t sig = 2166136261u;
     sig = fnv_mix(sig, g_ui.view | ((uint32_t)st << 4) | ((uint32_t)sl << 8) | ((uint32_t)g_ui.song_edit_pos << 12));
     sig = fnv_mix(sig, g_ui.env_page | ((uint32_t)g_ui.fx_page << 2) | ((uint32_t)g_ui.glo_page << 4) | ((uint32_t)g_ui.step_cursor << 8));
-    sig = fnv_mix(sig, (uint32_t)g_ui.save_slot | ((uint32_t)g_ui.save_used << 8) | ((uint32_t)g_ui.save_confirm << 16));
+    sig = fnv_mix(sig, (uint32_t)g_ui.save_slot | ((uint32_t)g_ui.save_used << 8) |
+                       ((uint32_t)g_ui.save_confirm << 16) | ((uint32_t)g_ui.save_delete << 24));
     sig = fnv_mix(sig, red_state_hash() ^ ((uint32_t)red_pack_get_active() << 24));
     if (g_ui.view == RED_VIEW_DRAFT) {
         red_draft_info_t di; red_draft_get_info(&di);
@@ -1000,16 +1002,20 @@ static void draw_knobs_band(void)
         r_cpy(p, line + 47, fr ? "BLANCHES 1-8: CHOISIR" : "WHITE 1-8: PICK");
         int armed = (g_ui.save_confirm == g_ui.save_slot) &&
                     (int32_t)(g_ui.save_confirm_until_ms - plat_ms()) > 0;
+        int del = (g_ui.save_delete == g_ui.save_slot) &&
+                  (int32_t)(g_ui.save_delete_until_ms - plat_ms()) > 0;
         cv_rect(6, 8, 228, 64, R_CARD);
-        cv_box_outline(6, 8, 228, 64, armed ? R_SWAP : R_BORDER);
+        cv_box_outline(6, 8, 228, 64, del ? R_REC : (armed ? R_SWAP : R_BORDER));
         cv_text_c(120, 14, &FONT_U2, line, R_TXT);
         cv_text_c(120, 32, &FONT_U2,
                   fr ? "SAVE: ECRIRE ` PLAY: CHARGER" : "SAVE: WRITE ` PLAY: LOAD",
                   R_ACCENT);
         cv_text_c(120, 50, &FONT_U2,
-                  armed ? (fr ? "SAVE ENCORE: ECRASER" : "SAVE AGAIN: OVERWRITE")
-                        : (fr ? "HOME / GLO: FERMER" : "HOME / GLO: CLOSE"),
-                  armed ? R_SWAP : R_DIM);
+                  del ? (fr ? "SEL+SAVE ENCORE: EFFACER?" : "SEL+SAVE AGAIN: DELETE?")
+                      : armed ? (fr ? "SAVE ENCORE: ECRASER" : "SAVE AGAIN: OVERWRITE")
+                              : (fr ? "SEL+SAVE: EFFACER ` HOME/GLO: FERMER"
+                                    : "SEL+SAVE: DELETE ` HOME/GLO: CLOSE"),
+                  del ? R_REC : (armed ? R_SWAP : R_DIM));
         cv_blit(0, 160);
         return;
     }

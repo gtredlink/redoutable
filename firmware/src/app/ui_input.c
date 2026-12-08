@@ -53,6 +53,8 @@ static void ui_init(void)
     g_ui.sel_track   = 1;
     g_ui.sel_slot    = 1;
     g_ui.snippet_idx = 1;
+    g_ui.save_confirm = 0xFFu;
+    g_ui.save_delete  = 0xFFu;
     g_ui.force_redraw = 1;
     palette_set(2);
     red_sync_synth_params();
@@ -160,6 +162,7 @@ static void ui_open_save_menu(void)
     if (g_ui.view != RED_VIEW_SAVE) g_ui.prev_view = g_ui.view;
     g_ui.view = RED_VIEW_SAVE;
     g_ui.save_confirm = 0xFFu;
+    g_ui.save_delete  = 0xFFu;
     red_slots_scan();
     g_ui.force_redraw = 1;
 }
@@ -171,6 +174,7 @@ static void ui_save_menu_step(int dir)
     if (s >= (int)RED_SAVE_SLOTS) s = 0;
     g_ui.save_slot = (uint8_t)s;
     g_ui.save_confirm = 0xFFu;
+    g_ui.save_delete  = 0xFFu;
     g_ui.force_redraw = 1;
 }
 
@@ -183,6 +187,7 @@ static void ui_save_menu_write(int fr)
     if ((g_ui.save_used & (uint8_t)(1u << slot)) &&
         !(g_ui.save_confirm == slot && (int32_t)(g_ui.save_confirm_until_ms - now) > 0)) {
         g_ui.save_confirm = slot;
+        g_ui.save_delete  = 0xFFu;
         g_ui.save_confirm_until_ms = now + 2500u;
         ui_toast2(fr ? "ECRASER " : "OVERWRITE ", sb, 1500);
         g_ui.force_redraw = 1;
@@ -190,10 +195,38 @@ static void ui_save_menu_write(int fr)
     }
     int rc = red_save_current(slot);
     g_ui.save_confirm = 0xFFu;
+    g_ui.save_delete  = 0xFFu;
     red_slots_scan();
     if (rc == 0)      ui_toast2(fr ? "SAUVE " : "SAVED ", sb, 1200);
     else if (rc == 1) ui_toast2(sb, fr ? " DEJA" : " SAVED", 900);
     else              ui_toast2(fr ? "ERR FLASH " : "FLASH ERR ", sb, 1300);
+    g_ui.force_redraw = 1;
+}
+
+static void ui_save_menu_delete(int fr)
+{
+    uint8_t slot = (uint8_t)(g_ui.save_slot % RED_SAVE_SLOTS);
+    uint32_t now = plat_ms();
+    char sb[12];
+    ui_slot_label(sb, sizeof sb, slot);
+    if (!(g_ui.save_used & (uint8_t)(1u << slot))) {
+        red_ui_toast(fr ? "SLOT VIDE" : "SLOT EMPTY", 1000);
+        g_ui.force_redraw = 1;
+        return;
+    }
+    if (!(g_ui.save_delete == slot && (int32_t)(g_ui.save_delete_until_ms - now) > 0)) {
+        g_ui.save_delete = slot;
+        g_ui.save_delete_until_ms = now + 2500u;
+        g_ui.save_confirm = 0xFFu;
+        ui_toast2(fr ? "EFFACER " : "DELETE ", sb, 1500);
+        g_ui.force_redraw = 1;
+        return;
+    }
+    int rc = red_slot_erase(slot);
+    g_ui.save_delete = 0xFFu;
+    red_slots_scan();
+    if (rc == 0) ui_toast2(fr ? "EFFACE " : "DELETED ", sb, 1200);
+    else         ui_toast2(fr ? "ERR EFFACER " : "DELETE ERR ", sb, 1300);
     g_ui.force_redraw = 1;
 }
 
@@ -215,6 +248,7 @@ static void ui_save_menu_load(int fr)
         red_ui_toast(fr ? "ERR LECTURE SLOT" : "SLOT LOAD ERR", 1300);
     }
     g_ui.save_confirm = 0xFFu;
+    g_ui.save_delete  = 0xFFu;
     red_slots_scan();
     g_ui.force_redraw = 1;
 }
@@ -351,7 +385,19 @@ static void ui_input_only(void)
             g_ui.save_confirm = 0xFFu;
             g_ui.force_redraw = 1;
         }
-        if (rise_btn & (1u << B_SAVE)) { ui_save_menu_write(sfr); return; }
+        if (g_ui.save_delete != 0xFFu && (int32_t)(g_ui.save_delete_until_ms - now) <= 0) {
+            g_ui.save_delete = 0xFFu;
+            g_ui.force_redraw = 1;
+        }
+        if (rise_btn & (1u << B_SAVE)) {
+            if (sel_held) {
+                g_ui.sel_combo_used = 1;
+                ui_save_menu_delete(sfr);
+            } else {
+                ui_save_menu_write(sfr);
+            }
+            return;
+        }
         if (rise_btn & (1u << B_PLAY)) { ui_save_menu_load(sfr);  return; }
         int32_t dk1 = plat_enc(EN_K1);
         if (dk1) ui_save_menu_step(dk1 > 0 ? 1 : -1);
@@ -364,6 +410,7 @@ static void ui_input_only(void)
                 if (b >= 0 && b < (int)RED_SAVE_SLOTS) {
                     g_ui.save_slot = (uint8_t)b;
                     g_ui.save_confirm = 0xFFu;
+                    g_ui.save_delete  = 0xFFu;
                     g_ui.force_redraw = 1;
                 }
             }

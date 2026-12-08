@@ -100,6 +100,7 @@ Chaque bouton principal ouvre sa vue ; **rappuyer dessus** fait défiler ses pag
 - **Menu des slots** : maintenez `SAVE` ≥ 0.45 s pour ouvrir le navigateur des 8 slots. Un slot vide affiche `VIDE` ; un slot utilisé affiche son pack, sa scène et son BPM.
 - **Choisir** : tournez `K1` (bouclage) ou appuyez sur une Blanche `1–8` (`SLOT 1..8`).
 - **Écrire** : appuyez sur `SAVE`. Écraser un slot utilisé demande une confirmation (`ECRASER SLOT n`), puis un second `SAVE` sous 2,5 s.
+- **Effacer** : uniquement dans le menu des slots, appuyez sur `SEL` + `SAVE` sur un slot utilisé. Après `EFFACER SLOT n ?`, un second `SEL` + `SAVE` sous 2,5 s l'efface ; le projet live et la copie de démarrage ne sont pas touchés.
 - **Charger** : appuyez sur `PLAY`. Le slot est restauré immédiatement et devient l'état de démarrage.
 - **Fermer** : `HOME` ou `GLO`.
 - Un REDOUTABLE neuf démarre sur `SLOT 1` ; ensuite le dernier slot sauvegardé/chargé est mémorisé.

@@ -5,6 +5,8 @@
 **Standalone "Live-Coding by Blocks" & Mathematical Synthesis custom firmware for the M-VAVE FM-1** (AC7911 / pi32v2), inspired by **Strudel / TidalCycles**, **Sonic Pi**, **FoxDot**, **MusicLab**, and **Loopmaster** — fully playable without a computer keyboard using all **14 buttons**, the **4 knobs (`K1–K4`)**, the **left encoders (`ALGO`, `SELECT`, `PRESET`)**, and the **27-key mini-keyboard** of the FM-1.
 
 > **Support:** if Sillage or Redoutable made your FM-1 sing, you can leave a tip at [ko-fi.com/damienc91](https://ko-fi.com/damienc91). No ads, no trackers, no dark patterns — just coffee, tests and an unhealthy relationship with version numbers.
+>
+> [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/damienc91)
 
 > **AI Transparency:** This firmware (pure C++11 cycle engine, 64-voice Classic + Mathematical Formula synth, Stereo Delay/Reverb/Chorus/DJ-Filter/LFO, 240×240 Canvas UI, built-in bilingual ROM help, and documentation) is **vibecoded with Gemini Neon** on top of the open-source Felucca BSP.
 
@@ -56,7 +58,7 @@
   - Launch any scene `A..H` in 1 tap with **Black `1–8`** on `HOME` or `SEQ`, set each song step’s scene letter with **`K4`**, and chain up to **16 song steps** (`1..16` bars per step) saved across dual Flash slots (`v5`).
 - **8 Project Save Slots (`SAVE` / long-press `SAVE`)**:
   - **Short `SAVE`** quick-saves the complete project to the **currently selected slot** and refreshes the boot copy; the toast confirms `SLOT n SAVED`.
-  - **Hold `SAVE` (≥ 0.45 s)** opens the 8-slot browser: `K1` or White `1–8` picks a slot, `SAVE` writes (a second press confirms overwrite), `PLAY` loads it, `HOME` / `GLO` closes. Used slots show their pack, scene and BPM; in `DRAFT` / `ARP`, a **short** `SAVE` keeps its hot-swap role, while a long press still opens the slots.
+  - **Hold `SAVE` (≥ 0.45 s)** opens the 8-slot browser: `K1` or White `1–8` picks a slot, `SAVE` writes (a second press confirms overwrite), `SEL` + `SAVE` deletes (a second press confirms), `PLAY` loads it, `HOME` / `GLO` closes. Used slots show their pack, scene and BPM; in `DRAFT` / `ARP`, a **short** `SAVE` keeps its hot-swap role, while a long press still opens the slots.
 - **In-Place Step Note Editor (`EDIT 2/3`) & Piano -> Code (`EDIT 3/3` / `REC`)**:
   - Press `EDIT` to cycle **`1/3 Blocs` → `2/3 Notes` → `3/3 Piano -> Code`**.
   - `EDIT 2/3` unpacks the active track's preset pattern into 8 editable steps (`OCT-/+` = step `◄ / ►`, `K2` = note with live audition, `K3` = `NOTE / ~ / _`, `K4` = velocity, `BOT 9..16` = write scale notes).

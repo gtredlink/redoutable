@@ -225,7 +225,7 @@ static const red_help_card_t RED_HELP_CARDS[RED_HELP_PAGES] = {
             "K1 or WHITE 1-8: pick SLOT 1..8",
             "SAVE: write (press again to overwrite)",
             "PLAY: load the selected slot",
-            "HOME / GLO: close | 8 scenes per slot"
+            "SEL+SAVE: delete | HOME/GLO: close"
         },
         {
             "SAVE: sauvegarde rapide du slot courant",
@@ -233,7 +233,7 @@ static const red_help_card_t RED_HELP_CARDS[RED_HELP_PAGES] = {
             "K1 ou BLANCHES 1-8: choisir SLOT 1..8",
             "SAVE: ecrire (rappuyer: ecraser)",
             "PLAY: charger le slot selectionne",
-            "HOME / GLO: fermer | 8 scenes par slot"
+            "SEL+SAVE: effacer | HOME/GLO: fermer"
         }
     }
 };
