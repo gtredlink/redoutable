@@ -18,7 +18,7 @@ Chaque bouton principal ouvre sa vue ; **rappuyer dessus** fait défiler ses pag
 | **`FX`** | **Cycle 2 pages** : **`1/2 Delay & DJ Filt`** (Ping-Pong, LP/HP, Crush) ↔ **`2/2 Reverb & Chorus`** (Reverb stéréo, Size, Chorus BBD, Punch) |
 | **`LFO`** | **Modulateur LFO cyclique** (`1/8c..8c`, 8 vitesses, 4 ondes, **6 cibles** : `FILT/TONE/DLY/PAN/REV/CHOR`) |
 | **`ARP`** | **Générateur de motifs** (8 styles, densité `1..16`, `1..3` oct, **64 seeds**) + **`Noire 10` (`TEST`)** avant de valider avec `SAVE` |
-| **`GLO`** | **Appui court** : **`1/2 Tempo/Gamme/Accords`** (`K1 BPM`, `K2 Note`, `K3 Gamme`, `K4 Prog`) ↔ **`2/2 Système/Langue/Flash`** · **Appui long (≥ 0.45 s)** : **Aide ROM bilingue de la page courante** (`K1` page préc./suiv., `K4` FR/EN) |
+| **`GLO`** | **Appui court** : **`1/2 Tempo/Gamme/Accords`** (`K1 BPM`, `K2 Note`, `K3 Gamme`, `K4 Prog`) ↔ **`2/2 Système/Langue/Flash`** · **Appui long (≥ 0.45 s)** : **Aide ROM bilingue de la page courante** (`K1` page préc./suiv., `K4` FR/EN) ; fiches 1–2 = Notation et Démarrage rapide |
 | **`SEL`** | **Touche `SHIFT` pure** : `SEL + B1–8` Mute · `SEL + ALGO` catégories Strudel / BPM, `SEL + K1` banque Math · `SEL + OCT-/+` Octave · `SEL + N11` Effacer bloc |
 | **`SAVE`** | En `DRAFT` / `ARP` : **hot-swap quantifié au cycle suivant** · Ailleurs : **sauvegarde Flash `v6` double-slot** (8 pistes × 8 Scènes `A–H` × 12 blocs dynamiques + Math Sculpt + FX) |
 | **`PLAY`** | Démarre / Arrête l'horloge cyclique depuis n'importe quelle vue |
@@ -29,7 +29,7 @@ Chaque bouton principal ouvre sa vue ; **rappuyer dessus** fait défiler ses pag
 ### Répartition du mini-clavier physique FM-1 (LEDs sans scintillement)
 - **Touches BLANCHES `1–8` (bas gauche)** : Sélectionner piste `T1–T8` (`B1–8` en `ENV 1/2` = Voix `1–8`, **`SEL + B1–8`** = **Mute / Unmute `T1–T8`** avec LEDs de statut!).
 - **Touches BLANCHES `9–16` (bas droite)** : **Jouer en live** la piste active dans la gamme globale (et en `EDIT 2/3` : écrire directement la note sur le pas actif!).
-- **Touches NOIRES `1–8` (haut)** : **Scènes `A–H`** (`HOME`/`SEQ` — **`SEL + N1–8`** en `SEQ` = copier la scène active vers `A–H`), Slots `SRC..B6` (`EDIT 1/3`), Pas `1–8` (`EDIT 2/3`), Sends FX `T1–T8` (`FX`).
+- **Touches NOIRES `1–8` (haut)** : **Scènes `A–H`** (`HOME`/`SEQ` — **`SEL + N1–8`** en `SEQ` = copier la scène active sur cette cible (la touche cible est le collage)), Slots `SRC..B6` (`EDIT 1/3`), Pas `1–8` (`EDIT 2/3`), Sends FX `T1–T8` (`FX`).
 - **NOIRE `9`** : **Shift Banque `T1–4 ↔ T5–8`** (`SEL + N9` = Scène suivante) · **NOIRE `10`** : **`TEST` (écoute solo 1–2 cycles même à l'arrêt !)** · **NOIRE `11`** : Toggle `SONG` (`SEL + N11` en `EDIT 1/3` = effacer bloc).
 
 ---
@@ -49,7 +49,7 @@ Chaque bouton principal ouvre sa vue ; **rappuyer dessus** fait défiler ses pag
 
 ---
 
-## 3. Vue `EDIT` (`1/3`, `2/3`, `3/3`) — 6 Blocs Strudel, Éditeur de Notes & Piano -> Code
+## 3. Vue `EDIT` (`1/3`, `2/3`, `3/3`) — Pipeline 12 Blocs, Éditeur de Notes & Piano -> Code
 
 ![Blocs Strudel 1/3](docs/screens/edit-blocks.png) ![Éditeur de Notes 2/3](docs/screens/edit-notes.png) ![Piano -> Code 3/3](docs/screens/draft-piano.png)
 
@@ -85,7 +85,7 @@ Chaque bouton principal ouvre sa vue ; **rappuyer dessus** fait défiler ses pag
 - **`FX 1/2`** : Delay stéréo Ping-Pong synchro (`K1 DLY`, `K2 TIME 1/16..1/2`, 8 divisions), `K3 Filtre DJ` (`LP ↔ HP`), `K4 Crush/Drive` + Sends `T1–T8` sur Noires `1–8`.
 - **`FX 2/2`** : **Reverb stéréo Schroeder** (`K1 REV`, `K2 SIZE`), **Chorus BBD stéréo** (`K3 CHOR`), **Punch analogique** (`K4 PNCH`).
 - **`LFO`** : `K1 Rate (1/8c..8c, 8 vitesses)`, `K2 Wave (SIN/TRI/SQR/S&H)`, `K3 Depth`, `K4 Target (FILT/TONE/DLY/PAN/REV/CHOR)`.
-- **`SEQ`** : **8 Scènes `A–H`** (`Noires 1–8` lancer, **`SEL + Noires 1–8`** copier) + **Song 16 étapes** (`1..16` mesures par étape, `OCT-/+` curseur pas `1–8 / 9–16`). Chaque scène garde en mémoire ses propres mutes, motifs et blocs !
+- **`SEQ`** : **8 Scènes `A–H`** (`Noires 1–8` lancer, **`SEL + Noires 1–8`** copier la scène active sur cette cible) + **Song 16 étapes** (`1..16` mesures par étape, `OCT-/+` curseur pas `1–8 / 9–16`). La **chaîne Song 16 pas est en haut**, les scènes A–H en dessous ; chaque scène garde ses propres mutes, motifs et blocs.
 - **`GLO 1/2`** : **`K1 BPM (40..240)`**, `K2 Tonique`, `K3 Gamme FoxDot`, `K4 Progression d'accords (6 choix)`. **`GLO 2/2`** : `K1 Langue FR/EN (défaut EN)`, `K2 BPM`, `K3 Bank`, `K4 Panic` + CPU0/RAM/Flash. **`Appui long GLO`** : Aide ROM de la page courante ; `K1` pages, `K4` langue.
 
 ---
@@ -110,7 +110,7 @@ Chaque bouton principal ouvre sa vue ; **rappuyer dessus** fait défiler ses pag
 
 ### Cas 4 — Construire un morceau complet (`Intro → Groove → Break → Drop → Peak → Outro`)
 1. Chargez un pack (ex. **`BASS / DNB`** ou **`WORLD / AFRO`**).
-2. Ouvrez **`SEQ`** : lancez les 8 scènes **`A..H`** (`Intro, Groove, Break, Drop, Rhythm, Melo, Peak, Outro`) avec **`Noires 1–8`**, ou copiez une scène avec **`SEL + Noires 1–8`** pour la décliner (les pistes mutées/activées restent mémorisées par scène !).
+2. Ouvrez **`SEQ`** : lancez les 8 scènes **`A..H`** (`Intro, Groove, Break, Drop, Rhythm, Melo, Peak, Outro`) avec **`Noires 1–8`**, ou copiez une scène sur une cible avec **`SEL + Noires 1–8`** (pas de collage séparé) pour la décliner (les pistes mutées/activées restent mémorisées par scène !).
 3. Activez **`K1 = SONG`** (ou **`Noire 11`**), réglez **`K2 BARS`** (`1..16` cycles par scène) et éditez la chaîne de **16 étapes** avec **`OCT-/+`** + **`K4`**.
 
 ### Cas 5 — Utiliser le FM-1 comme cerveau live-coding MIDI pour un synthé externe / DAW

@@ -254,7 +254,7 @@ static void draw_body_seq(void)
     int song = red_song_is_enabled();
 
     cv_begin(240, 124, R_BG);
-    cv_text(6, 1, &FONT_U2, fr ? "SCENES A-H & MORCEAU" : "SCENES A-H & SONG", R_ACCENT);
+    cv_text(6, 1, &FONT_U2, fr ? "CHAINE SONG & SCENES A-H" : "SONG CHAIN & SCENES A-H", R_ACCENT);
     cv_text_r(234, 1, &FONT_U2, song ? "SONG ON" : "LOOP SCEN", song ? R_SWAP : R_DIM);
 
     /* 8 Scene Cards A..H in compact 2x4 grid (y = 17..61) */
@@ -264,7 +264,7 @@ static void draw_body_seq(void)
     for (uint8_t s = 0; s < RED_NUM_SCENES; s++) {
         int32_t col = s % 4u, row = s / 4u;
         int32_t x = 4 + col * 59;
-        int32_t y = 17 + row * 22;
+        int32_t y = 58 + row * 22;
         int is_act = (s == cur);
         int is_pnd = (s == pnd);
         cv_rect(x, y, 55, 19, is_act ? R_CARD_HI : R_CARD);
@@ -275,11 +275,11 @@ static void draw_body_seq(void)
 
     /* 16-step Song Chain Strip (scrolling 8-step window 1..8 or 9..16, y = 64..104) */
     uint8_t win = (g_ui.song_edit_pos >= 8u) ? 8u : 0u;
-    cv_text(6, 63, &FONT_U2,
+    cv_text(6, 15, &FONT_U2,
             win ? (fr ? "CHAINE SONG (9-16 / 16):" : "SONG CHAIN (9-16 / 16):")
                 : (fr ? "CHAINE SONG (1-8 / 16):"  : "SONG CHAIN (1-8 / 16):"),
             R_DIM);
-    cv_text_r(234, 63, &FONT_U2, win ? "< 1-8" : "9-16 >", R_SWAP);
+    cv_text_r(234, 15, &FONT_U2, win ? "< 1-8" : "9-16 >", R_SWAP);
     uint8_t spos = red_song_get_pos();
     for (uint8_t j = 0; j < 8u; j++) {
         uint8_t i = (uint8_t)(win + j);
@@ -287,14 +287,14 @@ static void draw_body_seq(void)
         uint8_t sv = red_song_get_step(i);
         int is_play = (song && i == spos);
         int is_edit = (i == g_ui.song_edit_pos);
-        cv_rect(x, 78, 26, 25, is_play ? R_SWAP : (is_edit ? R_CARD_HI : R_CARD));
-        cv_box_outline(x, 78, 26, 25, is_edit ? R_ACCENT : R_BORDER);
-        cv_text_c(x + 13, 83, &FONT_U1, R_SC_CHAR[sv % (RED_NUM_SCENES + 1u)], is_play ? R_BG : R_TXT);
+        cv_rect(x, 28, 26, 25, is_play ? R_SWAP : (is_edit ? R_CARD_HI : R_CARD));
+        cv_box_outline(x, 28, 26, 25, is_edit ? R_ACCENT : R_BORDER);
+        cv_text_c(x + 13, 33, &FONT_U1, R_SC_CHAR[sv % (RED_NUM_SCENES + 1u)], is_play ? R_BG : R_TXT);
     }
 
-    cv_text_c(120, 108, &FONT_U2,
-              fr ? "N1-8:Scen ` SEL+N:Copie ` OCT:Pas 1-16"
-                 : "T1-8:Scen ` SEL+T:Copy ` OCT:Step 1-16",
+    cv_text_c(120, 106, &FONT_U2,
+              fr ? "N1-8:Scene ` SEL+N:Copie A->T ` OCT:Pas"
+                 : "T1-8:Scene ` SEL+T:Copy A->T ` OCT:Step",
               R_DIM);
     cv_blit(0, 36);
 }
@@ -849,7 +849,7 @@ static void draw_body_global(void)
     cv_blit(0, 36);
 }
 
-/* 10. HELP: Bilingual ROM Help (8 cards, 0 B RAM) */
+/* 10. HELP: Bilingual ROM Help (10 cards, 0 B RAM) */
 static void draw_body_help(void)
 {
     int fr = (red_engine_get_lang() != 0);

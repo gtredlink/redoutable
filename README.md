@@ -12,7 +12,7 @@
 
 | Boot Splashscreen (`v0.4.1`) | Global Live Code (`HOME`) | Dynamic 12-Block Chain (`EDIT 1/3`) |
 | :---: | :---: | :---: |
-| ![Boot Splash](docs/screens/splash.png) | ![Global Live Code](docs/screens/main.png) | ![6-Block Pipeline](docs/screens/edit-blocks.png) |
+| ![Boot Splash](docs/screens/splash.png) | ![Global Live Code](docs/screens/main.png) | ![12-Block Pipeline](docs/screens/edit-blocks.png) |
 
 | Step Note Editor (`EDIT 2/3`) | Piano -> Code (`EDIT 3/3` / `REC`) | Scenes & Song Arranger (`SEQ`) |
 | :---: | :---: | :---: |
@@ -25,6 +25,10 @@
 | Stereo Delay & DJ Filter (`FX 1/2`) | Cyclic LFO (`LFO`) | Tempo, Scale & Chords (`GLO 1/2`) |
 | :---: | :---: | :---: |
 | ![FX Delay](docs/screens/fx-delay.png) | ![LFO](docs/screens/lfo.png) | ![Global Tempo & Scale](docs/screens/global.png) |
+
+| ROM Help — Notation (`1/10`, EN) | ROM Help — Notation (`1/10`, FR) | Long GLO opens the current page |
+| :---: | :---: | :---: |
+| ![ROM Help EN](docs/screens/help-en.png) | ![ROM Help FR](docs/screens/help-fr.png) | `K1`: page · `K4`: EN/FR |
 
 ---
 
@@ -47,7 +51,7 @@
   - Applying a function on an empty `INIT` track automatically seeds a musical starter motif (`AUTO+`) so you hear results right away!
 - **8 Independent Scenes (`A..H`) & 16-Step Song Arranger (`SEQ`)**:
   - 8 full scenes (`A` Intro, `B` Groove, `C` Break, `D` Drop, `E` Rhythm, `F` Melo, `G` Peak, `H` Outro), each retaining its own per-track mutes, patterns, and 6-block pipelines.
-  - Launch any scene `A..H` in 1 tap with **Black `1–8`** on `HOME` or `SEQ`, copy the active scene with **`SEL` + Black `1–8`**, and chain up to **16 song steps** (`1..16` bars per step) saved across dual Flash slots (`v5`).
+  - Launch any scene `A..H` in 1 tap with **Black `1–8`** on `HOME` or `SEQ`, copy the active scene **onto that target** with **`SEL` + Black `1–8`** (the target key is the paste; there is no separate paste step), and chain up to **16 song steps** (`1..16` bars per step) saved across dual Flash slots (`v5`).
 - **In-Place Step Note Editor (`EDIT 2/3`) & Piano -> Code (`EDIT 3/3` / `REC`)**:
   - Press `EDIT` to cycle **`1/3 Blocs` → `2/3 Notes` → `3/3 Piano -> Code`**.
   - `EDIT 2/3` unpacks the active track's preset pattern into 8 editable steps (`OCT-/+` = step `◄ / ►`, `K2` = note with live audition, `K3` = `NOTE / ~ / _`, `K4` = velocity, `BOT 9..16` = write scale notes).
@@ -63,7 +67,7 @@
   - **`LFO`**: 8 cycle rates (`1/8c..8c`) & 6 targets (`FILT`, `TONE`, `DLY`, `PAN`, `REV`, `CHOR`).
 - **Pure `SEL` Shift, `GLO 1/2` Tempo/Scale, `Long-press GLO` ROM Help, Zero-Flicker LEDs & Action Toasts**:
   - **`SEL`** is a dedicated Shift key everywhere (`SEL + BOT 1..8` Mute, `SEL + ALGO` BPM or Strudel categories, `SEL + K1` Math bank, `SEL + OCT-/+` Octave, `SEL + TOP 11` Clear Block).
-  - **`GLO 1/2`** controls **Tempo (`K1 BPM`)**, Root, Global Scale, and 6 Auto Chord Progressions; **`Long-press GLO`** opens the bilingual ROM Help on the current page (`0 B` RAM); `K1` turns pages, `K4` switches EN/FR.
+  - **`GLO 1/2`** controls **Tempo (`K1 BPM`)**, Root, Global Scale, and 6 Auto Chord Progressions; **`Long-press GLO`** opens the bilingual ROM Help on the current page (`0 B` RAM); the first two cards are **Notation** and **Quick Start**, `K1` turns pages, `K4` switches EN/FR.
   - Every action pops an informative confirmation toast; hardware LEDs use strictly `0 / 128 / 255` PWM levels for zero flicker.
 
 ---

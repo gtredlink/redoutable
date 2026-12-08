@@ -18,7 +18,7 @@ Every top-level button opens its view; **pressing it again** cycles through its 
 | **`FX`** | **Cycles 2 pages**: **`1/2 Delay & DJ Filter`** (Ping-Pong, LP/HP, Crush) ↔ **`2/2 Reverb & Chorus`** (Stereo Reverb, Size, BBD Chorus, Punch) |
 | **`LFO`** | **Cyclic LFO Modulator** (`1/8c..8c`, 8 rates, 4 waveforms, **6 targets**: `FILT/TONE/DLY/PAN/REV/CHOR`) |
 | **`ARP`** | **Instant Pattern Generator** (8 styles, density `1..16`, `1..3` oct, **64 seeds**) + **`TOP 10` (`TEST`)** before committing with `SAVE` |
-| **`GLO`** | **Short press**: **`1/2 Tempo/Scale/Chords`** (`K1 BPM`, `K2 Root`, `K3 Scale`, `K4 Prog`) ↔ **`2/2 System/Lang/Flash`** · **Long press (≥ 0.45 s)**: **Bilingual ROM Help for the current page** (`K1` prev/next page, `K4` EN/FR) |
+| **`GLO`** | **Short press**: **`1/2 Tempo/Scale/Chords`** (`K1 BPM`, `K2 Root`, `K3 Scale`, `K4 Prog`) ↔ **`2/2 System/Lang/Flash`** · **Long press (≥ 0.45 s)**: **Bilingual ROM Help for the current page** (`K1` prev/next page, `K4` EN/FR); cards 1–2 are Notation and Quick Start |
 | **`SEL`** | **Pure `SHIFT` key**: `SEL + B1–8` Mute · `SEL + ALGO` Strudel categories / BPM, `SEL + K1` Math bank · `SEL + OCT-/+` Octave · `SEL + T11` Clear Block |
 | **`SAVE`** | In `DRAFT` / `ARP`: **quantized hot-swap at next cycle** · Elsewhere: **dual-slot Flash `v6` save** (8 tracks × 8 Scenes `A–H` × 12 dynamic blocks + Math Sculpt + FX) |
 | **`PLAY`** | Start / Stop the continuous cycle clock from any view |
@@ -29,7 +29,7 @@ Every top-level button opens its view; **pressing it again** cycles through its 
 ### Physical FM-1 Keyboard Mapping (Zero-Flicker LEDs)
 - **Bottom WHITE `1–8` (left)**: Select Track `T1–T8` (`ENV 1/2`: pick Voice `1–8`; **`SEL + B1–8`**: **Mute / Unmute `T1–T8`** with live Mute LEDs!).
 - **Bottom WHITE `9–16` (right)**: **Play the active track live** in the global FoxDot scale (and in `EDIT 2/3`: write notes directly into the active step!).
-- **Top BLACK `1–8`**: **Scenes `A–H`** (`HOME`/`SEQ` — **`SEL + TOP 1–8`** in `SEQ` copies active scene to `A–H`), Slots `SRC..B6` (`EDIT 1/3`), Steps `1–8` (`EDIT 2/3`), FX Sends `T1–T8` (`FX`).
+- **Top BLACK `1–8`**: **Scenes `A–H`** (`HOME`/`SEQ` — **`SEL + TOP 1–8`** in `SEQ` copies the active scene onto that target (the target key is the paste)), Slots `SRC..B6` (`EDIT 1/3`), Steps `1–8` (`EDIT 2/3`), FX Sends `T1–T8` (`FX`).
 - **BLACK `9`**: **Bank Shift `T1–4 ↔ T5–8`** (`SEL + T9` = Next Scene) · **BLACK `10`**: **`TEST` (1–2 cycle solo audition even when stopped!)** · **BLACK `11`**: Toggle `SONG` (`SEL + T11` in `EDIT 1/3` = Clear Block).
 
 ---
@@ -49,9 +49,9 @@ Every top-level button opens its view; **pressing it again** cycles through its 
 
 ---
 
-## 3. `EDIT` (`1/3`, `2/3`, `3/3`) — 6 Strudel Blocks, Step Note Editor & Piano -> Code
+## 3. `EDIT` (`1/3`, `2/3`, `3/3`) — 12-Block Pipeline, Step Note Editor & Piano -> Code
 
-![6 Strudel Blocks 1/3](docs/screens/edit-blocks.png) ![Step Note Editor 2/3](docs/screens/edit-notes.png) ![Piano -> Code 3/3](docs/screens/draft-piano.png)
+![12-Block Pipeline 1/3](docs/screens/edit-blocks.png) ![Step Note Editor 2/3](docs/screens/edit-notes.png) ![Piano -> Code 3/3](docs/screens/draft-piano.png)
 
 - **`EDIT 1/3` — Dynamic 12-Block Pipeline (`[SRC] > [B1..B12 +]`) — 16 Block Types & 48 `ALGO` Recipes**:
   - **Dynamic chain**: shows only active blocks plus one `+` slot at the end (`N/12` counter) — add a block on `+` and the next `+` appears automatically up to **12 chained blocks**!
@@ -81,7 +81,7 @@ Every top-level button opens its view; **pressing it again** cycles through its 
 - **`FX 1/2`**: Stereo Ping-Pong Delay (`DLY`, `TIME 1/16..1/2`, 8 divisions), `DJ Filter`, `Crush/Drive` + `TOP 1–8` Sends.
 - **`FX 2/2`**: **Stereo Schroeder Reverb** (`REV`, `SIZE`), **Stereo BBD Chorus** (`CHOR`), **Analog Punch** (`PNCH`).
 - **`LFO`**: `1/8c..8c` (8 rates), `SIN/TRI/SQR/S&H`, 6 targets (`FILT/TONE/DLY/PAN/REV/CHOR`).
-- **`SEQ`**: **8 Scenes `A–H`** (`TOP 1–8` launch, **`SEL + TOP 1–8`** copy) + **16-step Song** (`1..16` bars per step, `OCT-/+` scrolls `1–8 / 9–16`). Each scene remembers its own per-track mutes, patterns & blocks!
+- **`SEQ`**: **8 Scenes `A–H`** (`TOP 1–8` launch, **`SEL + TOP 1–8`** copy active scene onto that target) + **16-step Song** (`1..16` bars per step, `OCT-/+` scrolls `1–8 / 9–16`). The **16-step song chain sits at the top**, with scenes A–H below; each scene remembers its own per-track mutes, patterns & blocks.
 - **`GLO 1/2`**: **`K1 BPM (40..240)`**, `K2 Root`, `K3 Scale`, `K4 Auto Chord Prog`. **`GLO 2/2`**: `K1 Lang (default EN)`, `K2 BPM`, `K3 Bank`, `K4 Panic` + telemetry. **`Hold GLO`**: ROM Help for the current page; `K1` pages, `K4` language.
 
 ---
@@ -91,5 +91,5 @@ Every top-level button opens its view; **pressing it again** cycles through its 
 1. **Zero-to-Groove (`INIT`)**: Pick `T4` (`B4`) → `EDIT` → turn `ALGO` to `.euc(5,8)` (auto-seeds `x - o *`) → `OCT+` (`B2`) → `SEL + ALGO` → `GLITCH` → `.ply(3)` → hit **`TOP 10` (`TEST`)** to hear solo → switch to `T1` → `ARP` (`BASS`) → `SAVE` → `PLAY`!
 2. **Edit Preset Melodies Note-by-Note**: Load **`RETRO / SYNTHW`** (`PRESET` then `ALGO`) → pick `T3` → press `EDIT` twice (`2/3 Notes`) → move with `OCT-/+`, tweak `K2 NOTE` or play `B9–16` to rewrite steps live!
 3. **Design & Save a Custom Math Synth**: Open `ENV 1/2` → `SEL + B1` (`WaveF`) or `SEL + B7` (`Formt`) → press `ENV` (`2/2 Sculpt`) → shape `MOD / FOLD / PENV / NOIS` → open `FX 2/2` and raise `REV` & `CHOR` → press **`SAVE`**!
-4. **Arrange a Complete Song**: Open `SEQ`, trigger all 8 Scenes `A–H` (`TOP 1–8`), copy variations (`SEL + TOP 1–8`), enable `K1 = SONG` (`TOP 11`), set `K2 BARS` (`1..16`), and edit the 16-step chain with `OCT-/+` + `K4`.
+4. **Arrange a Complete Song**: Open `SEQ`, trigger all 8 Scenes `A–H` (`TOP 1–8`), copy variations onto a target with `SEL + TOP 1–8` (no separate paste), enable `K1 = SONG` (`TOP 11`), set `K2 BARS` (`1..16`), and edit the 16-step chain with `OCT-/+` + `K4`.
 5. **External MIDI Live-Coding Brain**: Connect USB (`REDOUTABLE FM-1`) or TRS MIDI Out — all 8 tracks output MIDI Ch 1–8 with `.jux()`, `.chd()`, `.ply()`, `.euc()`, and `.iter()` live!

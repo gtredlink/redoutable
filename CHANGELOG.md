@@ -8,6 +8,9 @@ All notable changes to **REDOUTABLE** follow [Semantic Versioning](https://semve
 - **HOME pack navigation, one axis per encoder:** `PRESET` now steps the **12 Styles** (`INIT`, `CLUB`, `CHILL`, …, `LIVE`), while `ALGO` (or `K1`) walks the **72 packs in order**, continuing into the next Style after the sixth pack. `SEL + ALGO` keeps the quick BPM shortcut; there is no hidden SEL+PRESET/K1 style shortcut. The old behaviour walked both encoders through the same 72-pack list, which made fine selection awkward.
 - Updated the HOME footer, ROM help cards, README and FR/EN manuals to the new mapping.
 - **Context help navigation:** long-press `GLO` still opens the card for the current page; when a section has several cards, `K1` steps to the previous/next page (with wrap) and `K4` switches EN/FR. The old SELECT/OCT page shortcuts and K1-language mapping are gone.
+- **SEQ layout:** the 16-step song chain is now at the top of the page, with the 8 scene cards below it. The footer and help explain that `SEL + TOP target` copies the active scene **onto that target** — the target key is the paste, there is no separate paste step; the toast shows `A -> C`.
+- **Screenshots refreshed:** all 240×240 hardware-emulator captures regenerated with the new default EN UI, the SEQ chain-at-top layout and the 10-card help; `help-en.png` and `help-fr.png` added.
+- **General ROM help:** two new cards before the page-specific ones — `1/10 Notation` (T/B/TOP/K/SEL/OCT/PRESET/ALGO/GLO) and `2/10 Quick Start` (style, pack, play, scenes, copy, save).
 - **Coherent HOME toast:** every pack change (PRESET style, ALGO/K1 fine pack) now shows one `STYLE / PACK` notification at the top, for 1.1 s. The old duplicate 1 ms `[STYLE]` flash and the different `STYLE: PACK` format are gone.
 - **Default language is English:** a fresh REDOUTABLE boots in `EN`; `GLO 2/2 K1` still switches to French, and the choice is saved.
 

@@ -5,7 +5,7 @@
 #pragma once
 #include <stdint.h>
 
-#define RED_HELP_PAGES 8u
+#define RED_HELP_PAGES 10u
 #define RED_HELP_LINES 6u
 
 typedef struct {
@@ -17,8 +17,48 @@ typedef struct {
 
 static const red_help_card_t RED_HELP_CARDS[RED_HELP_PAGES] = {
     {
-        "1/8 HOME: 72 PACKS & CODE",
-        "1/8 HOME: 72 PACKS & CODE",
+        "1/10 NOTATION: KEYS & ENCODERS",
+        "1/10 NOTATION: TOUCHES & ENCODEURS",
+        {
+            "T1..T8: tracks | B1..B8: same rows",
+            "TOP1..8: scenes | B9..16: play notes",
+            "K1..K4: the 4 knobs under the screen",
+            "PRESET: style | ALGO/K1: pack",
+            "SEL+key: shift | OCT-/+: step/octave",
+            "GLO: tempo/setup | long GLO: help"
+        },
+        {
+            "T1..T8: pistes | B1..B8: memes touches",
+            "TOP1..8: scenes | B9..16: jouer notes",
+            "K1..K4: les 4 potards sous l'ecran",
+            "PRESET: style | ALGO/K1: pack",
+            "SEL+touche: shift | OCT-/+: pas/octave",
+            "GLO: tempo/reglages | long GLO: aide"
+        }
+    },
+    {
+        "2/10 QUICK START: FIRST GROOVE",
+        "2/10 DEMARRAGE RAPIDE",
+        {
+            "1 PRESET style, ALGO pack, PLAY",
+            "2 B1..8 select track, EDIT to shape",
+            "3 B9..16 play | TOP10: TEST solo",
+            "4 TOP1..8 scene | SEL+TOP: copy A->T",
+            "5 SEQ: song chain top, scenes below",
+            "6 SAVE: flash | long GLO: help"
+        },
+        {
+            "1 PRESET style, ALGO pack, PLAY",
+            "2 B1..8 piste, EDIT pour editer",
+            "3 B9..16 jouer | TOP10: TEST solo",
+            "4 TOP1..8 scene | SEL+TOP: copie A->T",
+            "5 SEQ: chaine en haut, scenes dessous",
+            "6 SAVE: flash | long GLO: aide"
+        }
+    },
+    {
+        "3/10 HOME: 72 PACKS & CODE",
+        "3/10 HOME: 72 PACKS & CODE",
         {
             "Live Strudel code (8 tracks T1..T8)",
             "PRESET:12 Styles | ALGO/K1:72 Packs",
@@ -37,8 +77,8 @@ static const red_help_card_t RED_HELP_CARDS[RED_HELP_PAGES] = {
         }
     },
     {
-        "2/8 SEQ: 8 SCENES & SONG",
-        "2/8 SEQ: 8 SCENES & SONG",
+        "4/10 SEQ: 8 SCENES & SONG",
+        "4/10 SEQ: 8 SCENES & SONG",
         {
             "Arrange full 8-track song (Scenes A-H)",
             "K1:Mode (SCEN/SONG) | K2:Bars 1..16",
@@ -57,8 +97,8 @@ static const red_help_card_t RED_HELP_CARDS[RED_HELP_PAGES] = {
         }
     },
     {
-        "3/8 EDIT 1-3: 12 BLKS/NOT",
-        "3/8 EDIT 1-3: 12 BLOC/NOT",
+        "5/10 EDIT 1-3: 12 BLKS/NOT",
+        "5/10 EDIT 1-3: 12 BLOC/NOT",
         {
             "EDIT cycles 1/3 Blk | 2/3 Notes | 3/3 Pno",
             "1/3: Dynamic [SRC > B1..B12 +] OCT-/+",
@@ -77,8 +117,8 @@ static const red_help_card_t RED_HELP_CARDS[RED_HELP_PAGES] = {
         }
     },
     {
-        "4/8 EDIT 3/3: PIANO->CODE",
-        "4/8 EDIT 3/3: PIANO->CODE",
+        "6/10 EDIT 3/3: PIANO->CODE",
+        "6/10 EDIT 3/3: PIANO->CODE",
         {
             "EDIT 3/3: Step-Capture | REC: Live Loop",
             "Mini-keys: Full 27-key piano + sound",
@@ -97,8 +137,8 @@ static const red_help_card_t RED_HELP_CARDS[RED_HELP_PAGES] = {
         }
     },
     {
-        "5/8 ENV 1-2: 64 VOX/MATH",
-        "5/8 ENV 1-2: 64 VOIX/MATH",
+        "7/10 ENV 1-2: 64 VOX/MATH",
+        "7/10 ENV 1-2: 64 VOIX/MATH",
         {
             "64 engines: 32 Classic + 32 Math Formulas!",
             "ENV 1/2: K1/B1-8 Voice | SEL+K1/B:MATH!",
@@ -117,8 +157,8 @@ static const red_help_card_t RED_HELP_CARDS[RED_HELP_PAGES] = {
         }
     },
     {
-        "6/8 FX 1-2 & LFO (6 TGT)",
-        "6/8 FX 1-2 & LFO (6 CIBL)",
+        "8/10 FX 1-2 & LFO (6 TGT)",
+        "8/10 FX 1-2 & LFO (6 CIBL)",
         {
             "FX 1/2: Stereo Ping-Pong Delay, DJ, Crush",
             "FX 2/2 (press FX): Stereo Reverb, Chorus,",
@@ -137,8 +177,8 @@ static const red_help_card_t RED_HELP_CARDS[RED_HELP_PAGES] = {
         }
     },
     {
-        "7/8 ARP: GENERATOR",
-        "7/8 ARP: GENERATEUR",
+        "9/10 ARP: GENERATOR",
+        "9/10 ARP: GENERATEUR",
         {
             "Instant Strudel/FoxDot pattern gen!",
             "K1/B1-8:Style (UP/DN/RND/BASS/CHRD/BRK)",
@@ -157,8 +197,8 @@ static const red_help_card_t RED_HELP_CARDS[RED_HELP_PAGES] = {
         }
     },
     {
-        "8/8 GLO 1-2: TEMPO & SYS",
-        "8/8 GLO 1-2: TEMPO & SYS",
+        "10/10 GLO 1-2: TEMPO & SYS",
+        "10/10 GLO 1-2: TEMPO & SYS",
         {
             "GLO 1/2: K1:BPM(40-240) K2:Root K3:Scale",
             "  K4:Auto Chord Prog (6 progressions)",

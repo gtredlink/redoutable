@@ -19,7 +19,7 @@ typedef enum {
     RED_VIEW_LFO      = 7,  /* Cyclic LFO Modulator (6 targets) */
     RED_VIEW_ARP      = 8,  /* Instant Pattern / Arp Generator */
     RED_VIEW_GLO      = 9,  /* GLO 1/2: Tempo/Scale/Prog | GLO 2/2: System/Lang/Flash */
-    RED_VIEW_HELP     = 10  /* Long-press GLO: Built-in Bilingual ROM Help (8 cards, 0 B RAM) */
+    RED_VIEW_HELP     = 10  /* Long-press GLO: Built-in Bilingual ROM Help (10 cards, 0 B RAM) */
 } red_view_t;
 
 typedef struct {

@@ -2,7 +2,7 @@
  * Copyright (C) 2026 gtredlink — REDOUTABLE firmware for M-VAVE FM-1
  * v0.2.0 Input Handler:
  * - SEL = Pure SHIFT (SEL+BOT 1..8 Mute, PRESET Styles, ALGO packs, SEL+ALGO BPM/Math Bank, SEL+OCT Octave)
- * - Long-press GLO (>= 420 ms) = Context-Aware Bilingual ROM Help (8 cards)
+ * - Long-press GLO (>= 420 ms) = Context-Aware Bilingual ROM Help (10 cards)
  * - Multi-page numbered tabs: EDIT 1/3..3/3, ENV 1/2..2/2, FX 1/2..2/2, GLO 1/2..2/2
  * - Tempo (BPM) in GLO 1/2 K1 (+ SEL+ALGO quick shortcut); ALGO in EDIT 1/3 = Strudel Functions!
  * - Zero-flicker hardware LEDs: strictly 0 / 128 / 255 PWM levels! */
@@ -63,16 +63,16 @@ static void ui_init(void)
 static uint8_t help_page_for_view(uint8_t view)
 {
     switch ((red_view_t)view) {
-    case RED_VIEW_HOME:     return 0;
-    case RED_VIEW_SEQ:      return 1;
+    case RED_VIEW_HOME:     return 0;   /* general notation + quick start */
+    case RED_VIEW_SEQ:      return 3;
     case RED_VIEW_EDIT:
-    case RED_VIEW_STEPEDIT: return 2;
-    case RED_VIEW_DRAFT:    return 3;
-    case RED_VIEW_ENV:      return 4;
+    case RED_VIEW_STEPEDIT: return 4;
+    case RED_VIEW_DRAFT:    return 5;
+    case RED_VIEW_ENV:      return 6;
     case RED_VIEW_FX:
-    case RED_VIEW_LFO:      return 5;
-    case RED_VIEW_ARP:      return 6;
-    case RED_VIEW_GLO:      return 7;
+    case RED_VIEW_LFO:      return 7;
+    case RED_VIEW_ARP:      return 8;
+    case RED_VIEW_GLO:      return 9;
     default:                return 0;
     }
 }
@@ -544,8 +544,9 @@ static void ui_input_only(void)
                 if (tp >= 0 && tp < (int)RED_NUM_SCENES) {
                     if (sel_held) {
                         g_ui.sel_combo_used = 1;
-                        uint32_t f = irq_save(); red_scene_copy(red_scene_get_active(), (uint8_t)tp); irq_restore(f);
-                        ui_toast2(fr ? "COPIE -> " : "COPIED -> ", R_SC_CHAR[tp], 1050);
+                        uint8_t src = red_scene_get_active();
+                        uint32_t f = irq_save(); red_scene_copy(src, (uint8_t)tp); irq_restore(f);
+                        ui_toast3(R_SC_CHAR[src], fr ? " COPIE -> " : " COPIED -> ", R_SC_CHAR[tp], 1100);
                     } else {
                         ui_select_scene((uint8_t)tp, fr);
                     }
