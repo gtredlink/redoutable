@@ -84,6 +84,8 @@ Every top-level button opens its view; **pressing it again** cycles through its 
 - **`SEQ`**: **8 Scenes `A–H`** (`TOP 1–8` launch, **`SEL + TOP 1–8`** copy active scene onto that target) + **16-step Song** (`1..16` bars per step, `OCT-/+` scrolls `1–8 / 9–16`). The **16-step song chain sits at the top**, with scenes A–H below; each scene remembers its own per-track mutes, patterns & blocks.
 - **`GLO 1/2`**: **`K1 BPM (40..240)`**, `K2 Root`, `K3 Scale`, `K4 Auto Chord Prog`. **`GLO 2/2`**: `K1 Lang (default EN)`, `K2 BPM`, `K3 Bank`, `K4 Panic` + telemetry. **`Hold GLO`**: ROM Help for the current page; `K1` pages, `K4` language.
 
+![ROM Help — Notation](docs/screens/help-en.png)
+
 ---
 
 ## 6. Practical Use Cases

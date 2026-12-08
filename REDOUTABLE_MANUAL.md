@@ -88,6 +88,8 @@ Chaque bouton principal ouvre sa vue ; **rappuyer dessus** fait défiler ses pag
 - **`SEQ`** : **8 Scènes `A–H`** (`Noires 1–8` lancer, **`SEL + Noires 1–8`** copier la scène active sur cette cible) + **Song 16 étapes** (`1..16` mesures par étape, `OCT-/+` curseur pas `1–8 / 9–16`). La **chaîne Song 16 pas est en haut**, les scènes A–H en dessous ; chaque scène garde ses propres mutes, motifs et blocs.
 - **`GLO 1/2`** : **`K1 BPM (40..240)`**, `K2 Tonique`, `K3 Gamme FoxDot`, `K4 Progression d'accords (6 choix)`. **`GLO 2/2`** : `K1 Langue FR/EN (défaut EN)`, `K2 BPM`, `K3 Bank`, `K4 Panic` + CPU0/RAM/Flash. **`Appui long GLO`** : Aide ROM de la page courante ; `K1` pages, `K4` langue.
 
+![Aide ROM — Notation](docs/screens/help-fr.png)
+
 ---
 
 ## 6. Cas d'usages pratiques (Workflows prêts à jouer)

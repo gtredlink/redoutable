@@ -4,6 +4,8 @@
 
 **Standalone "Live-Coding by Blocks" & Mathematical Synthesis custom firmware for the M-VAVE FM-1** (AC7911 / pi32v2), inspired by **Strudel / TidalCycles**, **Sonic Pi**, **FoxDot**, **MusicLab**, and **Loopmaster** — fully playable without a computer keyboard using all **14 buttons**, the **4 knobs (`K1–K4`)**, the **left encoders (`ALGO`, `SELECT`, `PRESET`)**, and the **27-key mini-keyboard** of the FM-1.
 
+> **Support:** if Sillage or Redoutable made your FM-1 sing, you can leave a tip at [ko-fi.com/damienc91](https://ko-fi.com/damienc91). No ads, no trackers, no dark patterns — just coffee, tests and an unhealthy relationship with version numbers.
+
 > **AI Transparency:** This firmware (pure C++11 cycle engine, 64-voice Classic + Mathematical Formula synth, Stereo Delay/Reverb/Chorus/DJ-Filter/LFO, 240×240 Canvas UI, built-in bilingual ROM help, and documentation) is **vibecoded with Gemini Neon** on top of the open-source Felucca BSP.
 
 ---
