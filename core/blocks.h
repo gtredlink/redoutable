@@ -10,9 +10,51 @@ namespace red {
 enum EveryAction : int16_t {
     EVERY_REV   = 0,
     EVERY_FAST2 = 1,
-    EVERY_OCTP  = 2,
-    EVERY_MUTE  = 3,
-    EVERY_COUNT = 4
+    EVERY_FAST3 = 2,
+    EVERY_FAST4 = 3,
+    EVERY_SLOW  = 4,
+    EVERY_OCTP  = 5,
+    EVERY_OCTM  = 6,
+    EVERY_MUTE  = 7,
+    EVERY_PALIN = 8,
+    EVERY_ITER  = 9,
+    EVERY_COUNT = 10
+};
+
+enum JuxAction : int16_t {
+    JUX_OCTP  = 0,
+    JUX_OCTM  = 1,
+    JUX_5TH   = 2,
+    JUX_3RD   = 3,
+    JUX_7TH   = 4,
+    JUX_2OCT  = 5,
+    JUX_REV   = 6,
+    JUX_FAST2 = 7,
+    JUX_FAST3 = 8,
+    JUX_SLOW  = 9,
+    JUX_COUNT = 10
+};
+
+enum ChordVoicing : int16_t {
+    CHORD_5TH   = 0,
+    CHORD_TRI   = 1,
+    CHORD_7TH   = 2,
+    CHORD_9TH   = 3,
+    CHORD_11TH  = 4,
+    CHORD_SUS2  = 5,
+    CHORD_SUS4  = 6,
+    CHORD_OCT2  = 7,
+    CHORD_DROP  = 8,
+    CHORD_COUNT = 9
+};
+
+enum IterMode : int16_t {
+    ITER_SHIFT = 0,
+    ITER_PALIN = 1,
+    ITER_SHUF  = 2,
+    ITER_MIRR  = 3,
+    ITER_BACK  = 4,
+    ITER_COUNT = 5
 };
 
 struct Block {

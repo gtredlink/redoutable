@@ -27,7 +27,7 @@ static const uint16_t R_TRK_COL[RED_NUM_TRACKS] = {
 
 static const char *const R_TRK_TAG[RED_NUM_TRACKS]  = {"T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"};
 static const char *const R_TRK_NAME[RED_NUM_TRACKS] = {"BAS", "PLK", "LED", "DRM", "SUB", "PAD", "SYN", "PRC"};
-static const char *const R_SC_CHAR[5] = {"A", "B", "C", "D", "-"};
+static const char *const R_SC_CHAR[9] = {"A", "B", "C", "D", "E", "F", "G", "H", "-"};
 
 static char *r_cpy(char *p, char *end, const char *s)
 {
@@ -72,9 +72,10 @@ static uint32_t fnv_mix(uint32_t h, uint32_t v) { return (h ^ v) * 16777619u; }
 static void draw_header_band(void)
 {
     int playing = red_engine_is_playing();
+    int testing = red_engine_is_testing();
     uint32_t cyc = red_engine_get_cycle();
     float ph = red_engine_get_phase();
-    uint32_t sonar_px = playing ? (uint32_t)(ph * 240.0f) : 0u;
+    uint32_t sonar_px = (playing || testing) ? (uint32_t)(ph * 240.0f) : 0u;
     if (sonar_px > 240u) sonar_px = 240u;
 
     int has_toast = (g_ui.toast_msg[0] && (int32_t)(g_ui.toast_until_ms - plat_ms()) > 0);
@@ -83,7 +84,10 @@ static void draw_header_band(void)
 
     uint32_t sig = 2166136261u;
     sig = fnv_mix(sig, g_ui.view | ((uint32_t)g_ui.sel_track << 4) | ((uint32_t)sc << 8) | ((uint32_t)(uint8_t)ps << 12));
-    sig = fnv_mix(sig, (uint32_t)playing | ((uint32_t)red_song_is_enabled() << 1) | ((uint32_t)has_toast << 2));
+    sig = fnv_mix(sig, (uint32_t)playing | ((uint32_t)red_song_is_enabled() << 1) | ((uint32_t)has_toast << 2) | ((uint32_t)testing << 3));
+    if (has_toast) {
+        for (const char *s = g_ui.toast_msg; *s; s++) sig = fnv_mix(sig, (uint8_t)*s);
+    }
     sig = fnv_mix(sig, (uint32_t)red_engine_get_bpm() | ((uint32_t)red_engine_get_global_root() << 10) | ((uint32_t)red_engine_get_global_scale() << 16));
     sig = fnv_mix(sig, (sonar_px >> 1) | (cyc << 8));
     for (uint8_t t = 0; t < RED_NUM_TRACKS; t++) {
@@ -113,12 +117,12 @@ static void draw_header_band(void)
             cv_text_c(x + 14, 8, &FONT_U2, R_TRK_TAG[t], sel ? R_BG : col);
             if (pend) cv_rect(x + 22, 6, 4, 4, R_SWAP);
         }
-        /* Active Scene badge [A..D] + Song indicator */
+        /* Active Scene badge [A..H] + Song indicator */
         int32_t sx = 130;
         uint16_t scol = red_song_is_enabled() ? R_SWAP : R_ACCENT;
         cv_rect(sx, 5, 26, 20, R_CARD_HI);
         cv_box_outline(sx, 5, 26, 20, (ps >= 0) ? R_SWAP : scol);
-        char sb[4] = {R_SC_CHAR[sc][0], red_song_is_enabled() ? '*' : 0, 0, 0};
+        char sb[4] = {R_SC_CHAR[sc % RED_NUM_SCENES][0], red_song_is_enabled() ? '*' : 0, 0, 0};
         cv_text_c(sx + 13, 8, &FONT_U2, sb, (ps >= 0) ? R_SWAP : scol);
     }
 
@@ -135,10 +139,11 @@ static void draw_header_band(void)
         red_draft_info_t di;
         red_draft_get_info(&di);
         if (di.active == 2)      p = r_cpy(p, end, "REC ");
+        else if (testing)        p = r_cpy(p, end, "TST ");
         else if (playing) { p = r_cpy(p, end, ">"); p = r_int(p, end, (int32_t)(cyc % 99u) + 1); p = r_cpy(p, end, " "); }
         else                     p = r_cpy(p, end, "|| ");
         p = r_int(p, end, (int32_t)red_engine_get_bpm());
-        cv_text_r(235, 17, &FONT_U2, b, (di.active == 2) ? R_REC : (playing ? R_ACCENT : R_TXT));
+        cv_text_r(235, 17, &FONT_U2, b, (di.active == 2) ? R_REC : (testing ? R_SWAP : (playing ? R_ACCENT : R_TXT)));
     }
 
     /* Bottom 4px Sonar Phase Bar */
@@ -161,14 +166,19 @@ static void draw_body_home(void)
     int playing = red_engine_is_playing();
     cv_begin(240, 124, R_BG);
 
-    /* Title bar: LIVE CODE + Pack name + Scene + Active Bank (1-4 or 5-8) */
+    /* Title bar: LIVE CODE + Cat/Pack + Scene + Active Bank */
     uint8_t bank_base = (g_ui.sel_track >= 4u) ? 4u : 0u;
     {
-        char hdr[40];
-        char *p = r_cpy(hdr, hdr + sizeof(hdr) - 1, "stack( // ");
-        p = r_cpy(p, hdr + sizeof(hdr) - 1, red_pack_name(red_pack_get_active()));
+        uint8_t pk = red_pack_get_active();
+        char hdr[44];
+        char *p = r_cpy(hdr, hdr + sizeof(hdr) - 1, "// ");
+        if (pk > 0u) {
+            p = r_cpy(p, hdr + sizeof(hdr) - 1, red_pack_cat_name(red_pack_cat(pk)));
+            p = r_cpy(p, hdr + sizeof(hdr) - 1, "/");
+        }
+        p = r_cpy(p, hdr + sizeof(hdr) - 1, red_pack_name(pk));
         p = r_cpy(p, hdr + sizeof(hdr) - 1, " [");
-        p = r_cpy(p, hdr + sizeof(hdr) - 1, R_SC_CHAR[red_scene_get_active()]);
+        p = r_cpy(p, hdr + sizeof(hdr) - 1, R_SC_CHAR[red_scene_get_active() % RED_NUM_SCENES]);
         r_cpy(p, hdr + sizeof(hdr) - 1, red_song_is_enabled() ? " SONG]" : "]");
         cv_text(6, 1, &FONT_U2, hdr, R_ACCENT);
         cv_text_r(234, 1, &FONT_U2, bank_base ? "T5-8" : "T1-4", bank_base ? R_SWAP : R_DIM);
@@ -229,13 +239,13 @@ static void draw_body_home(void)
     }
 
     cv_text_c(120, 111, &FONT_U2,
-              fr ? "B1-8:T1-8 ` SEL+B:Mute ` B9-16:Jouer"
-                 : "B1-8:T1-8 ` SEL+B:Mute ` B9-16:Play",
+              fr ? "B1-8:T1-8 ` SEL+B:Mute ` N10:Test ` ALGO:Cat"
+                 : "B1-8:T1-8 ` SEL+B:Mute ` T10:Test ` ALGO:Cat",
               R_DIM);
     cv_blit(0, 36);
 }
 
-/* 2. SEQ: 4 Scenes (A..D) & 8-step Song Arranger */
+/* 2. SEQ: 8 Scenes (A..H) & 16-step Song Arranger */
 static void draw_body_seq(void)
 {
     int fr = (red_engine_get_lang() != 0);
@@ -244,42 +254,52 @@ static void draw_body_seq(void)
     int song = red_song_is_enabled();
 
     cv_begin(240, 124, R_BG);
-    cv_text(6, 2, &FONT_U2, fr ? "SCENES A-D & MORCEAU" : "SCENES A-D & SONG", R_ACCENT);
-    cv_text_r(234, 2, &FONT_U2, song ? "SONG ON" : "LOOP SCEN", song ? R_SWAP : R_DIM);
+    cv_text(6, 1, &FONT_U2, fr ? "SCENES A-H & MORCEAU" : "SCENES A-H & SONG", R_ACCENT);
+    cv_text_r(234, 1, &FONT_U2, song ? "SONG ON" : "LOOP SCEN", song ? R_SWAP : R_DIM);
 
-    /* 4 Scene Cards A..D (y = 20..56) */
-    static const char *const SC_DESC[4] = {"INTRO", "GROOV", "BREAK", "DROP"};
+    /* 8 Scene Cards A..H in compact 2x4 grid (y = 17..61) */
+    static const char *const SC_DESC[RED_NUM_SCENES] = {
+        "INTRO", "GROOV", "BREAK", "DROP", "RHYTH", "MELO", "PEAK", "OUTRO"
+    };
     for (uint8_t s = 0; s < RED_NUM_SCENES; s++) {
-        int32_t x = 4 + (int32_t)s * 59;
+        int32_t col = s % 4u, row = s / 4u;
+        int32_t x = 4 + col * 59;
+        int32_t y = 17 + row * 22;
         int is_act = (s == cur);
         int is_pnd = (s == pnd);
-        cv_rect(x, 20, 55, 36, is_act ? R_CARD_HI : R_CARD);
-        cv_box_outline(x, 20, 55, 36, is_pnd ? R_SWAP : (is_act ? R_ACCENT : R_BORDER));
-        cv_text_c(x + 27, 23, &FONT_U1, R_SC_CHAR[s], is_act ? R_ACCENT : R_TXT);
-        cv_text_c(x + 27, 40, &FONT_U2, SC_DESC[s], is_pnd ? R_SWAP : R_DIM);
+        cv_rect(x, y, 55, 19, is_act ? R_CARD_HI : R_CARD);
+        cv_box_outline(x, y, 55, 19, is_pnd ? R_SWAP : (is_act ? R_ACCENT : R_BORDER));
+        cv_text(x + 4, y + 3, &FONT_U2, R_SC_CHAR[s], is_act ? R_ACCENT : R_TXT);
+        cv_text_r(x + 51, y + 3, &FONT_U2, SC_DESC[s], is_pnd ? R_SWAP : (is_act ? R_TXT : R_DIM));
     }
 
-    /* 8-step Song Chain Strip (y = 64..102) */
-    cv_text(6, 60, &FONT_U2, fr ? "CHAINE MORCEAU (8 ETAPES):" : "SONG CHAIN (8 STEPS):", R_DIM);
+    /* 16-step Song Chain Strip (scrolling 8-step window 1..8 or 9..16, y = 64..104) */
+    uint8_t win = (g_ui.song_edit_pos >= 8u) ? 8u : 0u;
+    cv_text(6, 63, &FONT_U2,
+            win ? (fr ? "CHAINE SONG (9-16 / 16):" : "SONG CHAIN (9-16 / 16):")
+                : (fr ? "CHAINE SONG (1-8 / 16):"  : "SONG CHAIN (1-8 / 16):"),
+            R_DIM);
+    cv_text_r(234, 63, &FONT_U2, win ? "< 1-8" : "9-16 >", R_SWAP);
     uint8_t spos = red_song_get_pos();
-    for (uint8_t i = 0; i < RED_SONG_LEN; i++) {
-        int32_t x = 4 + (int32_t)i * 29;
+    for (uint8_t j = 0; j < 8u; j++) {
+        uint8_t i = (uint8_t)(win + j);
+        int32_t x = 4 + (int32_t)j * 29;
         uint8_t sv = red_song_get_step(i);
         int is_play = (song && i == spos);
         int is_edit = (i == g_ui.song_edit_pos);
-        cv_rect(x, 76, 26, 26, is_play ? R_SWAP : (is_edit ? R_CARD_HI : R_CARD));
-        cv_box_outline(x, 76, 26, 26, is_edit ? R_ACCENT : R_BORDER);
-        cv_text_c(x + 13, 81, &FONT_U1, R_SC_CHAR[sv % 5u], is_play ? R_BG : R_TXT);
+        cv_rect(x, 78, 26, 25, is_play ? R_SWAP : (is_edit ? R_CARD_HI : R_CARD));
+        cv_box_outline(x, 78, 26, 25, is_edit ? R_ACCENT : R_BORDER);
+        cv_text_c(x + 13, 83, &FONT_U1, R_SC_CHAR[sv % (RED_NUM_SCENES + 1u)], is_play ? R_BG : R_TXT);
     }
 
     cv_text_c(120, 108, &FONT_U2,
-              fr ? "TOP1-4:Scen ` 5-8:Copie ` OCT:Pas"
-                 : "TOP1-4:Scen ` 5-8:Copy ` OCT:Step",
+              fr ? "N1-8:Scen ` SEL+N:Copie ` OCT:Pas 1-16"
+                 : "T1-8:Scen ` SEL+T:Copy ` OCT:Step 1-16",
               R_DIM);
     cv_blit(0, 36);
 }
 
-/* 3. EDIT: Active Track Pipeline + Sonic Pi/Strudel Live Autocomplete Banner */
+/* 3. EDIT 1/3: Active Track 6-Block Pipeline [SRC > B1..B6] + ALGO Autocomplete */
 static void draw_body_edit(void)
 {
     uint8_t st = g_ui.sel_track;
@@ -289,7 +309,7 @@ static void draw_body_edit(void)
 
     cv_begin(240, 124, R_BG);
 
-    /* Active track header + voice name */
+    /* Active track header + voice name + page 1/3 */
     {
         char hdr[40];
         char *p = r_cpy(hdr, hdr + sizeof(hdr) - 1, R_TRK_TAG[st]);
@@ -298,24 +318,31 @@ static void draw_body_edit(void)
         p = r_cpy(p, hdr + sizeof(hdr) - 1, " : ");
         r_cpy(p, hdr + sizeof(hdr) - 1, red_track_voice_name(st, red_track_get_voice(st)));
         cv_text(6, 2, &FONT_U2, hdr, tcol);
-        cv_text_r(234, 2, &FONT_U2, fr ? "EDITx2:Piano->Code" : "EDITx2:Piano->Code", R_SWAP);
+        cv_text_r(234, 2, &FONT_U2, fr ? "BLOCS 1/3" : "BLOCKS 1/3", R_SWAP);
     }
 
-    /* Pipeline Strip: [SRC] > [B1] > [B2] > [B3] (y = 20..42) */
-    for (uint8_t s = 0; s < 4u; s++) {
-        int32_t x = 4 + (int32_t)s * 59;
+    /* Scrolling 4-slot window over 7 slots [SRC, B1..B6] */
+    uint8_t win0 = (g_ui.sel_slot >= 4u) ? 3u : 0u;
+    for (uint8_t i = 0; i < 4u; i++) {
+        uint8_t s = (uint8_t)(win0 + i);
+        int32_t x = 6 + (int32_t)i * 58;
         int is_slot = (s == g_ui.sel_slot);
         char label[12];
-        if (s == 0) r_cpy(label, label + 11, "SRC");
+        if (s == 0u) r_cpy(label, label + 11, "SRC");
         else {
             uint8_t bt = red_block_get_type(st, (uint8_t)(s - 1u));
-            r_cpy(label, label + 11, bt ? red_block_type_name(bt) : "---");
+            if (bt) r_cpy(label, label + 11, red_block_type_name(bt));
+            else {
+                label[0] = 'B'; label[1] = (char)('0' + s); label[2] = '\0';
+            }
         }
-        cv_rect(x, 20, 54, 21, is_slot ? tcol : R_CARD);
-        if (!is_slot) cv_box_outline(x, 20, 54, 21, R_BORDER);
-        cv_text_c(x + 27, 23, &FONT_U2, label, is_slot ? R_BG : R_TXT);
-        if (s < 3u) cv_text(x + 54, 23, &FONT_U2, ">", R_DIM);
+        cv_rect(x, 20, 52, 21, is_slot ? tcol : R_CARD);
+        if (!is_slot) cv_box_outline(x, 20, 52, 21, R_BORDER);
+        cv_text_c(x + 26, 23, &FONT_U2, label, is_slot ? R_BG : R_TXT);
+        if (i < 3u) cv_text(x + 53, 23, &FONT_U2, ">", R_DIM);
     }
+    if (win0 > 0u) cv_text(1, 23, &FONT_U2, "<", R_SWAP);
+    else           cv_text(234, 23, &FONT_U2, ">", R_SWAP);
 
     /* Enlarged Focus One-Liner with live playhead (y = 46..72) */
     {
@@ -326,7 +353,7 @@ static void draw_body_edit(void)
         cv_box_outline(4, 46, 232, 26, tcol);
         const felucca_font_t *f = (text_w(&FONT_U1, line) <= 220) ? &FONT_U1 : &FONT_U2;
         int32_t tx = 10, ty = (f == &FONT_U1) ? 51 : 52;
-        if (red_engine_is_playing() && hl1 > hl0 && hl1 <= 79u) {
+        if ((red_engine_is_playing() || red_engine_is_testing()) && hl1 > hl0 && hl1 <= 79u) {
             char pre[80], tok[24];
             uint32_t i;
             for (i = 0; i < hl0; i++) pre[i] = line[i];
@@ -341,23 +368,83 @@ static void draw_body_edit(void)
         cv_text(tx, ty, f, line, R_TXT);
     }
 
-    /* Live Sonic Pi / Strudel Autocomplete Suggestion Box (y = 76..106) */
+    /* Live Categorized Strudel/Sonic Pi Autocomplete Box on ALGO (y = 76..106) */
     cv_rect(4, 76, 232, 30, show_snip ? RGB(22, 38, 54) : R_CARD);
     cv_box_outline(4, 76, 232, 30, show_snip ? R_SWAP : R_BORDER);
     if (g_ui.sel_slot == 0) {
-        cv_text(10, 79, &FONT_U2, fr ? "SRC: Appuyer EDIT ou REC pour jouer" : "SRC: Press EDIT or REC to capture", R_TXT);
-        cv_text(10, 93, &FONT_U2, fr ? "Ou ARP pour generer un motif !" : "Or press ARP to generate a pattern!", R_DIM);
+        cv_text(10, 79, &FONT_U2, fr ? "EDIT:Notes 2/3 ` ALGO:Fn sur B1-B6" : "EDIT:Notes 2/3 ` ALGO:Fn on B1-B6", R_TXT);
+        cv_text(10, 93, &FONT_U2, fr ? "N10:TEST solo ` ARP:Generer motif" : "T10:TEST solo ` ARP:Gen pattern", R_DIM);
     } else {
         char sc[48];
-        char *p = r_cpy(sc, sc + sizeof(sc) - 1, "PRESET: ");
+        char *p = r_cpy(sc, sc + sizeof(sc) - 1, "[");
+        p = r_cpy(p, sc + sizeof(sc) - 1, red_snippet_cat_name(red_snippet_cat(g_ui.snippet_idx)));
+        p = r_cpy(p, sc + sizeof(sc) - 1, "] ALGO: ");
         r_cpy(p, sc + sizeof(sc) - 1, red_snippet_code(g_ui.snippet_idx));
         cv_text(10, 78, &FONT_U2, sc, R_SWAP);
         cv_text(10, 92, &FONT_U2, red_snippet_desc(g_ui.snippet_idx, (uint8_t)fr), R_TXT);
     }
 
     cv_text_c(120, 110, &FONT_U2,
-              fr ? "OCT-/+:Slot ` PRESET:Sugg ` B1-8:T1-8"
-                 : "OCT-/+:Slot ` PRESET:Sugg ` B1-8:T1-8",
+              fr ? "OCT:Slot ` ALGO:Fn(SEL:Cat) ` N10:TEST"
+                 : "OCT:Slot ` ALGO:Fn(SEL:Cat) ` T10:TEST",
+              R_DIM);
+    cv_blit(0, 36);
+}
+
+/* 3b. EDIT 2/3: In-place Step-by-Step Note Editor on existing track SRC! */
+static void draw_body_stepedit(void)
+{
+    uint8_t st = g_ui.sel_track;
+    uint16_t tcol = R_TRK_COL[st];
+    int fr = (red_engine_get_lang() != 0);
+    int is_drum = ((st & 3u) == 3u);
+    static const char *const DGL[4] = {"x", "o", "-", "*"};
+
+    cv_begin(240, 124, R_BG);
+    {
+        char hdr[40];
+        char *p = r_cpy(hdr, hdr + 39, fr ? "NOTES " : "NOTES ");
+        p = r_cpy(p, hdr + 39, R_TRK_TAG[st]);
+        p = r_cpy(p, hdr + 39, " ");
+        r_cpy(p, hdr + 39, R_TRK_NAME[st]);
+        cv_text(6, 2, &FONT_U2, hdr, tcol);
+        cv_text_r(234, 2, &FONT_U2, "EDIT 2/3", R_SWAP);
+    }
+
+    /* 8 Step Cells (y = 20..64) */
+    uint8_t len = red_stepedit_len();
+    for (uint8_t i = 0; i < len && i < 8u; i++) {
+        int32_t x = 4 + (int32_t)i * 29;
+        uint8_t ty = 0, vel = 100;
+        int8_t val = 0;
+        red_stepedit_get(i, &ty, &val, &vel);
+        int is_cur = (i == g_ui.step_cursor);
+        cv_rect(x, 22, 26, 42, is_cur ? tcol : (ty == RED_NODE_NOTE ? R_CARD_HI : R_CARD));
+        if (!is_cur) cv_box_outline(x, 22, 26, 42, ty == RED_NODE_NOTE ? tcol : R_BORDER);
+        char idx_s[4] = {(char)('1' + i), 0, 0, 0};
+        cv_text_c(x + 13, 24, &FONT_U2, idx_s, is_cur ? R_BG : R_DIM);
+        char ns[8];
+        if (ty == RED_NODE_REST) r_cpy(ns, ns + 7, "~");
+        else if (ty == RED_NODE_HOLD) r_cpy(ns, ns + 7, "_");
+        else if (is_drum) r_cpy(ns, ns + 7, DGL[val & 3]);
+        else r_int(ns, ns + 7, val);
+        cv_text_c(x + 13, 42, &FONT_U1, ns, is_cur ? R_BG : R_TXT);
+    }
+
+    /* Live Compressed Strudel One-Liner (y = 70..100) */
+    {
+        char line[80];
+        uint16_t h0 = 0, h1 = 0;
+        red_track_format_line(st, line, sizeof(line), &h0, &h1);
+        cv_rect(4, 72, 232, 28, RGB(12, 20, 30));
+        cv_box_outline(4, 72, 232, 28, R_BORDER);
+        const felucca_font_t *f = (text_w(&FONT_U1, line) <= 220) ? &FONT_U1 : &FONT_U2;
+        cv_text_c(120, (f == &FONT_U1) ? 78 : 79, f, line, R_TXT);
+    }
+
+    cv_text_c(120, 108, &FONT_U2,
+              fr ? "OCT:Pas ` K2:Note ` B9-16:Ecrire ` N10:TEST"
+                 : "OCT:Step ` K2:Note ` B9-16:Write ` T10:TEST",
               R_DIM);
     cv_blit(0, 36);
 }
@@ -430,48 +517,88 @@ static void draw_body_draft(void)
     cv_blit(0, 36);
 }
 
-/* 5. ENV: 32 Synth Voices / Drum Kits (8 per track, 2x4 grid) */
+/* 5. ENV 1/2 (64 Voices: Classic 1..8 / Math 9..16) & ENV 2/2 (Math Formula Sculpt) */
 static void draw_body_env(void)
 {
     uint8_t st = g_ui.sel_track;
     uint16_t tcol = R_TRK_COL[st];
     uint8_t cur_v = red_track_get_voice(st);
+    int is_math = (cur_v >= 8u);
     int fr = (red_engine_get_lang() != 0);
 
     cv_begin(240, 124, R_BG);
-    {
-        char hdr[40];
-        char *p = r_cpy(hdr, hdr + 39, fr ? "SYNTH / VOIX " : "SYNTH / VOICE ");
-        p = r_cpy(p, hdr + 39, R_TRK_TAG[st]);
-        p = r_cpy(p, hdr + 39, " (");
-        p = r_cpy(p, hdr + 39, R_TRK_NAME[st]);
-        r_cpy(p, hdr + 39, ")");
-        cv_text(6, 2, &FONT_U2, hdr, tcol);
-        cv_text_r(234, 2, &FONT_U2, "32 SONS", R_DIM);
-    }
+    if (g_ui.env_page == 0u) {
+        char hdr[44];
+        char *p = r_cpy(hdr, hdr + 43, R_TRK_TAG[st]);
+        p = r_cpy(p, hdr + 43, " ");
+        p = r_cpy(p, hdr + 43, R_TRK_NAME[st]);
+        r_cpy(p, hdr + 43, is_math ? " [MATH 9-16]" : " [CLAS 1-8]");
+        cv_text(6, 2, &FONT_U2, hdr, is_math ? R_SWAP : tcol);
+        cv_text_r(234, 2, &FONT_U2, "ENV 1/2", R_DIM);
 
-    /* 2x4 grid of the 8 voices for this track (y = 20..102) */
-    for (uint8_t v = 0; v < RED_NUM_VOICES; v++) {
-        int32_t col = v % 4u;
-        int32_t row = v / 4u;
-        int32_t x = 4 + col * 59;
-        int32_t y = 22 + row * 40;
-        int sel = (v == cur_v);
-        cv_rect(x, y, 55, 34, sel ? tcol : R_CARD);
-        if (!sel) cv_box_outline(x, y, 55, 34, R_BORDER);
-        char num[4] = {(char)('1' + v), 0, 0, 0};
-        cv_text(x + 4, y + 2, &FONT_U2, num, sel ? R_BG : R_DIM);
-        cv_text_c(x + 28, y + 16, &FONT_U2, red_track_voice_name(st, v), sel ? R_BG : R_TXT);
-    }
+        uint8_t base = is_math ? 8u : 0u;
+        for (uint8_t i = 0; i < 8u; i++) {
+            uint8_t v = (uint8_t)(base + i);
+            int32_t col = i % 4u, row = i / 4u;
+            int32_t x = 4 + col * 59, y = 20 + row * 34;
+            int sel = (v == cur_v);
+            uint16_t sc = is_math ? R_SWAP : tcol;
+            cv_rect(x, y, 55, 30, sel ? sc : R_CARD);
+            if (!sel) cv_box_outline(x, y, 55, 30, R_BORDER);
+            char num[4] = {(char)('1' + i), 0, 0, 0};
+            cv_text(x + 4, y + 1, &FONT_U2, num, sel ? R_BG : R_DIM);
+            cv_text_c(x + 28, y + 13, &FONT_U2, red_track_voice_name(st, v), sel ? R_BG : R_TXT);
+        }
 
-    cv_text_c(120, 108, &FONT_U2,
-              fr ? "B1-8:Voix ` B9-16:Ecouter ` TOP1-8:T1-8"
-                 : "B1-8:Voice ` B9-16:Audition ` TOP1-8:T1-8",
-              R_DIM);
+        /* Active formula preview strip */
+        cv_rect(4, 90, 232, 16, RGB(12, 20, 30));
+        cv_box_outline(4, 90, 232, 16, is_math ? R_SWAP : R_BORDER);
+        cv_text_c(120, 91, &FONT_U2, red_track_voice_formula(st, cur_v), is_math ? R_SWAP : R_DIM);
+
+        cv_text_c(120, 109, &FONT_U2,
+                  fr ? "SEL+K1/B1-8:Math ` ENV:Sculpt ` N10:TEST"
+                     : "SEL+K1/B1-8:Math ` ENV:Sculpt ` T10:TEST",
+                  R_DIM);
+    } else {
+        /* ENV 2/2: Mathematical Formula Sculptor */
+        char hdr[44];
+        char *p = r_cpy(hdr, hdr + 43, "MATH ");
+        p = r_cpy(p, hdr + 43, R_TRK_TAG[st]);
+        p = r_cpy(p, hdr + 43, ": ");
+        r_cpy(p, hdr + 43, red_track_voice_name(st, cur_v));
+        cv_text(6, 2, &FONT_U2, hdr, R_SWAP);
+        cv_text_r(234, 2, &FONT_U2, "ENV 2/2", R_ACCENT);
+
+        /* Equation banner */
+        cv_rect(4, 20, 232, 24, RGB(12, 20, 30));
+        cv_box_outline(4, 20, 232, 24, R_SWAP);
+        cv_text_c(120, 25, &FONT_U2, red_track_voice_formula(st, cur_v), R_TXT);
+
+        /* 4 sculpt meters */
+        static const char *const ML[4] = {"MOD/RAT", "FOLD/SHP", "PITCH-ENV", "NOISE/SUB"};
+        for (uint8_t k = 0; k < 4u; k++) {
+            int32_t y = 49 + (int32_t)k * 14;
+            int8_t v = red_track_get_math_param(st, k);
+            int32_t pct = (k == 2u) ? (v + 50) : v;
+            if (pct < 0) pct = 0; if (pct > 100) pct = 100;
+            cv_text(6, y, &FONT_U2, ML[k], R_DIM);
+            cv_rect(78, y + 3, 126, 8, R_CARD);
+            if (pct > 0) cv_rect(78, y + 3, (126 * pct) / 100, 8, (k == 2u) ? R_ACCENT : R_SWAP);
+            char vb[8]; char *vp = vb;
+            if (k == 2u && v > 0) vp = r_cpy(vp, vb + 7, "+");
+            r_int(vp, vb + 7, v);
+            cv_text_r(234, y, &FONT_U2, vb, R_TXT);
+        }
+
+        cv_text_c(120, 108, &FONT_U2,
+                  fr ? "K1-4:Model ` B9-16:Jouer ` N10:TEST"
+                     : "K1-4:Sculpt ` B9-16:Play ` T10:TEST",
+                  R_DIM);
+    }
     cv_blit(0, 36);
 }
 
-/* 6. FX: Stereo Cycle-Synced Delay, Master DJ Filter, Crush & Sends */
+/* 6. FX 1/2 (Delay/DJ/Crush) & FX 2/2 (Stereo Reverb/Chorus/Punch) */
 static void draw_body_fx(void)
 {
     red_fx_cfg_t fx;
@@ -479,10 +606,9 @@ static void draw_body_fx(void)
     int fr = (red_engine_get_lang() != 0);
 
     cv_begin(240, 124, R_BG);
-    cv_text(6, 2, &FONT_U2, fr ? "EFFETS MASTER & SENDS DELAY" : "MASTER FX & DELAY SENDS", R_ACCENT);
-
-    /* Sonic Pi / Strudel style live FX code readout */
-    {
+    if (g_ui.fx_page == 0u) {
+        cv_text(6, 2, &FONT_U2, fr ? "FX DELAY & FILTRE" : "FX DELAY & FILTER", R_ACCENT);
+        cv_text_r(234, 2, &FONT_U2, "FX 1/2", R_SWAP);
         char fc[64];
         char *p = r_cpy(fc, fc + 63, "with_fx :dly, ");
         p = r_cpy(p, fc + 63, red_fx_div_name(fx.dly_div));
@@ -492,10 +618,22 @@ static void draw_body_fx(void)
         cv_rect(4, 20, 232, 24, RGB(12, 20, 30));
         cv_box_outline(4, 20, 232, 24, R_ACCENT);
         cv_text_c(120, 25, &FONT_U2, fc, R_TXT);
+    } else {
+        cv_text(6, 2, &FONT_U2, fr ? "FX REVERB & CHORUS" : "FX REVERB & CHORUS", R_SWAP);
+        cv_text_r(234, 2, &FONT_U2, "FX 2/2", R_ACCENT);
+        char fc[64];
+        char *p = r_cpy(fc, fc + 63, "with_fx :rev ");
+        p = r_int(p, fc + 63, fx.rev_mix);
+        p = r_cpy(p, fc + 63, "%, :chr ");
+        p = r_int(p, fc + 63, fx.chorus);
+        r_cpy(p, fc + 63, "%");
+        cv_rect(4, 20, 232, 24, RGB(12, 20, 30));
+        cv_box_outline(4, 20, 232, 24, R_SWAP);
+        cv_text_c(120, 25, &FONT_U2, fc, R_TXT);
     }
 
-    /* Delay Sends for all 8 tracks T1..T8 (TOP 1-8 toggle!) */
-    cv_text(6, 48, &FONT_U2, fr ? "SENDS DELAY T1-T8 (TOP 1-8):" : "DELAY SENDS T1-T8 (TOP 1-8):", R_DIM);
+    /* Delay/Rev Sends for all 8 tracks T1..T8 (TOP 1-8 toggle!) */
+    cv_text(6, 48, &FONT_U2, fr ? "SENDS FX T1-T8 (NOIRES 1-8):" : "FX SENDS T1-T8 (TOP 1-8):", R_DIM);
     for (uint8_t t = 0; t < RED_NUM_TRACKS; t++) {
         int32_t col = t % 4u, row = t / 4u;
         int32_t x = 4 + col * 59;
@@ -510,8 +648,8 @@ static void draw_body_fx(void)
     }
 
     cv_text_c(120, 108, &FONT_U2,
-              fr ? "K3:Filtre DJ (LP <-> HP) ` K4:Crush/Drive"
-                 : "K3:DJ Filter (LP <-> HP) ` K4:Crush/Drive",
+              fr ? "FX / OCT:Page 1-2 ` N1-8:Send ` B9-16:Jouer"
+                 : "FX / OCT:Page 1-2 ` T1-8:Send ` B9-16:Play",
               R_DIM);
     cv_blit(0, 36);
 }
@@ -608,60 +746,87 @@ static void draw_body_arp(void)
     }
 
     cv_text_c(120, 108, &FONT_U2,
-              fr ? "Tourner K1-K4 ` SAVE:Appliquer au cycle"
-                 : "Turn K1-K4 ` SAVE:Hot-swap on next cycle",
+              fr ? "K1-K4:Regler ` N10:TEST ` SAVE:Appliquer"
+                 : "K1-K4:Tweak ` T10:TEST ` SAVE:Apply",
               R_DIM);
     cv_blit(0, 36);
 }
 
-/* 9. GLO: Global Scale, Chord Progression, Telemetry & Flash Save */
+/* 9. GLO 1/2 (Tempo, Scale & Chords) & GLO 2/2 (System, Lang & Flash) */
 static void draw_body_global(void)
 {
     int fr = (red_engine_get_lang() != 0);
     cv_begin(240, 124, R_BG);
 
-    cv_text(8, 4, &FONT_U1, "GLOBAL", R_ACCENT);
-    {
-        char ver[24];
-        char *p = r_cpy(ver, ver + 23, "REDOUTABLE v");
-        r_cpy(p, ver + 23, RED_VERSION);
-        cv_text_r(232, 5, &FONT_U2, ver, R_DIM);
-    }
-    cv_rect(4, 24, 232, 1, R_BORDER);
+    if (g_ui.glo_page == 0u) {
+        cv_text(6, 2, &FONT_U2, fr ? "TEMPO, GAMME & ACCORDS" : "TEMPO, SCALE & CHORDS", R_ACCENT);
+        cv_text_r(234, 2, &FONT_U2, "GLO 1/2", R_SWAP);
 
-    {
-        char line[48];
-        char *p = r_cpy(line, line + 47, "CPU0: ");
-        p = r_int(p, line + 47, (int32_t)plat_cpu_pct());
-        p = r_cpy(p, line + 47, "%   RAM: ");
-        p = r_int(p, line + 47, (int32_t)(plat_ram_used() / 1024u));
-        r_cpy(p, line + 47, "/98 KB");
-        cv_text(8, 30, &FONT_U2, line, R_TXT);
+        /* Big BPM + Scale Card */
+        cv_rect(4, 20, 232, 34, RGB(12, 20, 30));
+        cv_box_outline(4, 20, 232, 34, R_ACCENT);
+        {
+            char bpm_s[24];
+            char *p = r_int(bpm_s, bpm_s + 23, (int32_t)red_engine_get_bpm());
+            r_cpy(p, bpm_s + 23, " BPM");
+            cv_text(14, 28, &FONT_U1, bpm_s, R_SWAP);
+
+            char scl_s[24];
+            p = r_cpy(scl_s, scl_s + 23, RED_NOTE_NAMES[red_engine_get_global_root() % 12u]);
+            p = r_cpy(p, scl_s + 23, " ");
+            r_cpy(p, scl_s + 23, RED_SCALES[red_engine_get_global_scale() % RED_SCALE_COUNT].name);
+            cv_text_r(226, 28, &FONT_U1, scl_s, R_TXT);
+        }
+
+        /* Chord Progression readout */
+        {
+            char line[48];
+            char *p = r_cpy(line, line + 47, fr ? "Accords: " : "Chords: ");
+            p = r_cpy(p, line + 47, red_prog_name(red_engine_get_prog()));
+            p = r_cpy(p, line + 47, " [");
+            p = r_int(p, line + 47, (int32_t)red_engine_get_prog_step() + 1);
+            r_cpy(p, line + 47, "/4]");
+            cv_text(8, 62, &FONT_U2, line, R_TXT);
+        }
+        cv_text(8, 82, &FONT_U2,
+                fr ? "GLO court:Page 2/2 ` GLO long:Aide ROM"
+                   : "Short GLO:Page 2/2 ` Hold GLO:ROM Help",
+                R_DIM);
+        cv_text_c(120, 108, &FONT_U2,
+                  fr ? "K1:BPM ` K2:Note ` K3:Gamme ` K4:Accords"
+                     : "K1:BPM ` K2:Root ` K3:Scale ` K4:Chords",
+                  R_ACCENT);
+    } else {
+        cv_text(6, 2, &FONT_U2, fr ? "SYSTEME, LANG & FLASH" : "SYSTEM, LANG & FLASH", R_SWAP);
+        cv_text_r(234, 2, &FONT_U2, "GLO 2/2", R_ACCENT);
+        {
+            char ver[24];
+            char *p = r_cpy(ver, ver + 23, "REDOUTABLE v");
+            r_cpy(p, ver + 23, RED_VERSION);
+            cv_text(8, 22, &FONT_U2, ver, R_TXT);
+        }
+        {
+            char line[48];
+            char *p = r_cpy(line, line + 47, "CPU0: ");
+            p = r_int(p, line + 47, (int32_t)plat_cpu_pct());
+            p = r_cpy(p, line + 47, "%   RAM: ");
+            p = r_int(p, line + 47, (int32_t)(plat_ram_used() / 1024u));
+            r_cpy(p, line + 47, "/98 KB");
+            cv_text(8, 42, &FONT_U2, line, R_TXT);
+        }
+        {
+            int clean = (g_ui.saved_hash != 0u && g_ui.saved_hash == red_state_hash());
+            cv_text(8, 62, &FONT_U2,
+                    clean ? (fr ? "Flash v5: Sauve (OK)" : "Flash v5: Saved (clean)")
+                          : (fr ? "Flash v5: Modifie (SAVE)" : "Flash v5: Modified (SAVE)"),
+                    clean ? R_TRK_COL[3] : R_SWAP);
+        }
+        cv_text(8, 82, &FONT_U2, "USB: REDOUTABLE FM-1 ` MIDI Ch 1-8", R_DIM);
+        cv_text_c(120, 108, &FONT_U2,
+                  fr ? "Hold GLO:Aide ROM ` OCT-+ 5s:UBOOT"
+                     : "Hold GLO:ROM Help ` OCT-+ 5s:UBOOT",
+                  R_ACCENT);
     }
-    {
-        char line[48];
-        char *p = r_cpy(line, line + 47, fr ? "Accords: " : "Chords: ");
-        p = r_cpy(p, line + 47, red_prog_name(red_engine_get_prog()));
-        p = r_cpy(p, line + 47, " [");
-        p = r_int(p, line + 47, (int32_t)red_engine_get_prog_step() + 1);
-        r_cpy(p, line + 47, "/4]");
-        cv_text(8, 50, &FONT_U2, line, R_SWAP);
-    }
-    {
-        int clean = (g_ui.saved_hash != 0u && g_ui.saved_hash == red_state_hash());
-        cv_text(8, 70, &FONT_U2,
-                clean ? (fr ? "Flash: 4 Scenes sauvees (OK)" : "Flash: 4 Scenes saved (clean)")
-                      : (fr ? "Flash: Modifie (appuyer SAVE)" : "Flash: Modified (press SAVE)"),
-                clean ? R_TRK_COL[3] : R_SWAP);
-    }
-    cv_text(8, 88, &FONT_U2,
-            fr ? "USB & TRS MIDI Out: Ch 1-8 ` USB: REDOUTABLE"
-               : "USB & TRS MIDI Out: Ch 1-8 ` USB: REDOUTABLE",
-            R_DIM);
-    cv_text_c(120, 108, &FONT_U2,
-              fr ? "SAVE:Sauver Flash ` Hold SEL:Aide ROM"
-                 : "SAVE:Save Flash ` Hold SEL:ROM Help",
-              R_ACCENT);
     cv_blit(0, 36);
 }
 
@@ -687,9 +852,10 @@ static void draw_body_band(void)
 {
     uint32_t sig = 2166136261u;
     sig = fnv_mix(sig, g_ui.view | ((uint32_t)g_ui.sel_track << 4) | ((uint32_t)g_ui.sel_slot << 8) | ((uint32_t)g_ui.help_page << 12));
+    sig = fnv_mix(sig, g_ui.env_page | ((uint32_t)g_ui.fx_page << 2) | ((uint32_t)g_ui.glo_page << 4) | ((uint32_t)g_ui.step_cursor << 8));
     sig = fnv_mix(sig, g_ui.song_edit_pos | ((uint32_t)g_ui.snippet_idx << 8) | ((uint32_t)red_pack_get_active() << 16));
     sig = fnv_mix(sig, red_state_hash());
-    sig = fnv_mix(sig, (uint32_t)red_engine_is_playing() | ((uint32_t)red_song_get_pos() << 4) | ((uint32_t)red_engine_get_prog_step() << 8));
+    sig = fnv_mix(sig, (uint32_t)red_engine_is_playing() | ((uint32_t)red_engine_is_testing() << 1) | ((uint32_t)red_song_get_pos() << 4) | ((uint32_t)red_engine_get_prog_step() << 8));
     if (g_ui.view == RED_VIEW_HOME || g_ui.view == RED_VIEW_EDIT) {
         for (uint8_t t = 0; t < RED_NUM_TRACKS; t++) sig = fnv_mix(sig, red_track_active_leaf(t));
         sig = fnv_mix(sig, (int32_t)(g_ui.snippet_until_ms - plat_ms()) > 0 ? 1u : 0u);
@@ -710,17 +876,18 @@ static void draw_body_band(void)
     g_ui.sig_body = sig;
 
     switch ((red_view_t)g_ui.view) {
-    case RED_VIEW_HOME:  draw_body_home();   break;
-    case RED_VIEW_SEQ:   draw_body_seq();    break;
-    case RED_VIEW_EDIT:  draw_body_edit();   break;
-    case RED_VIEW_DRAFT: draw_body_draft();  break;
-    case RED_VIEW_ENV:   draw_body_env();    break;
-    case RED_VIEW_FX:    draw_body_fx();     break;
-    case RED_VIEW_LFO:   draw_body_lfo();    break;
-    case RED_VIEW_ARP:   draw_body_arp();    break;
-    case RED_VIEW_GLO:   draw_body_global(); break;
-    case RED_VIEW_HELP:  draw_body_help();   break;
-    default:             draw_body_home();   break;
+    case RED_VIEW_HOME:     draw_body_home();     break;
+    case RED_VIEW_SEQ:      draw_body_seq();      break;
+    case RED_VIEW_EDIT:     draw_body_edit();     break;
+    case RED_VIEW_STEPEDIT: draw_body_stepedit(); break;
+    case RED_VIEW_DRAFT:    draw_body_draft();    break;
+    case RED_VIEW_ENV:      draw_body_env();      break;
+    case RED_VIEW_FX:       draw_body_fx();       break;
+    case RED_VIEW_LFO:      draw_body_lfo();      break;
+    case RED_VIEW_ARP:      draw_body_arp();      break;
+    case RED_VIEW_GLO:      draw_body_global();   break;
+    case RED_VIEW_HELP:     draw_body_help();     break;
+    default:                draw_body_home();     break;
     }
 }
 
@@ -733,6 +900,7 @@ static void draw_knobs_band(void)
 
     uint32_t sig = 2166136261u;
     sig = fnv_mix(sig, g_ui.view | ((uint32_t)st << 4) | ((uint32_t)sl << 8) | ((uint32_t)g_ui.song_edit_pos << 12));
+    sig = fnv_mix(sig, g_ui.env_page | ((uint32_t)g_ui.fx_page << 2) | ((uint32_t)g_ui.glo_page << 4) | ((uint32_t)g_ui.step_cursor << 8));
     sig = fnv_mix(sig, red_state_hash() ^ ((uint32_t)red_pack_get_active() << 24));
     if (g_ui.view == RED_VIEW_DRAFT) {
         red_draft_info_t di; red_draft_get_info(&di);
@@ -752,7 +920,7 @@ static void draw_knobs_band(void)
         cv_box_outline(6, 10, 228, 60, R_BORDER);
         cv_text_c(120, 18, &FONT_U2, fr ? "SELECT / OCT- / OCT+ : Page 1..8" : "SELECT / OCT- / OCT+ : Page 1..8", R_TXT);
         cv_text_c(120, 36, &FONT_U2, fr ? "K1 : Langue FR / EN" : "K1 : Language EN / FR", R_SWAP);
-        cv_text_c(120, 52, &FONT_U2, fr ? "HOME / SEL : Fermer l'aide" : "HOME / SEL : Close help", R_DIM);
+        cv_text_c(120, 52, &FONT_U2, fr ? "HOME / GLO : Fermer l'aide" : "HOME / GLO : Close help", R_DIM);
         cv_blit(0, 160);
         return;
     }
@@ -768,38 +936,38 @@ static void draw_knobs_band(void)
         accent = R_ACCENT;
         labels[0] = "PACK"; labels[1] = "SCEN"; labels[2] = "FILT"; labels[3] = "DLY";
         r_cpy(vals[0], vals[0] + 11, red_pack_name(red_pack_get_active()));
-        r_cpy(vals[1], vals[1] + 11, R_SC_CHAR[red_scene_get_active()]);
+        r_cpy(vals[1], vals[1] + 11, R_SC_CHAR[red_scene_get_active() % RED_NUM_SCENES]);
         char *p = vals[2];
         if (fx.dj_filter > 0) p = r_cpy(p, vals[2] + 11, "+");
         r_int(p, vals[2] + 11, fx.dj_filter);
         p = r_int(vals[3], vals[3] + 11, fx.dly_mix);
         r_cpy(p, vals[3] + 11, "%");
         pct[0] = ((red_pack_get_active() + 1) * 100) / RED_NUM_PACKS;
-        pct[1] = (red_scene_get_active() + 1) * 25;
+        pct[1] = ((red_scene_get_active() + 1) * 100) / RED_NUM_SCENES;
         pct[2] = (fx.dj_filter + 100) / 2;
         pct[3] = fx.dly_mix;
         break;
     }
     case RED_VIEW_SEQ: {
-        static const char *const B_STR[4] = {"1", "2", "4", "8"};
+        static const char *const B_STR[5] = {"1", "2", "4", "8", "16"};
         accent = R_SWAP;
         labels[0] = "MODE"; labels[1] = "BARS"; labels[2] = "STEP"; labels[3] = "SCEN";
         r_cpy(vals[0], vals[0] + 11, red_song_is_enabled() ? "SONG" : "SCEN");
-        r_cpy(vals[1], vals[1] + 11, B_STR[red_song_get_bars_idx() % 4u]);
+        r_cpy(vals[1], vals[1] + 11, B_STR[red_song_get_bars_idx() % 5u]);
         r_int(vals[2], vals[2] + 11, (int32_t)g_ui.song_edit_pos + 1);
-        r_cpy(vals[3], vals[3] + 11, R_SC_CHAR[red_song_get_step(g_ui.song_edit_pos) % 5u]);
+        r_cpy(vals[3], vals[3] + 11, R_SC_CHAR[red_song_get_step(g_ui.song_edit_pos) % (RED_NUM_SCENES + 1u)]);
         pct[0] = red_song_is_enabled() ? 100 : 30;
-        pct[1] = (red_song_get_bars_idx() + 1) * 25;
+        pct[1] = (red_song_get_bars_idx() + 1) * 20;
         pct[2] = ((g_ui.song_edit_pos + 1) * 100) / RED_SONG_LEN;
-        pct[3] = ((red_song_get_step(g_ui.song_edit_pos) + 1) * 20);
+        pct[3] = ((red_song_get_step(g_ui.song_edit_pos) + 1) * 100) / (RED_NUM_SCENES + 1);
         break;
     }
     case RED_VIEW_EDIT:
         if (sl == 0) {
             labels[0] = "CYC"; labels[1] = "TRNS"; labels[2] = "TONE"; labels[3] = "LVL";
             for (uint8_t k = 0; k < 4u; k++) red_track_format_src_param(st, k, vals[k], 12);
-            pct[0] = (red_track_get_src_param(st, 0) + 1) * 25;
-            pct[1] = ((red_track_get_src_param(st, 1) + 12) * 100) / 24;
+            pct[0] = ((red_track_get_src_param(st, 0) + 1) * 100) / 6;
+            pct[1] = ((red_track_get_src_param(st, 1) + 24) * 100) / 48;
             pct[2] = red_track_get_src_param(st, 2);
             pct[3] = red_track_get_src_param(st, 3);
         } else {
@@ -809,49 +977,93 @@ static void draw_knobs_band(void)
                 labels[k] = red_block_param_label(st, bidx, k);
                 red_block_format_param(st, bidx, k, vals[k], 12);
                 int16_t raw = red_block_get_param(st, bidx, k);
-                if (bt == RED_BLK_EUC) pct[k] = (k == 3) ? raw : ((raw * 100) / 16);
-                else if (bt == RED_BLK_SCALE) pct[k] = (k == 0) ? (raw * 12) : (k == 1) ? (raw * 9) : (k == 2) ? ((raw + 12) * 4) : ((raw + 2) * 25);
-                else if (bt == RED_BLK_EVERY) pct[k] = (k == 0) ? (raw * 12) : (k == 1) ? ((raw + 1) * 25) : (k == 2) ? raw : (raw * 14);
-                else if (bt == RED_BLK_DEGRADE) pct[k] = (k == 0) ? ((raw + 1) * 33) : (k == 1) ? (raw ? 100 : 0) : raw;
+                if (bt == RED_BLK_EUC) pct[k] = (k == 3) ? raw : ((raw * 100) / 32);
+                else if (bt == RED_BLK_SCALE) pct[k] = (k == 0) ? ((raw * 100) / (RED_SCALE_COUNT - 1)) : (k == 1) ? ((raw * 100) / 11) : (k == 2) ? (((raw + 24) * 100) / 48) : (((raw + 3) * 100) / 6);
+                else if (bt == RED_BLK_EVERY) pct[k] = (k == 0) ? ((raw * 100) / 16) : (k == 1) ? (((raw + 1) * 100) / 10) : (k == 2) ? raw : ((raw * 100) / 15);
+                else if (bt == RED_BLK_DEGRADE) pct[k] = (k == 0) ? (((raw + 1) * 100) / 11) : (k == 1) ? (raw ? 100 : 0) : raw;
+                else if (bt == RED_BLK_JUX) pct[k] = (k == 0) ? (((raw + 1) * 100) / 10) : (k == 2) ? (((raw + 1) * 100) / 9) : raw;
+                else if (bt == RED_BLK_PLY) pct[k] = (k == 0) ? (((raw + 1) * 100) / 8) : (k == 2) ? (((raw + 7) * 100) / 14) : raw;
+                else if (bt == RED_BLK_CHORD) pct[k] = (k == 0) ? (((raw + 1) * 100) / 9) : (k == 1) ? (((raw + 1) * 100) / 4) : (k == 2) ? (((raw + 1) * 100) / 7) : raw;
+                else if (bt == RED_BLK_ITER) pct[k] = (k == 0) ? (((raw + 1) * 100) / 5) : (k == 1) ? (((raw + 1) * 100) / 8) : raw;
                 else pct[k] = 0;
             }
         }
         break;
+    case RED_VIEW_STEPEDIT: {
+        uint8_t ty = 0, vel = 100; int8_t val = 0;
+        red_stepedit_get(g_ui.step_cursor, &ty, &val, &vel);
+        static const char *const DGL[4] = {"x", "o", "-", "*"};
+        labels[0] = fr ? "PAS" : "STEP"; labels[1] = "NOTE"; labels[2] = "TYPE"; labels[3] = "VEL";
+        r_int(vals[0], vals[0] + 11, (int32_t)g_ui.step_cursor + 1);
+        if (ty != RED_NODE_NOTE) r_cpy(vals[1], vals[1] + 11, (ty == RED_NODE_HOLD) ? "_" : "~");
+        else if ((st & 3u) == 3u) r_cpy(vals[1], vals[1] + 11, DGL[val & 3]);
+        else r_int(vals[1], vals[1] + 11, val);
+        r_cpy(vals[2], vals[2] + 11, (ty == RED_NODE_NOTE) ? "NOTE" : (ty == RED_NODE_HOLD) ? "HOLD" : "REST");
+        r_int(vals[3], vals[3] + 11, vel);
+        pct[0] = ((g_ui.step_cursor + 1) * 100) / red_stepedit_len();
+        pct[1] = (ty == RED_NODE_NOTE) ? (((val + 7) * 100) / 21) : 0;
+        pct[2] = (ty == RED_NODE_NOTE) ? 100 : (ty == RED_NODE_HOLD) ? 55 : 20;
+        pct[3] = (vel * 100) / 127;
+        break;
+    }
     case RED_VIEW_DRAFT: {
         red_draft_info_t di; red_draft_get_info(&di);
         static const char *const G_STR[4] = {"4", "8", "12", "16"};
-        static const char *const C_STR[4] = {"0.5", "1", "2", "4"};
+        static const char *const C_STR[6] = {"0.25", "0.5", "1", "2", "4", "8"};
         if (di.active == 2) accent = R_REC;
         labels[0] = fr ? "GRIL" : "GRID"; labels[1] = "CYC"; labels[2] = "MODE"; labels[3] = "LEG";
         r_cpy(vals[0], vals[0] + 11, G_STR[di.grid_idx % 4u]);
-        r_cpy(vals[1], vals[1] + 11, C_STR[di.cycles_idx % 4u]);
+        r_cpy(vals[1], vals[1] + 11, C_STR[di.cycles_idx % 6u]);
         r_cpy(vals[2], vals[2] + 11, di.relative_mode ? "REL" : "ABS");
         char *p = r_int(vals[3], vals[3] + 11, di.legato_pct); r_cpy(p, vals[3] + 11, "%");
-        pct[0] = (di.grid_idx + 1) * 25; pct[1] = (di.cycles_idx + 1) * 25;
+        pct[0] = (di.grid_idx + 1) * 25; pct[1] = ((di.cycles_idx + 1) * 100) / 6;
         pct[2] = di.relative_mode ? 100 : 30; pct[3] = di.legato_pct;
         break;
     }
     case RED_VIEW_ENV: {
-        labels[0] = "VOIX"; labels[1] = "TONE"; labels[2] = "DECY"; labels[3] = "LVL";
-        r_cpy(vals[0], vals[0] + 11, red_track_voice_name(st, red_track_get_voice(st)));
-        char *p = r_int(vals[1], vals[1] + 11, red_track_get_tone(st)); r_cpy(p, vals[1] + 11, "%");
-        p = r_int(vals[2], vals[2] + 11, red_track_get_decay(st)); r_cpy(p, vals[2] + 11, "%");
-        p = r_int(vals[3], vals[3] + 11, red_track_get_level(st)); r_cpy(p, vals[3] + 11, "%");
-        pct[0] = ((red_track_get_voice(st) + 1) * 100) / RED_NUM_VOICES;
-        pct[1] = red_track_get_tone(st); pct[2] = red_track_get_decay(st); pct[3] = red_track_get_level(st);
+        if (g_ui.env_page == 0u) {
+            labels[0] = "VOIX"; labels[1] = "TONE"; labels[2] = "DECY"; labels[3] = "LVL";
+            r_cpy(vals[0], vals[0] + 11, red_track_voice_name(st, red_track_get_voice(st)));
+            char *p = r_int(vals[1], vals[1] + 11, red_track_get_tone(st)); r_cpy(p, vals[1] + 11, "%");
+            p = r_int(vals[2], vals[2] + 11, red_track_get_decay(st)); r_cpy(p, vals[2] + 11, "%");
+            p = r_int(vals[3], vals[3] + 11, red_track_get_level(st)); r_cpy(p, vals[3] + 11, "%");
+            pct[0] = ((red_track_get_voice(st) + 1) * 100) / RED_NUM_VOICES;
+            pct[1] = red_track_get_tone(st); pct[2] = red_track_get_decay(st); pct[3] = red_track_get_level(st);
+        } else {
+            accent = R_SWAP;
+            labels[0] = "MOD"; labels[1] = "FOLD"; labels[2] = "PENV"; labels[3] = "NOIS";
+            for (uint8_t k = 0; k < 4u; k++) {
+                int8_t v = red_track_get_math_param(st, k);
+                char *p = vals[k];
+                if (k == 2u && v > 0) p = r_cpy(p, vals[k] + 11, "+");
+                p = r_int(p, vals[k] + 11, v);
+                if (k != 2u) r_cpy(p, vals[k] + 11, "%");
+                pct[k] = (k == 2u) ? (v + 50) : v;
+            }
+        }
         break;
     }
     case RED_VIEW_FX: {
         red_fx_cfg_t fx; red_fx_get(&fx);
-        accent = R_ACCENT;
-        labels[0] = "DLY"; labels[1] = "TIME"; labels[2] = "FILT"; labels[3] = "CRSH";
-        char *p = r_int(vals[0], vals[0] + 11, fx.dly_mix); r_cpy(p, vals[0] + 11, "%");
-        r_cpy(vals[1], vals[1] + 11, red_fx_div_name(fx.dly_div));
-        p = vals[2]; if (fx.dj_filter > 0) p = r_cpy(p, vals[2] + 11, "+");
-        r_int(p, vals[2] + 11, fx.dj_filter);
-        p = r_int(vals[3], vals[3] + 11, fx.crush_drive); r_cpy(p, vals[3] + 11, "%");
-        pct[0] = fx.dly_mix; pct[1] = (fx.dly_div + 1) * 25;
-        pct[2] = (fx.dj_filter + 100) / 2; pct[3] = fx.crush_drive;
+        if (g_ui.fx_page == 0u) {
+            accent = R_ACCENT;
+            labels[0] = "DLY"; labels[1] = "TIME"; labels[2] = "FILT"; labels[3] = "CRSH";
+            char *p = r_int(vals[0], vals[0] + 11, fx.dly_mix); r_cpy(p, vals[0] + 11, "%");
+            r_cpy(vals[1], vals[1] + 11, red_fx_div_name(fx.dly_div));
+            p = vals[2]; if (fx.dj_filter > 0) p = r_cpy(p, vals[2] + 11, "+");
+            r_int(p, vals[2] + 11, fx.dj_filter);
+            p = r_int(vals[3], vals[3] + 11, fx.crush_drive); r_cpy(p, vals[3] + 11, "%");
+            pct[0] = fx.dly_mix; pct[1] = ((fx.dly_div + 1) * 100) / 8;
+            pct[2] = (fx.dj_filter + 100) / 2; pct[3] = fx.crush_drive;
+        } else {
+            accent = R_SWAP;
+            labels[0] = "REV"; labels[1] = "SIZE"; labels[2] = "CHOR"; labels[3] = "PNCH";
+            char *p = r_int(vals[0], vals[0] + 11, fx.rev_mix); r_cpy(p, vals[0] + 11, "%");
+            p = r_int(vals[1], vals[1] + 11, fx.rev_size); r_cpy(p, vals[1] + 11, "%");
+            p = r_int(vals[2], vals[2] + 11, fx.chorus); r_cpy(p, vals[2] + 11, "%");
+            p = r_int(vals[3], vals[3] + 11, fx.punch); r_cpy(p, vals[3] + 11, "%");
+            pct[0] = fx.rev_mix; pct[1] = fx.rev_size; pct[2] = fx.chorus; pct[3] = fx.punch;
+        }
         break;
     }
     case RED_VIEW_LFO: {
@@ -862,8 +1074,8 @@ static void draw_knobs_band(void)
         r_cpy(vals[1], vals[1] + 11, red_lfo_wave_name(lfo.wave));
         char *p = r_int(vals[2], vals[2] + 11, lfo.depth); r_cpy(p, vals[2] + 11, "%");
         r_cpy(vals[3], vals[3] + 11, red_lfo_target_name(lfo.target));
-        pct[0] = (lfo.rate_idx + 1) * 20; pct[1] = (lfo.wave + 1) * 25;
-        pct[2] = lfo.depth; pct[3] = (lfo.target + 1) * 25;
+        pct[0] = ((lfo.rate_idx + 1) * 100) / 8; pct[1] = (lfo.wave + 1) * 25;
+        pct[2] = lfo.depth; pct[3] = ((lfo.target + 1) * 100) / RED_LFO_TGT_COUNT;
         break;
     }
     case RED_VIEW_ARP: {
@@ -875,23 +1087,36 @@ static void draw_knobs_band(void)
         r_int(vals[2], vals[2] + 11, a.range);
         r_int(vals[3], vals[3] + 11, a.seed);
         pct[0] = ((a.style + 1) * 100) / RED_ARP_COUNT;
-        pct[1] = (a.density * 100) / 8;
-        pct[2] = a.range * 50;
-        pct[3] = (a.seed * 100) / 31;
+        pct[1] = (a.density * 100) / 16;
+        pct[2] = (a.range * 100) / 3;
+        pct[3] = (a.seed * 100) / 63;
         break;
     }
     case RED_VIEW_GLO: {
-        accent = R_ACCENT;
-        labels[0] = "ROOT"; labels[1] = fr ? "GAMM" : "SCL"; labels[2] = "PROG"; labels[3] = "LANG";
-        r_cpy(vals[0], vals[0] + 11, RED_NOTE_NAMES[red_engine_get_global_root() % 12u]);
-        r_cpy(vals[1], vals[1] + 11, RED_SCALES[red_engine_get_global_scale() % RED_SCALE_COUNT].name);
-        static const char *const PS[RED_PROG_COUNT] = {"OFF", "i-VI", "i-iv", "I-V", "ii-V", "Anda"};
-        r_cpy(vals[2], vals[2] + 11, PS[red_engine_get_prog() % RED_PROG_COUNT]);
-        r_cpy(vals[3], vals[3] + 11, fr ? "FR" : "EN");
-        pct[0] = (red_engine_get_global_root() * 100) / 11;
-        pct[1] = (red_engine_get_global_scale() * 100) / (RED_SCALE_COUNT - 1);
-        pct[2] = (red_engine_get_prog() * 100) / (RED_PROG_COUNT - 1);
-        pct[3] = fr ? 100 : 35;
+        if (g_ui.glo_page == 0u) {
+            accent = R_ACCENT;
+            labels[0] = "BPM"; labels[1] = "ROOT"; labels[2] = fr ? "GAMM" : "SCL"; labels[3] = "PROG";
+            r_int(vals[0], vals[0] + 11, (int32_t)red_engine_get_bpm());
+            r_cpy(vals[1], vals[1] + 11, RED_NOTE_NAMES[red_engine_get_global_root() % 12u]);
+            r_cpy(vals[2], vals[2] + 11, RED_SCALES[red_engine_get_global_scale() % RED_SCALE_COUNT].name);
+            static const char *const PS[RED_PROG_COUNT] = {"OFF", "i-VI", "i-iv", "I-V", "ii-V", "Anda"};
+            r_cpy(vals[3], vals[3] + 11, PS[red_engine_get_prog() % RED_PROG_COUNT]);
+            pct[0] = (((int32_t)red_engine_get_bpm() - 40) * 100) / 200;
+            pct[1] = (red_engine_get_global_root() * 100) / 11;
+            pct[2] = (red_engine_get_global_scale() * 100) / (RED_SCALE_COUNT - 1);
+            pct[3] = (red_engine_get_prog() * 100) / (RED_PROG_COUNT - 1);
+        } else {
+            accent = R_SWAP;
+            labels[0] = "LANG"; labels[1] = "BPM"; labels[2] = "BANK"; labels[3] = "PANC";
+            r_cpy(vals[0], vals[0] + 11, fr ? "FR" : "EN");
+            r_int(vals[1], vals[1] + 11, (int32_t)red_engine_get_bpm());
+            r_cpy(vals[2], vals[2] + 11, (st >= 4u) ? "T5-8" : "T1-4");
+            r_cpy(vals[3], vals[3] + 11, "STOP");
+            pct[0] = fr ? 100 : 35;
+            pct[1] = (((int32_t)red_engine_get_bpm() - 40) * 100) / 200;
+            pct[2] = (st >= 4u) ? 100 : 50;
+            pct[3] = 25;
+        }
         break;
     }
     default: break;

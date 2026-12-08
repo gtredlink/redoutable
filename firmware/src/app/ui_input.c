@@ -1,6 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 gtredlink — REDOUTABLE firmware for M-VAVE FM-1
- * 8-track input handler with juxtaposed physical WHITE (BOT 1..16) & BLACK (TOP 1..11) keys. */
+ * v0.2.0 Input Handler:
+ * - SEL = Pure SHIFT (SEL+BOT 1..8 Mute, SEL+PRESET/ALGO Categories & Math Bank, SEL+OCT Octave)
+ * - Long-press GLO (>= 420 ms) = Context-Aware Bilingual ROM Help (8 cards)
+ * - Multi-page numbered tabs: EDIT 1/3..3/3, ENV 1/2..2/2, FX 1/2..2/2, GLO 1/2..2/2
+ * - Tempo (BPM) in GLO 1/2 K1 (+ SEL+ALGO quick shortcut); ALGO in EDIT 1/3 = Strudel Functions!
+ * - Zero-flicker hardware LEDs: strictly 0 / 128 / 255 PWM levels! */
 
 /* Exact M-VAVE FM-1 27-key physical layout (F3 = 0 .. G5 = 26):
  * Bottom WHITE row (16 juxtaposed keys left-to-right): */
@@ -24,6 +29,23 @@ static int key_to_top(uint32_t k)
     return -1;
 }
 
+static void ui_toast2(const char *a, const char *b, uint32_t ms)
+{
+    char buf[28];
+    char *p = r_cpy(buf, buf + sizeof(buf) - 1, a);
+    r_cpy(p, buf + sizeof(buf) - 1, b);
+    red_ui_toast(buf, ms);
+}
+
+static void ui_toast3(const char *a, const char *b, const char *c, uint32_t ms)
+{
+    char buf[28];
+    char *p = r_cpy(buf, buf + sizeof(buf) - 1, a);
+    p = r_cpy(p, buf + sizeof(buf) - 1, b);
+    r_cpy(p, buf + sizeof(buf) - 1, c);
+    red_ui_toast(buf, ms);
+}
+
 static void ui_init(void)
 {
     memset(&g_ui, 0, sizeof(g_ui));
@@ -41,16 +63,17 @@ static void ui_init(void)
 static uint8_t help_page_for_view(uint8_t view)
 {
     switch ((red_view_t)view) {
-    case RED_VIEW_HOME:  return 0;
-    case RED_VIEW_SEQ:   return 1;
-    case RED_VIEW_EDIT:  return 2;
-    case RED_VIEW_DRAFT: return 3;
-    case RED_VIEW_ENV:   return 4;
+    case RED_VIEW_HOME:     return 0;
+    case RED_VIEW_SEQ:      return 1;
+    case RED_VIEW_EDIT:
+    case RED_VIEW_STEPEDIT: return 2;
+    case RED_VIEW_DRAFT:    return 3;
+    case RED_VIEW_ENV:      return 4;
     case RED_VIEW_FX:
-    case RED_VIEW_LFO:   return 5;
-    case RED_VIEW_ARP:   return 6;
-    case RED_VIEW_GLO:   return 7;
-    default:             return 0;
+    case RED_VIEW_LFO:      return 5;
+    case RED_VIEW_ARP:      return 6;
+    case RED_VIEW_GLO:      return 7;
+    default:                return 0;
     }
 }
 
@@ -79,19 +102,54 @@ static void ui_audition_note(uint8_t trk, int8_t midi_note)
     irq_restore(f);
 }
 
+static void ui_play_scale_deg(uint8_t trk, int8_t deg)
+{
+    if ((trk & 3u) == 3u) {
+        ui_audition_note(trk, (int8_t)(53 + (deg & 3)));
+    } else {
+        int8_t m = red_scale_degree_to_midi(deg, red_engine_get_global_root(),
+                                            red_engine_get_global_scale(),
+                                            (int8_t)(4 + g_ui.piano_oct));
+        ui_audition_note(trk, m);
+    }
+}
+
+static void ui_toggle_mute(uint8_t trk, int fr)
+{
+    int m = !red_track_is_muted(trk);
+    red_track_set_mute(trk, m);
+    ui_toast2(R_TRK_TAG[trk], m ? " MUTE" : (fr ? " ACTIF" : " ON"), 900);
+}
+
+static void ui_trigger_test(int fr)
+{
+    int use_arp = (g_ui.view == RED_VIEW_ARP) ? 1 : 0;
+    uint32_t f = irq_save();
+    red_engine_trigger_test(g_ui.sel_track, use_arp);
+    irq_restore(f);
+    uint8_t cyc = red_engine_test_cycles();
+    if (use_arp) {
+        ui_toast2("TEST ARP ", R_TRK_TAG[g_ui.sel_track], 1100);
+    } else {
+        ui_toast3("TEST ", R_TRK_TAG[g_ui.sel_track],
+                  (cyc >= 2u) ? (fr ? " (2 CYC)" : " (2 CYC)") : " (1 CYC)", 1100);
+    }
+}
+
 static void ui_do_flash_save(int fr)
 {
     int rc = red_project_save();
-    if (rc == 0)      red_ui_toast(fr ? "4 SCENES SAUVEES" : "4 SCENES SAVED", 1200);
+    if (rc == 0)      red_ui_toast(fr ? "PROJET SAUVEGARDE" : "PROJECT SAVED", 1200);
     else if (rc == 1) red_ui_toast(fr ? "DEJA SAUVEGARDE" : "ALREADY SAVED", 900);
     else              red_ui_toast(fr ? "ERR FLASH SAVE" : "FLASH SAVE ERR", 1200);
 }
 
 static void ui_shift_bank(void)
 {
-    g_ui.sel_track ^= 4u; /* Flip T1..T4 <-> T5..T8 */
+    g_ui.sel_track ^= 4u;
     if (g_ui.view == RED_VIEW_ARP) red_arp_open(g_ui.sel_track);
-    red_ui_toast((g_ui.sel_track >= 4u) ? "BANK T5..T8" : "BANK T1..T4", 700);
+    if (g_ui.view == RED_VIEW_STEPEDIT) red_stepedit_sync(g_ui.sel_track);
+    red_ui_toast((g_ui.sel_track >= 4u) ? "BANK T5..T8" : "BANK T1..T4", 800);
 }
 
 static void ui_adjust_octave(int delta)
@@ -101,7 +159,36 @@ static void ui_adjust_octave(int delta)
     if (oct >  2) oct =  2;
     g_ui.piano_oct = (int8_t)oct;
     static const char *const OCT_LBL[5] = {"OCT 2", "OCT 3", "OCT 4", "OCT 5", "OCT 6"};
-    red_ui_toast(OCT_LBL[oct + 2], 700);
+    red_ui_toast(OCT_LBL[oct + 2], 800);
+}
+
+static void ui_select_scene(uint8_t sc, int fr)
+{
+    int playing = red_engine_is_playing();
+    uint32_t f = irq_save();
+    red_scene_select(sc);
+    irq_restore(f);
+    if (g_ui.view == RED_VIEW_STEPEDIT) red_stepedit_sync(g_ui.sel_track);
+    ui_toast3(fr ? "SCENE " : "SCENE ", R_SC_CHAR[sc % RED_NUM_SCENES],
+              playing ? " (NEXT)" : "", 950);
+}
+
+static void ui_load_pack(uint8_t pk, int cat_jump)
+{
+    uint32_t f = irq_save();
+    red_pack_load(pk);
+    irq_restore(f);
+    red_sync_synth_params();
+    if (cat_jump) {
+        ui_toast3(red_pack_cat_name(red_pack_cat(pk)), ": ", red_pack_name(pk), 1200);
+    } else {
+        ui_toast3("[", red_pack_cat_name(red_pack_cat(pk)), "] ", 1);
+        char b[28];
+        char *p = r_cpy(b, b + 27, red_pack_cat_name(red_pack_cat(pk)));
+        p = r_cpy(p, b + 27, " / ");
+        r_cpy(p, b + 27, red_pack_name(pk));
+        red_ui_toast(b, 1150);
+    }
 }
 
 static void ui_input_only(void)
@@ -117,35 +204,40 @@ static void ui_input_only(void)
 
     int fr = (red_engine_get_lang() != 0);
 
-    /* ---- Always-on Global Transport (PLAY) & BPM (ALGO encoder) ---- */
+    /* ---- Always-on Global Transport (PLAY) ---- */
     if (rise_btn & (1u << B_PLAY)) {
+        int np = !red_engine_is_playing();
         uint32_t f = irq_save();
-        red_engine_set_playing(!red_engine_is_playing());
+        red_engine_set_playing(np);
         irq_restore(f);
+        if (np) {
+            char b[20];
+            char *p = r_cpy(b, b + 19, "PLAY ");
+            p = r_int(p, b + 19, (int32_t)red_engine_get_bpm());
+            r_cpy(p, b + 19, " BPM");
+            red_ui_toast(b, 800);
+        } else {
+            red_ui_toast("STOP", 700);
+        }
         g_ui.force_redraw = 1;
     }
-    {
-        int32_t d = plat_enc(EN_ALGO);
-        if (d) {
-            uint32_t f = irq_save();
-            red_engine_set_bpm(red_engine_get_bpm() + (float)d);
-            irq_restore(f);
-            red_sync_synth_params();
-        }
-    }
 
-    /* ---- Long-press SEL (>= 420 ms, only if no SHIFT combo used): contextual ROM Help ---- */
+    /* ---- SEL = Pure SHIFT key (never pops Help!) ---- */
     int sel_held = ((btn & (1u << B_SEL)) != 0);
-    if (rise_btn & (1u << B_SEL)) {
-        g_ui.sel_hold_ms    = now;
-        g_ui.sel_long_fired = 0;
-        g_ui.sel_combo_used = 0;
+    if (rise_btn & (1u << B_SEL)) g_ui.sel_combo_used = 0;
+    int sel_short = ((fall_btn & (1u << B_SEL)) && !g_ui.sel_combo_used);
+
+    /* ---- Long-press GLO (>= 420 ms): Context-Aware Bilingual ROM Help! ---- */
+    int glo_held = ((btn & (1u << B_GLO)) != 0);
+    if (rise_btn & (1u << B_GLO)) {
+        g_ui.glo_hold_ms    = now;
+        g_ui.glo_long_fired = 0;
     }
-    if (sel_held && !g_ui.sel_long_fired && !g_ui.sel_combo_used && (now - g_ui.sel_hold_ms >= 420u)) {
-        g_ui.sel_long_fired = 1;
+    if (glo_held && !g_ui.glo_long_fired && (now - g_ui.glo_hold_ms >= 420u)) {
+        g_ui.glo_long_fired = 1;
         ui_open_help();
     }
-    int sel_short = ((fall_btn & (1u << B_SEL)) && !g_ui.sel_long_fired && !g_ui.sel_combo_used);
+    int glo_short = ((fall_btn & (1u << B_GLO)) && !g_ui.glo_long_fired);
 
     /* ==================== HELP VIEW ==================== */
     if (g_ui.view == RED_VIEW_HELP) {
@@ -159,51 +251,59 @@ static void ui_input_only(void)
         }
         int32_t dk1 = plat_enc(EN_K1);
         if (dk1) red_engine_set_lang(dk1 > 0 ? 1u : 0u);
-        if ((rise_btn & (1u << B_HOME)) || sel_short) {
+        if ((rise_btn & (1u << B_HOME)) || glo_short || sel_short) {
             g_ui.view = g_ui.prev_view;
             g_ui.force_redraw = 1;
         }
-        (void)plat_enc(EN_PRESET);
+        (void)plat_enc(EN_ALGO); (void)plat_enc(EN_PRESET);
         (void)plat_enc(EN_K2); (void)plat_enc(EN_K3); (void)plat_enc(EN_K4);
         return;
     }
 
-    /* ==================== DRAFT VIEW (Full 27-Key Chromatic Piano -> Code) ==================== */
+    /* ==================== EDIT 3/3 & REC: DRAFT VIEW (27-Key Piano -> Code) ==================== */
     if (g_ui.view == RED_VIEW_DRAFT) {
         red_draft_info_t di; red_draft_get_info(&di);
+        if (rise_btn & (1u << B_EDIT)) {
+            red_draft_cancel();
+            g_ui.view = RED_VIEW_EDIT; /* Cycle EDIT 3/3 -> EDIT 1/3 */
+            g_ui.force_redraw = 1;
+            return;
+        }
         if (rise_btn & (1u << B_HOME)) {
             red_draft_cancel();
             g_ui.view = RED_VIEW_EDIT;
-            red_ui_toast(fr ? "ANNULE" : "CANCELLED", 800);
+            red_ui_toast(fr ? "ANNULE" : "CANCELLED", 850);
             return;
         }
         if (rise_btn & (1u << B_SAVE)) {
+            uint8_t dt = di.track;
             uint32_t f = irq_save();
             red_draft_commit();
             irq_restore(f);
             g_ui.view = RED_VIEW_HOME;
-            red_ui_toast(red_engine_is_playing()
-                             ? (fr ? "SWAP AU CYCLE!" : "SWAP NEXT CYC!")
-                             : (fr ? "MOTIF APPLIQUE" : "PATTERN APPLIED"),
-                         1100);
+            ui_toast2(R_TRK_TAG[dt],
+                      red_engine_is_playing()
+                          ? (fr ? " SWAP CYCLE!" : " SWAP NEXT!")
+                          : (fr ? " CODE APPLIQUE!" : " CODE APPLIED!"),
+                      1300);
             return;
         }
-        if (rise_btn & (1u << B_OCTDN)) { if (g_ui.piano_oct > -2) g_ui.piano_oct--; }
-        if (rise_btn & (1u << B_OCTUP)) { if (g_ui.piano_oct < 2)  g_ui.piano_oct++; }
+        if (rise_btn & (1u << B_OCTDN)) ui_adjust_octave(-1);
+        if (rise_btn & (1u << B_OCTUP)) ui_adjust_octave(+1);
         if (di.active == 1) {
             if (sel_short) red_draft_step_rest();
             if (rise_btn & (1u << B_ENV)) red_draft_step_hold();
-            if (rise_btn & (1u << B_GLO)) red_draft_step_undo();
+            if (glo_short) red_draft_step_undo();
             if (rise_btn & (1u << B_FX))  red_draft_live_clear();
         } else {
-            if (rise_btn & (1u << B_GLO)) red_draft_live_undo();
+            if (glo_short) red_draft_live_undo();
             if (rise_btn & (1u << B_FX))  red_draft_live_clear();
         }
         for (uint8_t k = 0; k < 4u; k++) {
             int32_t d = plat_enc(EN_K1 + k);
             if (d) red_draft_adjust_knob(k, d);
         }
-        (void)plat_enc(EN_SELECT); (void)plat_enc(EN_PRESET);
+        (void)plat_enc(EN_SELECT); (void)plat_enc(EN_ALGO); (void)plat_enc(EN_PRESET);
         if (rise_keys) {
             for (uint32_t k = 0; k < NKEYS; k++) {
                 if (rise_keys & (1u << k)) {
@@ -218,21 +318,43 @@ static void ui_input_only(void)
         return;
     }
 
-    /* ---- Direct 1-click Top-Level Page Navigation ---- */
+    /* ---- Direct 1-Click & Numbered Multi-Page Navigation ---- */
     if (rise_btn & (1u << B_HOME)) { g_ui.view = RED_VIEW_HOME; g_ui.force_redraw = 1; return; }
     if (rise_btn & (1u << B_SEQ))  { g_ui.view = RED_VIEW_SEQ;  g_ui.force_redraw = 1; return; }
-    if (rise_btn & (1u << B_ENV))  { g_ui.view = RED_VIEW_ENV;  g_ui.force_redraw = 1; return; }
-    if (rise_btn & (1u << B_FX))   { g_ui.view = RED_VIEW_FX;   g_ui.force_redraw = 1; return; }
     if (rise_btn & (1u << B_LFO))  { g_ui.view = RED_VIEW_LFO;  g_ui.force_redraw = 1; return; }
-    if (rise_btn & (1u << B_GLO))  { g_ui.view = RED_VIEW_GLO;  g_ui.force_redraw = 1; return; }
     if (rise_btn & (1u << B_ARP))  {
         red_arp_open(g_ui.sel_track);
         g_ui.view = RED_VIEW_ARP;
         g_ui.force_redraw = 1;
         return;
     }
+    /* ENV cycles 1/2 (Voices & Math Bank) <-> 2/2 (Math Formula Sculpt) */
+    if (rise_btn & (1u << B_ENV)) {
+        if (g_ui.view == RED_VIEW_ENV) g_ui.env_page ^= 1u;
+        else { g_ui.view = RED_VIEW_ENV; }
+        g_ui.force_redraw = 1;
+        return;
+    }
+    /* FX cycles 1/2 (Delay/DJ/Crush) <-> 2/2 (Reverb/Chorus/Punch) */
+    if (rise_btn & (1u << B_FX)) {
+        if (g_ui.view == RED_VIEW_FX) g_ui.fx_page ^= 1u;
+        else { g_ui.view = RED_VIEW_FX; }
+        g_ui.force_redraw = 1;
+        return;
+    }
+    /* GLO short-press cycles 1/2 (Tempo/Scale/Chords) <-> 2/2 (System/Lang/Flash) */
+    if (glo_short) {
+        if (g_ui.view == RED_VIEW_GLO) g_ui.glo_page ^= 1u;
+        else { g_ui.view = RED_VIEW_GLO; g_ui.glo_page = 0; }
+        g_ui.force_redraw = 1;
+        return;
+    }
+    /* EDIT cycles 1/3 (6-Block Pipeline) -> 2/3 (Step Note Editor) -> 3/3 (Piano->Code) */
     if (rise_btn & (1u << B_EDIT)) {
         if (g_ui.view == RED_VIEW_EDIT) {
+            red_stepedit_sync(g_ui.sel_track);
+            g_ui.view = RED_VIEW_STEPEDIT;
+        } else if (g_ui.view == RED_VIEW_STEPEDIT) {
             red_draft_begin(g_ui.sel_track, 1u);
             g_ui.view = RED_VIEW_DRAFT;
         } else {
@@ -253,7 +375,7 @@ static void ui_input_only(void)
         return;
     }
 
-    /* SELECT encoder: cycles through all 8 tracks T1..T8 */
+    /* SELECT encoder: cycles through all 8 tracks T1..T8 everywhere */
     {
         int32_t ds = plat_enc(EN_SELECT);
         if (ds) {
@@ -261,82 +383,104 @@ static void ui_input_only(void)
             if (t < 0) t += (int)RED_NUM_TRACKS;
             g_ui.sel_track = (uint8_t)t;
             if (g_ui.view == RED_VIEW_ARP) red_arp_open(g_ui.sel_track);
+            if (g_ui.view == RED_VIEW_STEPEDIT) red_stepedit_sync(g_ui.sel_track);
         }
     }
 
     /* SAVE button */
     if (rise_btn & (1u << B_SAVE)) {
         if (g_ui.view == RED_VIEW_ARP) {
+            red_arp_cfg_t a; red_arp_get(&a);
             uint32_t f = irq_save(); red_arp_commit(); irq_restore(f);
             g_ui.view = RED_VIEW_HOME;
-            red_ui_toast(red_engine_is_playing()
-                             ? (fr ? "ARP SWAP CYCLE!" : "ARP SWAP NEXT!")
-                             : (fr ? "ARP APPLIQUE" : "ARP APPLIED"),
-                         1100);
+            ui_toast3(R_TRK_TAG[a.track], " ARP: ", red_arp_style_name(a.style), 1300);
             return;
         } else {
             ui_do_flash_save(fr);
         }
     }
 
-    /* ---- Universal Physical Top Black Key #9 (TOP 9 = Shift Bank T1-4 <-> T5-8),
-     * TOP 10 = Audition active track, TOP 11 = Toggle Song Mode ---- */
+    /* ---- Universal Top Black Utility Cluster: TOP 9 Bank Shift | TOP 10 TEST | TOP 11 SONG ---- */
     if (rise_keys) {
-        if (rise_keys & (1u << K_TOP[8]))  ui_shift_bank();
-        if (rise_keys & (1u << K_TOP[9]))  ui_audition_note(g_ui.sel_track, 60);
+        if (rise_keys & (1u << K_TOP[8])) {
+            if (sel_held) {
+                g_ui.sel_combo_used = 1;
+                ui_select_scene((uint8_t)((red_scene_get_active() + 1u) % RED_NUM_SCENES), fr);
+            } else {
+                ui_shift_bank();
+            }
+        }
+        if (rise_keys & (1u << K_TOP[9])) {
+            ui_trigger_test(fr);
+        }
         if (rise_keys & (1u << K_TOP[10])) {
-            red_song_set_enabled(!red_song_is_enabled());
-            red_ui_toast(red_song_is_enabled() ? "SONG MODE ON" : "SCENE LOOP", 900);
+            if (sel_held && g_ui.view == RED_VIEW_EDIT && g_ui.sel_slot > 0) {
+                g_ui.sel_combo_used = 1;
+                uint32_t f = irq_save();
+                red_block_set_type(g_ui.sel_track, (uint8_t)(g_ui.sel_slot - 1u), RED_BLK_NONE);
+                irq_restore(f);
+                static const char *const SLN[6] = {"B1", "B2", "B3", "B4", "B5", "B6"};
+                ui_toast2(SLN[(g_ui.sel_slot - 1u) % 6u], fr ? " EFFACE" : " CLEARED", 1000);
+            } else {
+                red_song_set_enabled(!red_song_is_enabled());
+                red_ui_toast(red_song_is_enabled() ? "SONG MODE ON" : "SCENE LOOP", 950);
+            }
         }
     }
 
-    /* ==================== PER-VIEW KNOBS, PRESET & JUXTAPOSED KEYS ==================== */
+    /* ==================== PER-VIEW KNOBS, ALGO/PRESET, HYBRID OCT-/+ & KEYS ==================== */
     switch ((red_view_t)g_ui.view) {
     case RED_VIEW_HOME: {
         int32_t d0 = plat_enc(EN_K1), d1 = plat_enc(EN_K2), d2 = plat_enc(EN_K3), d3 = plat_enc(EN_K4);
-        int32_t dp = plat_enc(EN_PRESET);
-        if (d0 || dp) {
-            int delta = d0 ? d0 : dp;
-            int pk = ((int)red_pack_get_active() + (delta > 0 ? 1 : -1)) % (int)RED_NUM_PACKS;
-            if (pk < 0) pk += (int)RED_NUM_PACKS;
-            uint32_t f = irq_save(); red_pack_load((uint8_t)pk); irq_restore(f);
-            red_sync_synth_params();
-            red_ui_toast(red_pack_name((uint8_t)pk), 900);
+        int32_t dp = plat_enc(EN_PRESET), da = plat_enc(EN_ALGO);
+        int32_t pack_d = d0 ? d0 : dp;
+        if (pack_d) {
+            if (sel_held) {
+                /* SEL + PRESET/K1: jump across Big Pack Categories (INIT -> CLUB -> CHILL -> BASS -> RETRO -> WORLD -> IDM)! */
+                g_ui.sel_combo_used = 1;
+                int cat = ((int)red_pack_cat(red_pack_get_active()) + (pack_d > 0 ? 1 : -1)) % (int)RED_NUM_PACK_CATS;
+                if (cat < 0) cat += (int)RED_NUM_PACK_CATS;
+                ui_load_pack(red_pack_first_in_cat((uint8_t)cat), 1);
+            } else {
+                int pk = ((int)red_pack_get_active() + (pack_d > 0 ? 1 : -1)) % (int)RED_NUM_PACKS;
+                if (pk < 0) pk += (int)RED_NUM_PACKS;
+                ui_load_pack((uint8_t)pk, 0);
+            }
+        }
+        if (da) {
+            /* On HOME, ALGO also jumps Big Categories (or SEL+ALGO adjusts BPM) */
+            if (sel_held) {
+                g_ui.sel_combo_used = 1;
+                uint32_t f = irq_save(); red_engine_set_bpm(red_engine_get_bpm() + (float)da); irq_restore(f);
+                red_sync_synth_params();
+            } else {
+                int cat = ((int)red_pack_cat(red_pack_get_active()) + (da > 0 ? 1 : -1)) % (int)RED_NUM_PACK_CATS;
+                if (cat < 0) cat += (int)RED_NUM_PACK_CATS;
+                ui_load_pack(red_pack_first_in_cat((uint8_t)cat), 1);
+            }
         }
         if (d1) {
             int s = ((int)red_scene_get_active() + (d1 > 0 ? 1 : -1)) % (int)RED_NUM_SCENES;
             if (s < 0) s += (int)RED_NUM_SCENES;
-            uint32_t f = irq_save(); red_scene_select((uint8_t)s); irq_restore(f);
+            ui_select_scene((uint8_t)s, fr);
         }
-        /* OCT- / OCT+ on HOME: live keyboard octave (BOT 9..16) */
         if (rise_btn & (1u << B_OCTDN)) ui_adjust_octave(-1);
         if (rise_btn & (1u << B_OCTUP)) ui_adjust_octave(+1);
         if (d2) { red_fx_adjust(2, d2); red_sync_synth_params(); }
         if (d3) { red_fx_adjust(0, d3); red_sync_synth_params(); }
         if (sel_short) { g_ui.view = RED_VIEW_EDIT; g_ui.force_redraw = 1; }
-        /* Juxtaposed Physical Keys on HOME:
-         * BOT 1..8        = Select Track T1..T8 (bottom white left)
-         * SEL + BOT 1..8  = Mute/Unmute T1..T8  (same keys with SEL Shift!)
-         * BOT 9..16       = Play active track live in FoxDot global scale!
-         * TOP 1..4        = Launch Scene A..D   (top black left) */
+        /* Bottom WHITE: BOT 1..8 = Track T1..T8 (SEL+BOT = Mute!), BOT 9..16 = Play live | TOP 1..8 = Scene A..H */
         if (rise_keys) {
             for (uint32_t k = 0; k < NKEYS; k++) {
                 if (!(rise_keys & (1u << k))) continue;
                 int b = key_to_bot(k), tp = key_to_top(k);
                 if (b >= 0 && b < 8) {
-                    if (sel_held) {
-                        g_ui.sel_combo_used = 1;
-                        red_track_set_mute((uint8_t)b, !red_track_is_muted((uint8_t)b));
-                    } else {
-                        g_ui.sel_track = (uint8_t)b;
-                    }
+                    if (sel_held) { g_ui.sel_combo_used = 1; ui_toggle_mute((uint8_t)b, fr); }
+                    else          { g_ui.sel_track = (uint8_t)b; }
                 } else if (b >= 8 && b < 16) {
-                    int8_t m = red_scale_degree_to_midi((int8_t)(b - 8), red_engine_get_global_root(),
-                                                        red_engine_get_global_scale(),
-                                                        (int8_t)(4 + g_ui.piano_oct));
-                    ui_audition_note(g_ui.sel_track, m);
-                } else if (tp >= 0 && tp < 4) {
-                    uint32_t f = irq_save(); red_scene_select((uint8_t)tp); irq_restore(f);
+                    ui_play_scale_deg(g_ui.sel_track, (int8_t)(b - 8));
+                } else if (tp >= 0 && tp < (int)RED_NUM_SCENES) {
+                    ui_select_scene((uint8_t)tp, fr);
                 }
             }
         }
@@ -344,8 +488,7 @@ static void ui_input_only(void)
     }
     case RED_VIEW_SEQ: {
         int32_t d0 = plat_enc(EN_K1), d1 = plat_enc(EN_K2), d2 = plat_enc(EN_K3), d3 = plat_enc(EN_K4);
-        (void)plat_enc(EN_PRESET);
-        /* Hybrid OCT- / OCT+: Left/Right cursor across 8 Song Steps (SEL+OCT = live octave) */
+        (void)plat_enc(EN_PRESET); (void)plat_enc(EN_ALGO);
         if (rise_btn & (1u << B_OCTDN)) {
             if (sel_held) { g_ui.sel_combo_used = 1; ui_adjust_octave(-1); }
             else g_ui.song_edit_pos = (uint8_t)((g_ui.song_edit_pos + RED_SONG_LEN - 1u) % RED_SONG_LEN);
@@ -354,10 +497,14 @@ static void ui_input_only(void)
             if (sel_held) { g_ui.sel_combo_used = 1; ui_adjust_octave(+1); }
             else g_ui.song_edit_pos = (uint8_t)((g_ui.song_edit_pos + 1u) % RED_SONG_LEN);
         }
-        if (d0) red_song_set_enabled(d0 > 0 ? 1 : 0);
+        if (d0) {
+            int on = (d0 > 0) ? 1 : 0;
+            red_song_set_enabled(on);
+            red_ui_toast(on ? "SONG MODE ON" : "SCENE LOOP", 900);
+        }
         if (d1) {
             int b = (int)red_song_get_bars_idx() + (d1 > 0 ? 1 : -1);
-            if (b < 0) b = 0; if (b > 3) b = 3;
+            if (b < 0) b = 0; if (b > 4) b = 4;
             red_song_set_bars_idx((uint8_t)b);
         }
         if (d2) {
@@ -366,170 +513,330 @@ static void ui_input_only(void)
             g_ui.song_edit_pos = (uint8_t)p;
         }
         if (d3) {
-            int v = ((int)red_song_get_step(g_ui.song_edit_pos) + (d3 > 0 ? 1 : -1)) % 5;
-            if (v < 0) v += 5;
+            int nopt = (int)(RED_NUM_SCENES + 1u);
+            int v = ((int)red_song_get_step(g_ui.song_edit_pos) + (d3 > 0 ? 1 : -1)) % nopt;
+            if (v < 0) v += nopt;
             red_song_set_step(g_ui.song_edit_pos, (uint8_t)v);
         }
-        /* TOP 1..4 = Launch Scene A..D | TOP 5..8 = Copy active Scene to A..D
-         * BOT 1..8 = Select Track T1..T8 (SEL + BOT 1..8 = Mute!) | BOT 9..16 = Play live */
         if (rise_keys) {
             for (uint32_t k = 0; k < NKEYS; k++) {
                 if (!(rise_keys & (1u << k))) continue;
                 int b = key_to_bot(k), tp = key_to_top(k);
-                if (tp >= 0 && tp < 4) {
-                    uint32_t f = irq_save(); red_scene_select((uint8_t)tp); irq_restore(f);
-                } else if (tp >= 4 && tp < 8) {
-                    uint32_t f = irq_save(); red_scene_copy(red_scene_get_active(), (uint8_t)(tp - 4)); irq_restore(f);
-                    red_ui_toast(fr ? "SCENE COPIEE" : "SCENE COPIED", 900);
-                } else if (b >= 0 && b < 8) {
+                if (tp >= 0 && tp < (int)RED_NUM_SCENES) {
                     if (sel_held) {
                         g_ui.sel_combo_used = 1;
-                        red_track_set_mute((uint8_t)b, !red_track_is_muted((uint8_t)b));
+                        uint32_t f = irq_save(); red_scene_copy(red_scene_get_active(), (uint8_t)tp); irq_restore(f);
+                        ui_toast2(fr ? "COPIE -> " : "COPIED -> ", R_SC_CHAR[tp], 1050);
                     } else {
-                        g_ui.sel_track = (uint8_t)b;
+                        ui_select_scene((uint8_t)tp, fr);
                     }
+                } else if (b >= 0 && b < 8) {
+                    if (sel_held) { g_ui.sel_combo_used = 1; ui_toggle_mute((uint8_t)b, fr); }
+                    else          { g_ui.sel_track = (uint8_t)b; }
                 } else if (b >= 8 && b < 16) {
-                    int8_t m = red_scale_degree_to_midi((int8_t)(b - 8), red_engine_get_global_root(),
-                                                        red_engine_get_global_scale(),
-                                                        (int8_t)(4 + g_ui.piano_oct));
-                    ui_audition_note(g_ui.sel_track, m);
+                    ui_play_scale_deg(g_ui.sel_track, (int8_t)(b - 8));
                 }
             }
         }
         break;
     }
     case RED_VIEW_EDIT: {
-        if (sel_short) g_ui.sel_slot = (uint8_t)((g_ui.sel_slot + 1u) % 4u);
-        /* Hybrid OCT- / OCT+: Left/Right across [SRC <-> B1 <-> B2 <-> B3] (SEL+OCT = live octave) */
+        /* EDIT 1/3: 6-Block Strudel Chain [SRC > B1..B6] + ALGO/PRESET Autocomplete (SEL+ALGO = 6 Categories!) */
+        static const char *const SLN[6] = {"B1: ", "B2: ", "B3: ", "B4: ", "B5: ", "B6: "};
+        const uint8_t NSLOTS = (uint8_t)(RED_NUM_BLOCKS + 1u);
+        if (sel_short) g_ui.sel_slot = (uint8_t)((g_ui.sel_slot + 1u) % NSLOTS);
         if (rise_btn & (1u << B_OCTDN)) {
             if (sel_held) { g_ui.sel_combo_used = 1; ui_adjust_octave(-1); }
-            else g_ui.sel_slot = (uint8_t)((g_ui.sel_slot + 3u) % 4u);
+            else g_ui.sel_slot = (uint8_t)((g_ui.sel_slot + NSLOTS - 1u) % NSLOTS);
         }
         if (rise_btn & (1u << B_OCTUP)) {
             if (sel_held) { g_ui.sel_combo_used = 1; ui_adjust_octave(+1); }
-            else g_ui.sel_slot = (uint8_t)((g_ui.sel_slot + 1u) % 4u);
+            else g_ui.sel_slot = (uint8_t)((g_ui.sel_slot + 1u) % NSLOTS);
         }
+        int32_t da = plat_enc(EN_ALGO);
         int32_t dp = plat_enc(EN_PRESET);
-        if (dp && g_ui.sel_slot > 0) {
-            int sn = ((int)g_ui.snippet_idx + (dp > 0 ? 1 : -1)) % (int)RED_NUM_SNIPPETS;
-            if (sn < 0) sn += (int)RED_NUM_SNIPPETS;
-            g_ui.snippet_idx = (uint8_t)sn;
+        int32_t fn_d = da ? da : dp;
+        if (fn_d) {
+            if (g_ui.sel_slot == 0u) g_ui.sel_slot = 1u; /* Turning ALGO on SRC jumps straight to B1! */
+            if (sel_held) {
+                /* SEL + ALGO / PRESET: jump across the 6 Strudel Function Categories! */
+                g_ui.sel_combo_used = 1;
+                int cat = ((int)red_snippet_cat(g_ui.snippet_idx) + (fn_d > 0 ? 1 : -1)) % (int)RED_NUM_SNIP_CATS;
+                if (cat < 0) cat += (int)RED_NUM_SNIP_CATS;
+                g_ui.snippet_idx = red_snippet_first_in_cat((uint8_t)cat);
+            } else {
+                int sn = ((int)g_ui.snippet_idx + (fn_d > 0 ? 1 : -1)) % (int)RED_NUM_SNIPPETS;
+                if (sn < 0) sn += (int)RED_NUM_SNIPPETS;
+                g_ui.snippet_idx = (uint8_t)sn;
+            }
             g_ui.snippet_until_ms = now + 3500u;
+            int seeded = 0;
             uint32_t f = irq_save();
+            if (g_ui.snippet_idx > 0u) seeded = red_track_ensure_seed(g_ui.sel_track);
             red_snippet_apply(g_ui.sel_track, (uint8_t)(g_ui.sel_slot - 1u), g_ui.snippet_idx);
             irq_restore(f);
+            if (sel_held) {
+                ui_toast3(red_snippet_cat_name(red_snippet_cat(g_ui.snippet_idx)), ": ",
+                          red_snippet_code(g_ui.snippet_idx), 1350);
+            } else {
+                ui_toast2(seeded ? "AUTO+ " : SLN[(g_ui.sel_slot - 1u) % 6u],
+                          red_snippet_code(g_ui.snippet_idx), 1300);
+            }
         }
         for (uint8_t k = 0; k < 4u; k++) {
             int32_t d = plat_enc(EN_K1 + k);
             if (!d) continue;
-            uint32_t f = irq_save();
-            if (g_ui.sel_slot == 0) red_track_adjust_src_param(g_ui.sel_track, k, d);
-            else red_block_adjust_param(g_ui.sel_track, (uint8_t)(g_ui.sel_slot - 1u), k, d);
-            irq_restore(f);
-            if (g_ui.sel_slot == 0 && (k == 2 || k == 3)) red_sync_synth_params();
+            if (g_ui.sel_slot == 0) {
+                uint32_t f = irq_save();
+                red_track_adjust_src_param(g_ui.sel_track, k, d);
+                irq_restore(f);
+                if (k == 2 || k == 3) red_sync_synth_params();
+            } else {
+                uint8_t sl = (uint8_t)(g_ui.sel_slot - 1u);
+                uint8_t old_t = red_block_get_type(g_ui.sel_track, sl);
+                int seeded = 0;
+                uint32_t f = irq_save();
+                red_block_adjust_param(g_ui.sel_track, sl, k, d);
+                uint8_t new_t = red_block_get_type(g_ui.sel_track, sl);
+                if (new_t != RED_BLK_NONE) seeded = red_track_ensure_seed(g_ui.sel_track);
+                irq_restore(f);
+                if (new_t != old_t) {
+                    ui_toast2(seeded ? "AUTO+ " : SLN[sl % 6u],
+                              new_t ? red_block_type_name(new_t) : "OFF", 1100);
+                } else if (seeded) {
+                    ui_toast2("AUTO+ ", red_block_type_name(new_t), 1100);
+                }
+            }
         }
-        /* TOP 1..4 = Slot [SRC B1 B2 B3] | BOT 1..8 = Track (SEL+BOT = Mute!) | BOT 9..16 = Play live */
+        /* TOP 1..7 = Jump Slot [SRC, B1..B6] | BOT 1..8 = Track (SEL+BOT = Mute!) | BOT 9..16 = Play live */
         if (rise_keys) {
             for (uint32_t k = 0; k < NKEYS; k++) {
                 if (!(rise_keys & (1u << k))) continue;
                 int b = key_to_bot(k), tp = key_to_top(k);
-                if (tp >= 0 && tp < 4) {
+                if (tp >= 0 && tp < (int)NSLOTS) {
                     g_ui.sel_slot = (uint8_t)tp;
                 } else if (b >= 0 && b < 8) {
-                    if (sel_held) {
-                        g_ui.sel_combo_used = 1;
-                        red_track_set_mute((uint8_t)b, !red_track_is_muted((uint8_t)b));
-                    } else {
-                        g_ui.sel_track = (uint8_t)b;
-                    }
+                    if (sel_held) { g_ui.sel_combo_used = 1; ui_toggle_mute((uint8_t)b, fr); }
+                    else          { g_ui.sel_track = (uint8_t)b; }
                 } else if (b >= 8 && b < 16) {
-                    int8_t m = red_scale_degree_to_midi((int8_t)(b - 8), red_engine_get_global_root(),
-                                                        red_engine_get_global_scale(),
-                                                        (int8_t)(4 + g_ui.piano_oct));
-                    ui_audition_note(g_ui.sel_track, m);
+                    ui_play_scale_deg(g_ui.sel_track, (int8_t)(b - 8));
+                }
+            }
+        }
+        break;
+    }
+    case RED_VIEW_STEPEDIT: {
+        /* EDIT 2/3: In-place Step-by-Step Note Editor on existing track SRC! */
+        uint8_t len = red_stepedit_len();
+        if (rise_btn & (1u << B_OCTDN)) {
+            if (sel_held) { g_ui.sel_combo_used = 1; ui_adjust_octave(-1); }
+            else g_ui.step_cursor = (uint8_t)((g_ui.step_cursor + len - 1u) % len);
+        }
+        if (rise_btn & (1u << B_OCTUP)) {
+            if (sel_held) { g_ui.sel_combo_used = 1; ui_adjust_octave(+1); }
+            else g_ui.step_cursor = (uint8_t)((g_ui.step_cursor + 1u) % len);
+        }
+        int32_t d0 = plat_enc(EN_K1), d1 = plat_enc(EN_K2), d2 = plat_enc(EN_K3), d3 = plat_enc(EN_K4);
+        int32_t da = plat_enc(EN_ALGO); (void)plat_enc(EN_PRESET);
+        if (d0) {
+            int p = ((int)g_ui.step_cursor + (d0 > 0 ? 1 : -1)) % (int)len;
+            if (p < 0) p += (int)len;
+            g_ui.step_cursor = (uint8_t)p;
+        }
+        int32_t note_d = d1 ? d1 : da;
+        if (note_d) {
+            uint32_t f = irq_save();
+            int8_t aud = red_stepedit_adjust(g_ui.sel_track, g_ui.step_cursor, 1u, note_d);
+            irq_restore(f);
+            if (aud >= 0) ui_audition_note(g_ui.sel_track, aud);
+        }
+        if (d2) {
+            uint32_t f = irq_save();
+            int8_t aud = red_stepedit_adjust(g_ui.sel_track, g_ui.step_cursor, 2u, d2);
+            irq_restore(f);
+            if (aud >= 0) ui_audition_note(g_ui.sel_track, aud);
+        }
+        if (d3) {
+            uint32_t f = irq_save();
+            red_stepedit_adjust(g_ui.sel_track, g_ui.step_cursor, 3u, d3);
+            irq_restore(f);
+        }
+        /* BOT 1..8 = Track (SEL+BOT = Mute!) | BOT 9..16 = Write note into active step & audition! | TOP 1..8 = Pick Step 1..8 */
+        if (rise_keys) {
+            for (uint32_t k = 0; k < NKEYS; k++) {
+                if (!(rise_keys & (1u << k))) continue;
+                int b = key_to_bot(k), tp = key_to_top(k);
+                if (tp >= 0 && tp < (int)len) {
+                    g_ui.step_cursor = (uint8_t)tp;
+                } else if (b >= 0 && b < 8) {
+                    if (sel_held) { g_ui.sel_combo_used = 1; ui_toggle_mute((uint8_t)b, fr); }
+                    else { g_ui.sel_track = (uint8_t)b; red_stepedit_sync(g_ui.sel_track); }
+                } else if (b >= 8 && b < 16) {
+                    uint32_t f = irq_save();
+                    int8_t aud = red_stepedit_set_note(g_ui.sel_track, g_ui.step_cursor, (int8_t)(b - 8));
+                    irq_restore(f);
+                    if (aud >= 0) ui_audition_note(g_ui.sel_track, aud);
+                    g_ui.step_cursor = (uint8_t)((g_ui.step_cursor + 1u) % len);
                 }
             }
         }
         break;
     }
     case RED_VIEW_ENV: {
-        int32_t dp = plat_enc(EN_PRESET);
-        if (dp) { red_synth_param_adjust(g_ui.sel_track, 0, dp); red_sync_synth_params(); }
-        if (rise_btn & (1u << B_OCTDN)) ui_adjust_octave(-1);
-        if (rise_btn & (1u << B_OCTUP)) ui_adjust_octave(+1);
+        int32_t dp = plat_enc(EN_PRESET), da = plat_enc(EN_ALGO);
+        if (rise_btn & (1u << B_OCTDN)) {
+            if (sel_held) { g_ui.sel_combo_used = 1; ui_adjust_octave(-1); }
+            else g_ui.env_page ^= 1u;
+        }
+        if (rise_btn & (1u << B_OCTUP)) {
+            if (sel_held) { g_ui.sel_combo_used = 1; ui_adjust_octave(+1); }
+            else g_ui.env_page ^= 1u;
+        }
+        int32_t vd = da ? da : dp;
+        if (vd) {
+            if (sel_held) {
+                /* SEL + ALGO/PRESET: instant flip Classic Bank (1..8) <-> Math Formulas Bank (9..16)! */
+                g_ui.sel_combo_used = 1;
+                uint8_t cur = red_track_get_voice(g_ui.sel_track);
+                uint8_t nv = (uint8_t)(cur ^ 8u);
+                red_synth_param_adjust(g_ui.sel_track, 0, (int32_t)nv - (int32_t)cur);
+                red_sync_synth_params();
+                ui_toast3((nv >= 8u) ? "MATH: " : "CLAS: ",
+                          red_track_voice_name(g_ui.sel_track, nv), "", 1150);
+            } else {
+                red_synth_param_adjust(g_ui.sel_track, 0, vd);
+                red_sync_synth_params();
+                uint8_t nv = red_track_get_voice(g_ui.sel_track);
+                ui_toast3((nv >= 8u) ? "MATH: " : "VOIX: ",
+                          red_track_voice_name(g_ui.sel_track, nv), "", 950);
+            }
+        }
         for (uint8_t k = 0; k < 4u; k++) {
             int32_t d = plat_enc(EN_K1 + k);
-            if (d) { red_synth_param_adjust(g_ui.sel_track, k, d); red_sync_synth_params(); }
+            if (!d) continue;
+            if (g_ui.env_page == 0u) {
+                if (k == 0u && sel_held) {
+                    g_ui.sel_combo_used = 1;
+                    uint8_t cur = red_track_get_voice(g_ui.sel_track);
+                    uint8_t nv = (uint8_t)(cur ^ 8u);
+                    red_synth_param_adjust(g_ui.sel_track, 0, (int32_t)nv - (int32_t)cur);
+                } else {
+                    red_synth_param_adjust(g_ui.sel_track, k, d);
+                }
+                red_sync_synth_params();
+                if (k == 0u) {
+                    uint8_t nv = red_track_get_voice(g_ui.sel_track);
+                    ui_toast3((nv >= 8u) ? "MATH: " : "VOIX: ",
+                              red_track_voice_name(g_ui.sel_track, nv), "", 950);
+                }
+            } else {
+                red_math_param_adjust(g_ui.sel_track, k, d);
+                red_sync_synth_params();
+            }
         }
-        /* BOT 1..8 = Pick Voice 1..8 (juxtaposed!) | BOT 9..16 = Audition scale | TOP 1..8 = Track T1..T8 */
+        /* BOT 1..8 = Pick Voice 1..8 in active Bank (SEL+BOT = flip/pick Math 9..16!) | BOT 9..16 = Play live | TOP 1..8 = Track */
         if (rise_keys) {
             for (uint32_t k = 0; k < NKEYS; k++) {
                 if (!(rise_keys & (1u << k))) continue;
                 int b = key_to_bot(k), tp = key_to_top(k);
                 if (b >= 0 && b < 8) {
-                    int diff = b - (int)red_track_get_voice(g_ui.sel_track);
-                    red_synth_param_adjust(g_ui.sel_track, 0, diff);
+                    uint8_t cur = red_track_get_voice(g_ui.sel_track);
+                    uint8_t bank = sel_held ? 8u : (cur & 8u);
+                    if (sel_held) g_ui.sel_combo_used = 1;
+                    uint8_t nv = (uint8_t)(bank + b);
+                    red_synth_param_adjust(g_ui.sel_track, 0, (int32_t)nv - (int32_t)cur);
                     red_sync_synth_params();
+                    ui_toast2((nv >= 8u) ? "MATH: " : "VOIX: ", red_track_voice_name(g_ui.sel_track, nv), 950);
                     ui_audition_note(g_ui.sel_track, 60);
                 } else if (b >= 8 && b < 16) {
-                    int8_t m = red_scale_degree_to_midi((int8_t)(b - 8), red_engine_get_global_root(),
-                                                        red_engine_get_global_scale(),
-                                                        (int8_t)(4 + g_ui.piano_oct));
-                    ui_audition_note(g_ui.sel_track, m);
+                    ui_play_scale_deg(g_ui.sel_track, (int8_t)(b - 8));
                 } else if (tp >= 0 && tp < 8) {
-                    g_ui.sel_track = (uint8_t)tp;
+                    if (sel_held) { g_ui.sel_combo_used = 1; ui_toggle_mute((uint8_t)tp, fr); }
+                    else          { g_ui.sel_track = (uint8_t)tp; }
                 }
             }
         }
         break;
     }
     case RED_VIEW_FX: {
-        (void)plat_enc(EN_PRESET);
-        if (rise_btn & (1u << B_OCTDN)) ui_adjust_octave(-1);
-        if (rise_btn & (1u << B_OCTUP)) ui_adjust_octave(+1);
+        (void)plat_enc(EN_PRESET); (void)plat_enc(EN_ALGO);
+        if (rise_btn & (1u << B_OCTDN)) {
+            if (sel_held) { g_ui.sel_combo_used = 1; ui_adjust_octave(-1); }
+            else g_ui.fx_page ^= 1u;
+        }
+        if (rise_btn & (1u << B_OCTUP)) {
+            if (sel_held) { g_ui.sel_combo_used = 1; ui_adjust_octave(+1); }
+            else g_ui.fx_page ^= 1u;
+        }
         for (uint8_t k = 0; k < 4u; k++) {
             int32_t d = plat_enc(EN_K1 + k);
-            if (d) { red_fx_adjust(k, d); red_sync_synth_params(); }
+            if (d) {
+                red_fx_adjust((uint8_t)(g_ui.fx_page * 4u + k), d);
+                red_sync_synth_params();
+            }
         }
-        /* TOP 1..8 = Toggle Delay Send T1..T8 | BOT 1..8 = Track (SEL+BOT = Mute!) | BOT 9..16 = Play live */
         if (rise_keys) {
             for (uint32_t k = 0; k < NKEYS; k++) {
                 if (!(rise_keys & (1u << k))) continue;
                 int b = key_to_bot(k), tp = key_to_top(k);
-                if (tp >= 0 && tp < 8)     { red_fx_toggle_send((uint8_t)tp); red_sync_synth_params(); }
-                else if (b >= 0 && b < 8) {
-                    if (sel_held) {
-                        g_ui.sel_combo_used = 1;
-                        red_track_set_mute((uint8_t)b, !red_track_is_muted((uint8_t)b));
-                    } else {
-                        g_ui.sel_track = (uint8_t)b;
-                    }
+                if (tp >= 0 && tp < 8) {
+                    red_fx_toggle_send((uint8_t)tp);
+                    red_sync_synth_params();
+                    red_fx_cfg_t fx; red_fx_get(&fx);
+                    int on = ((fx.send_mask >> tp) & 1u) != 0;
+                    ui_toast2(R_TRK_TAG[tp], on ? " FX SEND ON" : " FX SEND OFF", 950);
+                } else if (b >= 0 && b < 8) {
+                    if (sel_held) { g_ui.sel_combo_used = 1; ui_toggle_mute((uint8_t)b, fr); }
+                    else          { g_ui.sel_track = (uint8_t)b; }
                 } else if (b >= 8 && b < 16) {
-                    int8_t m = red_scale_degree_to_midi((int8_t)(b - 8), red_engine_get_global_root(),
-                                                        red_engine_get_global_scale(),
-                                                        (int8_t)(4 + g_ui.piano_oct));
-                    ui_audition_note(g_ui.sel_track, m);
+                    ui_play_scale_deg(g_ui.sel_track, (int8_t)(b - 8));
                 }
             }
         }
         break;
     }
     case RED_VIEW_LFO: {
-        (void)plat_enc(EN_PRESET);
+        (void)plat_enc(EN_PRESET); (void)plat_enc(EN_ALGO);
+        if (rise_btn & (1u << B_OCTDN)) ui_adjust_octave(-1);
+        if (rise_btn & (1u << B_OCTUP)) ui_adjust_octave(+1);
         for (uint8_t k = 0; k < 4u; k++) {
             int32_t d = plat_enc(EN_K1 + k);
             if (d) red_lfo_adjust(k, d);
         }
+        if (rise_keys) {
+            for (uint32_t k = 0; k < NKEYS; k++) {
+                if (!(rise_keys & (1u << k))) continue;
+                int b = key_to_bot(k);
+                if (b >= 0 && b < 8) {
+                    if (sel_held) { g_ui.sel_combo_used = 1; ui_toggle_mute((uint8_t)b, fr); }
+                    else          { g_ui.sel_track = (uint8_t)b; }
+                } else if (b >= 8 && b < 16) {
+                    ui_play_scale_deg(g_ui.sel_track, (int8_t)(b - 8));
+                }
+            }
+        }
         break;
     }
     case RED_VIEW_ARP: {
-        int32_t dp = plat_enc(EN_PRESET);
-        if (dp) red_arp_adjust(0, dp);
+        int32_t dp = plat_enc(EN_PRESET), da = plat_enc(EN_ALGO);
+        int32_t sd = da ? da : dp;
+        if (sd) {
+            red_arp_adjust(0, sd);
+            red_arp_cfg_t a; red_arp_get(&a);
+            ui_toast2("ARP: ", red_arp_style_name(a.style), 900);
+        }
+        if (rise_btn & (1u << B_OCTDN)) ui_adjust_octave(-1);
+        if (rise_btn & (1u << B_OCTUP)) ui_adjust_octave(+1);
         for (uint8_t k = 0; k < 4u; k++) {
             int32_t d = plat_enc(EN_K1 + k);
-            if (d) red_arp_adjust(k, d);
+            if (d) {
+                red_arp_adjust(k, d);
+                if (k == 0) {
+                    red_arp_cfg_t a; red_arp_get(&a);
+                    ui_toast2("ARP: ", red_arp_style_name(a.style), 900);
+                }
+            }
         }
-        /* BOT 1..8 = Pick ARP Style 1..8 (juxtaposed!) | BOT 9..16 = Select Track T1..T8 */
         if (rise_keys) {
             for (uint32_t k = 0; k < NKEYS; k++) {
                 if (!(rise_keys & (1u << k))) continue;
@@ -537,6 +844,7 @@ static void ui_input_only(void)
                 if (b >= 0 && b < 8) {
                     red_arp_cfg_t a; red_arp_get(&a);
                     red_arp_adjust(0, (int32_t)b - (int32_t)a.style);
+                    ui_toast2("ARP: ", red_arp_style_name((uint8_t)b), 900);
                 } else if (b >= 8 && b < 16) {
                     g_ui.sel_track = (uint8_t)(b - 8);
                     red_arp_open(g_ui.sel_track);
@@ -547,79 +855,111 @@ static void ui_input_only(void)
     }
     case RED_VIEW_GLO: {
         (void)plat_enc(EN_PRESET);
+        int32_t da = plat_enc(EN_ALGO);
+        if (rise_btn & (1u << B_OCTDN)) g_ui.glo_page ^= 1u;
+        if (rise_btn & (1u << B_OCTUP)) g_ui.glo_page ^= 1u;
         int32_t d0 = plat_enc(EN_K1), d1 = plat_enc(EN_K2), d2 = plat_enc(EN_K3), d3 = plat_enc(EN_K4);
-        if (d0) {
-            int r = ((int)red_engine_get_global_root() + d0) % 12; if (r < 0) r += 12;
-            red_engine_set_global_scale((uint8_t)r, red_engine_get_global_scale());
+        if (g_ui.glo_page == 0u) {
+            /* GLO 1/2: K1=BPM (40..240), K2=ROOT, K3=SCALE, K4=CHORD PROG */
+            int32_t bpm_d = d0 ? d0 : da;
+            if (bpm_d) {
+                uint32_t f = irq_save();
+                red_engine_set_bpm(red_engine_get_bpm() + (float)bpm_d);
+                irq_restore(f);
+                red_sync_synth_params();
+            }
+            if (d1) {
+                int r = ((int)red_engine_get_global_root() + d1) % 12; if (r < 0) r += 12;
+                red_engine_set_global_scale((uint8_t)r, red_engine_get_global_scale());
+            }
+            if (d2) {
+                int s = ((int)red_engine_get_global_scale() + d2) % (int)RED_SCALE_COUNT; if (s < 0) s += (int)RED_SCALE_COUNT;
+                red_engine_set_global_scale(red_engine_get_global_root(), (uint8_t)s);
+            }
+            if (d3) {
+                int pr = ((int)red_engine_get_prog() + (d3 > 0 ? 1 : -1)) % (int)RED_PROG_COUNT; if (pr < 0) pr += (int)RED_PROG_COUNT;
+                red_engine_set_prog((uint8_t)pr);
+                ui_toast2(fr ? "ACC: " : "PROG: ", red_prog_name((uint8_t)pr), 1100);
+            }
+        } else {
+            /* GLO 2/2: K1=LANG (FR/EN), K2=BPM Fine, K3=BANK, K4=PANIC */
+            if (d0) {
+                red_engine_set_lang(d0 > 0 ? 1u : 0u);
+                red_ui_toast(d0 > 0 ? "LANGUE: FR" : "LANGUAGE: EN", 900);
+            }
+            if (d1 || da) {
+                int32_t bd = d1 ? d1 : da;
+                uint32_t f = irq_save(); red_engine_set_bpm(red_engine_get_bpm() + (float)bd); irq_restore(f);
+                red_sync_synth_params();
+            }
+            if (d2) ui_shift_bank();
+            if (d3) {
+                uint32_t f = irq_save(); red_synth_panic(); irq_restore(f);
+                red_ui_toast("AUDIO PANIC OK", 900);
+            }
         }
-        if (d1) {
-            int s = ((int)red_engine_get_global_scale() + d1) % (int)RED_SCALE_COUNT; if (s < 0) s += (int)RED_SCALE_COUNT;
-            red_engine_set_global_scale(red_engine_get_global_root(), (uint8_t)s);
-        }
-        if (d2) {
-            int pr = ((int)red_engine_get_prog() + (d2 > 0 ? 1 : -1)) % (int)RED_PROG_COUNT; if (pr < 0) pr += (int)RED_PROG_COUNT;
-            red_engine_set_prog((uint8_t)pr);
-        }
-        if (d3) red_engine_set_lang(d3 > 0 ? 1u : 0u);
         break;
     }
     default: break;
     }
 }
 
+/* Zero-flicker Hardware LEDs: strictly 0 (OFF), 128 (50% solid), 255 (100% solid) — NEVER dim 10..45 PWM! */
 static void ui_update_leds(void)
 {
     uint8_t bled[NB], kled[NKEYS];
     memset(bled, 0, sizeof(bled));
     memset(kled, 0, sizeof(kled));
 
-    bled[B_PLAY] = red_engine_is_playing() ? 255 : 30;
-    bled[B_HOME] = (g_ui.view == RED_VIEW_HOME) ? 255 : 24;
-    bled[B_SEQ]  = (g_ui.view == RED_VIEW_SEQ)  ? 255 : (red_song_is_enabled() ? 90 : 24);
-    bled[B_EDIT] = (g_ui.view == RED_VIEW_EDIT) ? 255 : 24;
-    bled[B_ENV]  = (g_ui.view == RED_VIEW_ENV)  ? 255 : 24;
-    bled[B_FX]   = (g_ui.view == RED_VIEW_FX)   ? 255 : 24;
-    bled[B_LFO]  = (g_ui.view == RED_VIEW_LFO)  ? 255 : 24;
-    bled[B_ARP]  = (g_ui.view == RED_VIEW_ARP)  ? 255 : 24;
-    bled[B_GLO]  = (g_ui.view == RED_VIEW_GLO)  ? 255 : 24;
+    bled[B_PLAY] = red_engine_is_playing() ? 255 : 0;
+    bled[B_HOME] = (g_ui.view == RED_VIEW_HOME) ? 255 : 0;
+    bled[B_SEQ]  = (g_ui.view == RED_VIEW_SEQ)  ? 255 : (red_song_is_enabled() ? 128 : 0);
+    bled[B_EDIT] = (g_ui.view == RED_VIEW_EDIT || g_ui.view == RED_VIEW_STEPEDIT) ? 255 : 0;
+    bled[B_ENV]  = (g_ui.view == RED_VIEW_ENV)  ? 255 : 0;
+    bled[B_FX]   = (g_ui.view == RED_VIEW_FX)   ? 255 : 0;
+    bled[B_LFO]  = (g_ui.view == RED_VIEW_LFO)  ? 255 : 0;
+    bled[B_ARP]  = (g_ui.view == RED_VIEW_ARP)  ? 255 : 0;
+    bled[B_GLO]  = (g_ui.view == RED_VIEW_GLO || g_ui.view == RED_VIEW_HELP) ? 255 : 0;
 
     if (g_ui.view == RED_VIEW_DRAFT) {
         red_draft_info_t di; red_draft_get_info(&di);
-        bled[B_EDIT] = (di.active == 1) ? 255 : 20;
-        bled[B_REC]  = (di.active == 2) ? 255 : 20;
-        bled[B_SAVE] = 200;
-        for (uint32_t k = 0; k < NKEYS; k++) kled[k] = (g_ui.prev_keys & (1u << k)) ? 255 : 24;
+        bled[B_EDIT] = (di.active == 1) ? 255 : 0;
+        bled[B_REC]  = (di.active == 2) ? 255 : 0;
+        bled[B_SAVE] = 255;
+        for (uint32_t k = 0; k < NKEYS; k++) kled[k] = (g_ui.prev_keys & (1u << k)) ? 255 : 0;
     } else if (g_ui.view == RED_VIEW_ENV) {
-        kled[K_BOT[red_track_get_voice(g_ui.sel_track) % 8u]] = 255;
-        kled[K_TOP[g_ui.sel_track % 8u]] = 255;
+        uint8_t vc = red_track_get_voice(g_ui.sel_track);
+        kled[K_BOT[vc & 7u]] = 255;
+        kled[K_TOP[g_ui.sel_track & 7u]] = 255;
+        kled[K_TOP[9]] = red_engine_is_testing() ? 255 : 128;
     } else if (g_ui.view == RED_VIEW_ARP) {
         red_arp_cfg_t a; red_arp_get(&a);
-        kled[K_BOT[a.style % 8u]] = 255;
-        kled[K_BOT[8u + (g_ui.sel_track % 8u)]] = 220;
+        kled[K_BOT[a.style & 7u]] = 255;
+        kled[K_BOT[8u + (g_ui.sel_track & 7u)]] = 255;
+        kled[K_TOP[9]] = 255;
     } else {
-        /* Physical WHITE row:
-         * While holding SEL (SHIFT): BOT 1..8 show live Mute states (bright=ON, dim=MUTE)!
-         * Otherwise: BOT 1..8 show active track + active tracks, BOT 9..16 light on live press! */
         int sel_shift = ((g_ui.prev_btn & (1u << B_SEL)) != 0);
         for (uint8_t t = 0; t < RED_NUM_TRACKS; t++) {
             if (sel_shift) {
-                kled[K_BOT[t]] = red_track_is_muted(t) ? 10 : 255;
+                kled[K_BOT[t]] = red_track_is_muted(t) ? 0 : 255;
             } else {
-                kled[K_BOT[t]] = (t == g_ui.sel_track) ? 255 : (red_track_is_muted(t) ? 0 : 45);
+                kled[K_BOT[t]] = (t == g_ui.sel_track) ? 255 : (red_track_is_muted(t) ? 0 : 128);
             }
-            kled[K_BOT[8u + t]] = (g_ui.prev_keys & (1u << K_BOT[8u + t])) ? 255 : 22;
+            kled[K_BOT[8u + t]] = (g_ui.prev_keys & (1u << K_BOT[8u + t])) ? 255 : 0;
         }
-        /* Physical BLACK row: TOP 1..4 = Scene A-D (or Slot in EDIT) | TOP 1..8 = Sends in FX */
         if (g_ui.view == RED_VIEW_EDIT) {
-            kled[K_TOP[g_ui.sel_slot % 4u]] = 255;
+            if (g_ui.sel_slot < 7u) kled[K_TOP[g_ui.sel_slot]] = 255;
+        } else if (g_ui.view == RED_VIEW_STEPEDIT) {
+            kled[K_TOP[g_ui.step_cursor & 7u]] = 255;
         } else if (g_ui.view == RED_VIEW_FX) {
             red_fx_cfg_t fx; red_fx_get(&fx);
-            for (uint8_t t = 0; t < RED_NUM_TRACKS; t++) kled[K_TOP[t]] = ((fx.send_mask >> t) & 1u) ? 255 : 20;
+            for (uint8_t t = 0; t < RED_NUM_TRACKS; t++) kled[K_TOP[t]] = ((fx.send_mask >> t) & 1u) ? 255 : 0;
         } else {
-            kled[K_TOP[red_scene_get_active() % 4u]] = 255;
+            kled[K_TOP[red_scene_get_active() & 7u]] = 255;
         }
-        /* TOP 9 LED glows bright when Bank 2 (T5..T8) is shown */
-        kled[K_TOP[8]] = (g_ui.sel_track >= 4u) ? 255 : 35;
+        kled[K_TOP[8]]  = (g_ui.sel_track >= 4u) ? 255 : 0;
+        kled[K_TOP[9]]  = (red_engine_is_testing() || g_ui.view == RED_VIEW_EDIT || g_ui.view == RED_VIEW_STEPEDIT) ? 255 : 0;
+        kled[K_TOP[10]] = red_song_is_enabled() ? 255 : 0;
     }
     plat_leds(bled, kled);
 }
