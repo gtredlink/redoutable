@@ -44,13 +44,19 @@ static void test_clean_blank_boot_and_autoseed() {
 static void test_6blocks_strudel_and_stepedit() {
     red_engine_init();
     red_pack_load(1); /* CYBER */
-    CHECK(RED_NUM_BLOCKS == 6u, "6 chainable blocks per track");
+    CHECK(RED_NUM_BLOCKS == 12u, "dynamic chain supports up to 12 blocks per track");
+    CHECK(red_track_active_block_count(0) == 0u && red_track_active_block_count(1) == 1u,
+          "active block count tracks dynamic slots cleanly");
 
-    /* Chain JUX + PLY + CHORD + ITER on T2 across B1..B4 */
+    /* Chain 8 blocks across B1..B8 on T2 and verify dynamic count */
     red_snippet_apply(1, 0, 13); /* .jux(5TH) */
     red_snippet_apply(1, 1, 17); /* .ply(3) */
     red_snippet_apply(1, 2, 9);  /* .chd(TRI) */
     red_snippet_apply(1, 3, 21); /* .iter(4) */
+    red_snippet_apply(1, 7, 45); /* B8: .gat(0.25) */
+    CHECK(red_track_active_block_count(1) == 8u, "dynamic active block count grows to B8");
+    red_block_set_type(1, 7, RED_BLK_NONE);
+    CHECK(red_track_active_block_count(1) == 4u, "dynamic active block count shrinks back when B8 cleared");
 
     char code[96];
     red_track_format_code(1, code, sizeof(code), nullptr, nullptr);
@@ -128,23 +134,33 @@ static void test_6blocks_strudel_and_stepedit() {
 
 static void test_25_packs_64_voices_and_v4_persist() {
     red_engine_init();
-    /* Verify all 7 Pack Categories and 25 Packs (INIT + 24 genres) */
+    /* Verify all 13 Pack Categories and 73 Packs (INIT + 72 genres across 12 styles x 6!) */
+    CHECK(RED_NUM_PACK_CATS == 13u && RED_NUM_PACKS == 73u, "72 genre packs across 12 styles + INIT");
     for (uint8_t c = 0; c < RED_NUM_PACK_CATS; c++) {
         uint8_t first = red_pack_first_in_cat(c);
         CHECK(red_pack_cat(first) == c, "pack category jump matches");
     }
     for (uint8_t p = 0; p < RED_NUM_PACKS; p++) {
         red_pack_load(p);
-        CHECK(red_pack_get_active() == p, "all 25 packs load cleanly");
+        CHECK(red_pack_get_active() == p, "all 73 packs load cleanly");
     }
-    /* Verify all 6 Snippet Categories and 25 Snippets */
+    /* Verify SPACE/BERLIN (#61) loads dual blocks CHORD + ARP on T2! */
+    red_pack_load(61);
+    CHECK(red_block_get_type(1, 0) == RED_BLK_CHORD && red_block_get_type(1, 1) == RED_BLK_ARP,
+          "BERLIN pack chains CHORD + ARP on T2 automatically");
+    /* Verify MODUL/TURING (#43) uses Math Formula voice WaveF (>= 8) + WALK */
+    red_pack_load(43);
+    CHECK(red_track_get_voice(0) >= 8u && red_block_get_type(1, 0) == RED_BLK_WALK,
+          "TURING pack uses Math Formula engine + Turing WALK");
+
+    /* Verify all 12 Snippet Categories and 49 Snippets */
     for (uint8_t c = 0; c < RED_NUM_SNIP_CATS; c++) {
         uint8_t first = red_snippet_first_in_cat(c);
         CHECK(red_snippet_cat(first) == c, "snippet category jump matches");
     }
 
-    /* Load DUB (pack 9), test all 8 scenes A..H independent mutes, Math Formula + Reverb/Chorus, and dual-object v5 persistence */
-    red_pack_load(9);
+    /* Load DUB (pack 13), test all 8 scenes A..H, 12-block persistence & dual-object v6 Flash save */
+    red_pack_load(13);
     CHECK(RED_NUM_SCENES == 8u && RED_SONG_LEN == 16u, "8 scenes A..H and 16-step song chain");
     red_scene_select(6); /* Scene G Peak */
     red_track_set_mute(4, 1); /* Mute T5 only on Scene G */
@@ -158,8 +174,8 @@ static void test_25_packs_64_voices_and_v4_persist() {
     red_synth_param_adjust(0, 0, 8); /* Switch T1 to Math Formula WaveF */
     red_math_param_adjust(0, 0, 6);
     red_math_param_adjust(0, 1, 8);
-    red_snippet_apply(0, 2, 25); /* CHUNK on T1 */
-    red_snippet_apply(0, 3, 44); /* WALK LOCK on T1 */
+    red_snippet_apply(0, 2, 25); /* CHUNK on T1 B3 */
+    red_snippet_apply(0, 9, 44); /* WALK LOCK on T1 B10 (tests > 8 blocks in v6!) */
     red_fx_adjust(1, 4); /* Delay div up to 1/2 */
     red_fx_adjust(4, 5); /* Reverb Mix */
     red_fx_adjust(6, 4); /* Chorus */
@@ -169,17 +185,18 @@ static void test_25_packs_64_voices_and_v4_persist() {
     uint8_t buf0[3840], buf1[3840];
     uint32_t len0 = red_state_save_part(0, buf0, sizeof(buf0));
     uint32_t len1 = red_state_save_part(1, buf1, sizeof(buf1));
-    std::printf("  persist v5 dual-slot (8trk x 8scn A..H + Math + FX): P0=%u B, P1=%u B (max 3840 B each)\n",
+    std::printf("  persist v6 dual-slot (8trk x 8scn x 12blk + Math + FX): P0=%u B, P1=%u B (max 3840 B each)\n",
                 (unsigned)len0, (unsigned)len1);
     CHECK(len0 > 100u && len0 <= 3840u, "part 0 (globals + A..D) fits in OBJ_PROJ");
     CHECK(len1 > 100u && len1 <= 3840u, "part 1 (E..H) fits in OBJ_BANKB");
 
     red_engine_init();
-    CHECK(red_state_load_part(0, buf0, len0) == 0, "v5 part 0 reload succeeds");
-    CHECK(red_state_load_part(1, buf1, len1) == 0, "v5 part 1 reload succeeds");
+    CHECK(red_state_load_part(0, buf0, len0) == 0, "v6 part 0 reload succeeds");
+    CHECK(red_state_load_part(1, buf1, len1) == 0, "v6 part 1 reload succeeds");
     CHECK(red_engine_get_lang() == 0 && red_track_get_voice(0) >= 8u, "Math Formula voice & lang restored");
-    CHECK(red_scene_get_active() == 6 && red_track_is_muted(4) == 1, "Scene G & mute restored across Flash v5");
-    CHECK(red_state_hash() == h1, "FNV-1a hash identical after full v5 dual-part roundtrip");
+    CHECK(red_block_get_type(0, 9) == RED_BLK_WALK, "B10 block restored across Flash v6 16-bit bmask");
+    CHECK(red_scene_get_active() == 6 && red_track_is_muted(4) == 1, "Scene G & mute restored across Flash v6");
+    CHECK(red_state_hash() == h1, "FNV-1a hash identical after full v6 dual-part roundtrip");
 }
 
 int main() {

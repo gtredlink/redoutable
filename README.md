@@ -1,4 +1,4 @@
-# REDOUTABLE (`v0.3.0`)
+# REDOUTABLE (`v0.4.0`)
 
 > **Try it online:** [website](https://gtredlink.github.io/) · [native browser demo](https://gtredlink.github.io/redoutable-demo/) · [downloads](https://gtredlink.github.io/#firmwares)
 
@@ -8,9 +8,9 @@
 
 ---
 
-## Real Hardware Emulator Screenshots (`v0.3.0`)
+## Real Hardware Emulator Screenshots (`v0.4.0`)
 
-| Boot Splashscreen (`v0.3.0`) | Global Live Code (`HOME`) | 16 Strudel Blocks (`EDIT 1/3`) |
+| Boot Splashscreen (`v0.4.0`) | Global Live Code (`HOME`) | Dynamic 12-Block Chain (`EDIT 1/3`) |
 | :---: | :---: | :---: |
 | ![Boot Splash](docs/screens/splash.png) | ![Global Live Code](docs/screens/main.png) | ![6-Block Pipeline](docs/screens/edit-blocks.png) |
 
@@ -30,13 +30,17 @@
 
 ## Highlights
 
-- **Clean Blank Boot (`INIT`) + 24 Categorized Full-Track Genre Packs**:
-  - Boots silently after the procedural **SNLE submarine splashscreen** onto a clean blank canvas (`~`), or load any of **24 complete 8-track packs** across **6 Categories** (`CLUB`, `CHILL`, `BASS`, `RETRO`, `WORLD`, `IDM`):
-    - **CLUB**: `CYBER`, `ACID`, `TECHNO`, `HOUSE` · **CHILL**: `LOFI`, `AMBI`, `CHILL`, `DRONE`
-    - **BASS**: `DUB`, `DNB`, `TRAP`, `GARAGE` · **RETRO**: `CHIP`, `SYNTHW`, `ELECTR`, `DISCO`
-    - **WORLD**: `AFRO`, `ORIENT`, `LATIN`, `ZEN` · **IDM**: `IDM`, `GLITCH`, `MINIML`, `CINEMA`
-  - Hold **`SEL` + turn `PRESET` / `K1`** (or turn **`ALGO`** on `HOME`) to jump directly across **Big Categories**; turn **`PRESET` / `K1`** to browse sub-packs!
-- **16 Strudel/TidalCycles Block Types & 6 Chainable Slots (`EDIT 1/3`, `[SRC] > [B1..B6]`)**:
+- **Clean Blank Boot (`INIT`) + 72 Categorized Full-Track Genre Packs (12 Styles × 6 Presets)**:
+  - Boots silently after the procedural **SNLE submarine splashscreen** onto a clean blank canvas (`~`), or load any of **72 complete 8-track packs** across **12 Styles** (6 distinct variations per style, `0 B` RAM in XIP):
+    - **CLUB**: `CYBER`, `ACID`, `TECHNO`, `HOUSE`, `TRANCE`, `HARDTC` · **CHILL**: `LOFI`, `AMBI`, `CHILL`, `DRONE`, `DOWNTP`, `SLEEP`
+    - **BASS**: `DUB`, `DNB`, `TRAP`, `GARAGE`, `JUNGLE`, `HALFTM` · **RETRO**: `CHIP`, `SYNTHW`, `ELECTR`, `DISCO`, `ITLDSC`, `VAPOR`
+    - **WORLD**: `AFRO`, `ORIENT`, `LATIN`, `ZEN`, `BALKAN`, `REGGAE` · **IDM**: `IDM`, `GLITCH`, `MINIML`, `CINEMA`, `BREAKC`, `MICRO`
+    - **ACID**: `303RAW`, `SQUELC`, `ACIDHS`, `ACIDTK`, `DETRT`, `RAVE` · **MODUL**: `TURING`, `WESTC`, `BUCHLA`, `KARPL`, `FORMNT`, `BYTEBT`
+    - **GROOV**: `FUNK`, `NEOSUL`, `JAZHOP`, `BOOMB`, `NUJAZ`, `AFROBT` · **DARK**: `EBM`, `INDUS`, `DARKWV`, `WITCH`, `PHONK`, `CYBDK`
+    - **SPACE**: `BERLIN`, `KOSMIK`, `PSYCHL`, `GOA`, `ORBIT`, `NEBULA` · **LIVE**: `STRUDL`, `ALGORV`, `TIDAL`, `SONCPI`, `POLYRY`, `CANON`
+  - Hold **`SEL` + turn `PRESET` / `K1`** (or turn **`ALGO`** on `HOME`) to jump directly across all **12 Styles**; turn **`PRESET` / `K1`** to browse the 6 presets inside each style!
+- **Dynamic 12-Block Strudel Pipeline (`EDIT 1/3`, `[SRC] > [B1..B12 +]`) & 16 Block Types**:
+  - Dynamically grows with an inline **`+`** slot as you add functions (up to **12 chained blocks per track**, zero clutter when empty, `0/12..12/12` live counter, Flash `v6` 16-bit mask).
   - **Classic 8 blocks**: **`EUC`** (`.euc(0..32,1..32)`), **`SCALE`** (`±24` transp, `±3` oct), **`EVERY`** (`1..16` cyc, 10 actions), **`DEGRADE`** (11 speeds `0.25x..8x`, rev, drop, swing), **`JUX / OFF`** (10 parallel actions & 9 canon offsets `0..1/2`), **`PLY / STUT`** (`2x..16x` ratchets, `-7..+7` ramp), **`CHORD`** (9 voicings + inversions + 7 strums), **`ITER / PALIN`** (5 modes, `2..16` steps, accent & humanize).
   - **8 New Advanced Live-Coding Blocks (`v0.3.0`)**: **`CHUNK`** (`.chk(n, act)` moving TidalCycles slice transform), **`FILL`** (`.fil(bars, act)` end-of-phrase rolls, snare bursts, pre-drop silences & risers), **`ECHO`** (`.ech(reps, div, fb, transp)` rhythmic MIDI/note echo with pitch-shift feedback), **`ARP`** (`.arp(mode, rate, oct)` live arpeggiator — pairs directly after `CHORD`!), **`MASK`** (`.msk(pat)` 12 rhythmic gates like Son/Rumba Clave, Tresillo, Offbeat, Breakbeat + rotate & invert), **`ADD`** (`.add(seq)` 12 per-track melodic/harmonic sequences), **`WALK`** (`.wlk(mut%, len)` lockable Turing Machine random walk), and **`GATE`** (`.gat()`/`.dyn()` acid staccato `0.15x` ↔ legato `3x` + 6 velocity curves).
   - Navigate all 7 slots with **`OCT-` / `OCT+`** (`◄ / ►`), turn **`ALGO`** (or `PRESET`) to scroll **48 curated Strudel recipes**, and hold **`SEL` + `ALGO`** to jump the **12 Function Categories** (`RHYTHM`, `TIME`, `HARMONY`, `JUX/OFF`, `GLITCH`, `EVOLVE`, `CHUNK`, `FILL`, `ECHO`, `ARP/MSK`, `MELODY`, `GROOVE`).
@@ -96,13 +100,13 @@
 ### 3. Build FM-1 Firmware Package (`.fwsc`)
 Requires Linux x86-64, Python 3 + Pillow, JieLi `pi32v2` toolchain (`~/.jieli/toolchain`), and AC79 SDK (`~/fw-AC79_AIoT_SDK`).
 ```bash
-./build.sh --release 0.3.0
+./build.sh --release 0.4.0
 ```
 Automatically enforces **zero `double`**, **zero heap allocation (`malloc`/`new`)**, and **`firmware/hal/`-only MMIO isolation**.
 
 ### 4. Flash to M-VAVE FM-1 (Linux)
 ```bash
-m-flasher flash build/redoutable-0.3.0.fwsc
+m-flasher flash build/redoutable-0.4.0.fwsc
 ```
 > Hold **`OCT-` + `OCT+`** for 5 seconds on REDOUTABLE to enter `UBOOT` update mode.
 

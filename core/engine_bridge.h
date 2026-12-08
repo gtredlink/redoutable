@@ -65,8 +65,8 @@ int16_t     red_track_get_src_param(uint8_t trk, uint8_t k);
 void        red_track_format_src_param(uint8_t trk, uint8_t k, char *out, uint32_t cap);
 
 #define RED_NUM_VOICES      16u  /* 8 Classic + 8 Mathematical Formula engines per family = 64 total! */
-#define RED_NUM_PACK_CATS   7u   /* 0:INIT + 6 musical categories (CLUB/CHILL/BASS/RETRO/WORLD/IDM) */
-#define RED_NUM_PACKS       25u  /* 0:INIT (blank) + 24 complete 8-track genre packs */
+#define RED_NUM_PACK_CATS   13u  /* 0:INIT + 12 musical styles x 6 packs each! */
+#define RED_NUM_PACKS       73u  /* 0:INIT (blank) + 72 complete 8-track genre packs */
 #define RED_NUM_SNIP_CATS   12u  /* RHYTHM/TIME/HARMONY/JUX-OFF/GLITCH/EVOLVE/CHUNK/FILL/ECHO/ARP-MSK/MELODY/GROOVE */
 #define RED_NUM_SNIPPETS    49u  /* 0:OFF + 48 live-coding Strudel/TidalCycles/Sonic Pi recipes */
 
@@ -133,6 +133,7 @@ const char *red_lfo_target_name(uint8_t target);
 
 /* ---- Blocks (slot = 0..2 for B1..B3) ---- */
 uint8_t     red_block_get_type(uint8_t trk, uint8_t slot);
+uint8_t     red_track_active_block_count(uint8_t trk); /* index after last non-NONE block (0..RED_NUM_BLOCKS) */
 void        red_block_set_type(uint8_t trk, uint8_t slot, uint8_t type);
 void        red_block_adjust_param(uint8_t trk, uint8_t slot, uint8_t k, int32_t delta);
 int16_t     red_block_get_param(uint8_t trk, uint8_t slot, uint8_t k);

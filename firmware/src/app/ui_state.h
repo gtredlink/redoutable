@@ -5,7 +5,7 @@
 #include <stdint.h>
 
 #ifndef RED_VERSION
-#define RED_VERSION "0.3.0"
+#define RED_VERSION "0.4.0"
 #endif
 
 typedef enum {

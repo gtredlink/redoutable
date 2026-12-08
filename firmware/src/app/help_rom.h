@@ -17,11 +17,11 @@ typedef struct {
 
 static const red_help_card_t RED_HELP_CARDS[RED_HELP_PAGES] = {
     {
-        "1/8 HOME: 24 PACKS & CODE",
-        "1/8 HOME: 24 PACKS & CODE",
+        "1/8 HOME: 72 PACKS & CODE",
+        "1/8 HOME: 72 PACKS & CODE",
         {
             "Live Strudel code (8 tracks T1..T8)",
-            "PRESET/K1:Pack (SEL+PR:6 Categories!)",
+            "PRESET/K1:Pack (SEL+PR:12 Styles!)",
             "K2:Scene | K3:DJ Filt | K4:Delay Mix",
             "White B1-8:Track | SEL+B1-8:Mute!",
             "White B9-16:Play (OCT-/+:Octave)",
@@ -29,7 +29,7 @@ static const red_help_card_t RED_HELP_CARDS[RED_HELP_PAGES] = {
         },
         {
             "Code Strudel live (8 pistes T1..T8)",
-            "PRESET/K1:Pack (SEL+PR:6 Categories!)",
+            "PRESET/K1:Pack (SEL+PR:12 Styles !)",
             "K2:Scene | K3:Filt DJ | K4:Delay Mix",
             "Blanches 1-8:Piste | SEL+1-8:Mute !",
             "Blanches 9-16:Jouer (OCT-/+:Octave)",
@@ -57,11 +57,11 @@ static const red_help_card_t RED_HELP_CARDS[RED_HELP_PAGES] = {
         }
     },
     {
-        "3/8 EDIT 1-3: 6 BLKS/NOTE",
-        "3/8 EDIT 1-3: 6 BLOCS/NOT",
+        "3/8 EDIT 1-3: 12 BLKS/NOT",
+        "3/8 EDIT 1-3: 12 BLOC/NOT",
         {
             "EDIT cycles 1/3 Blk | 2/3 Notes | 3/3 Pno",
-            "1/3: [SRC > B1..B6] OCT-/+ Left/Right",
+            "1/3: Dynamic [SRC > B1..B12 +] OCT-/+",
             "ALGO:48 Strudel Fns (SEL+ALGO:12 Cats!)",
             "TOP10:TEST solo (even stopped!) SEL+11:Clr",
             "2/3 Notes: OCT:Step K2:Note K3:~/Hold",
@@ -69,7 +69,7 @@ static const red_help_card_t RED_HELP_CARDS[RED_HELP_PAGES] = {
         },
         {
             "EDIT: 1/3 Blocs | 2/3 Notes | 3/3 Piano",
-            "1/3: [SRC > B1..B6] OCT-/+ Gauche/Droite",
+            "1/3: Dynamique [SRC > B1..B12 +] OCT-/+",
             "ALGO:48 Fns Strudel (SEL+ALGO:12 Cats!)",
             "N10:TEST solo (meme arret!) SEL+N11:Off",
             "2/3 Notes: OCT:Pas K2:Note K3:~/Tenue",
@@ -163,7 +163,7 @@ static const red_help_card_t RED_HELP_CARDS[RED_HELP_PAGES] = {
             "GLO 1/2: K1:BPM(40-240) K2:Root K3:Scale",
             "  K4:Auto Chord Prog (6 progressions)",
             "GLO 2/2 (press GLO): K1:Lang EN/FR, BPM,",
-            "  Bank, Panic + CPU/RAM/Flash v5 status",
+            "  Bank, Panic + CPU/RAM/Flash v6 status",
             "Long-press GLO: Open/Close this ROM Help",
             "Hold OCT- & OCT+ 5s: UBOOT Update Mode"
         },
@@ -171,7 +171,7 @@ static const red_help_card_t RED_HELP_CARDS[RED_HELP_PAGES] = {
             "GLO 1/2: K1:BPM(40-240) K2:Note K3:Gamme",
             "  K4:Progression Accords auto (6 choix)",
             "GLO 2/2 (rappuyer GLO): K1:Langue FR/EN,",
-            "  BPM, Bank, Panic + etat CPU/RAM/Flash v5",
+            "  BPM, Bank, Panic + etat CPU/RAM/Flash v6",
             "Appui long GLO: Ouvrir/Fermer cette Aide",
             "Maintenir OCT- + OCT+ 5s: Mode UBOOT"
         }

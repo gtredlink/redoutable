@@ -2,6 +2,24 @@
 
 All notable changes to **REDOUTABLE** follow [Semantic Versioning](https://semver.org/) starting at `v0.0.1`.
 
+## [0.4.0] — 2026-12-08
+
+### Added
+- **72 Full-Track 8-Track Genre Packs Across 12 Musical Styles (6 Presets per Style + `INIT` = 73, `0 B` RAM in XIP)**:
+  - Tripled the preset library from 24 (6 categories) to **72 distinct 8-track packs across 12 styles**:
+    - `CLUB` (`CYBER, ACID, TECHNO, HOUSE, TRANCE, HARDTC`), `CHILL` (`LOFI, AMBI, CHILL, DRONE, DOWNTP, SLEEP`),
+    - `BASS` (`DUB, DNB, TRAP, GARAGE, JUNGLE, HALFTM`), `RETRO` (`CHIP, SYNTHW, ELECTR, DISCO, ITLDSC, VAPOR`),
+    - `WORLD` (`AFRO, ORIENT, LATIN, ZEN, BALKAN, REGGAE`), `IDM` (`IDM, GLITCH, MINIML, CINEMA, BREAKC, MICRO`),
+    - `ACID` (`303RAW, SQUELC, ACIDHS, ACIDTK, DETRT, RAVE`), `MODUL` (`TURING, WESTC, BUCHLA, KARPL, FORMNT, BYTEBT` — showcasing the 32 Mathematical Formula engines + Turing `WALK`!),
+    - `GROOV` (`FUNK, NEOSUL, JAZHOP, BOOMB, NUJAZ, AFROBT`), `DARK` (`EBM, INDUS, DARKWV, WITCH, PHONK, CYBDK`),
+    - `SPACE` (`BERLIN, KOSMIK, PSYCHL, GOA, ORBIT, NEBULA` — showcasing `CHORD → ARP` + cosmic `ECHO`!),
+    - `LIVE` (`STRUDL, ALGORV, TIDAL, SONCPI, POLYRY, CANON` — live-coding showcases).
+  - Packs now support both **Classic & Mathematical Formula voices (`0..15`)** and **dual chained starting blocks (`B1 + B2`)** right out of the box!
+- **Dynamic 12-Block Strudel Pipeline (`EDIT 1/3`, `[SRC] > [B1..B12 +]`) & Dual-Object `v6` Flash Persistence**:
+  - Doubled per-track chain capacity from 6 to **12 chainable blocks (`B1..B12`)**.
+  - **Dynamic expanding/shrinking slot bar**: displays only active blocks plus one **`+`** slot at the end (with live `N/12 [1/3]` counter) — add a block on `+` and the next `+` appears automatically; clear a block and the chain shrinks cleanly!
+  - Upgraded dual-object Flash persistence to **`v6` (`RED6`)** with 16-bit sparse block bitmask (`OBJ_PROJ` + `OBJ_BANKB`).
+
 ## [0.3.0] — 2026-12-08
 
 ### Added

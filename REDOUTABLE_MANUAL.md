@@ -1,4 +1,4 @@
-# REDOUTABLE (`v0.3.0`) — Manuel Utilisateur Complet (FR)
+# REDOUTABLE (`v0.4.0`) — Manuel Utilisateur Complet (FR)
 
 **REDOUTABLE** est un firmware autonome de **« Live-Coding par Blocs » & Synthèse Mathématique** pour le **M-VAVE FM-1**, inspiré de **Strudel / TidalCycles**, **Sonic Pi**, **FoxDot**, **MusicLab** et **Loopmaster** — intégralement jouable sur le boîtier (sans clavier d'ordinateur).
 
@@ -10,9 +10,9 @@ Chaque bouton principal ouvre sa vue ; **rappuyer dessus** fait défiler ses pag
 
 | Bouton | Rôle (1 clic / multi-pages / Shift) |
 | :--- | :--- |
-| **`HOME`** | **Terminal Code Global Live** (8 pistes `T1..T8`, 24 Packs en 6 catégories, FX rapides) |
+| **`HOME`** | **Terminal Code Global Live** (8 pistes `T1..T8`, **72 Packs en 12 styles × 6**, FX rapides) |
 | **`SEQ`** | **8 Scènes (`A–H`) & Song Arranger (16 étapes)** pour structurer un morceau complet (chaque scène conserve ses mutes, motifs & blocs) |
-| **`EDIT`** | **Cycle 3 pages** : **`1/3 Blocs`** (`[SRC > B1..B6]`, **16 types de blocs** + `ALGO` **48 recettes en 12 catégories**) → **`2/3 Notes`** (éditeur pas-à-pas) → **`3/3 Piano -> Code`** (27 touches) |
+| **`EDIT`** | **Cycle 3 pages** : **`1/3 Blocs`** (chaîne **dynamique `[SRC > B1..B12 +]`**, **16 types** + `ALGO` **48 recettes en 12 catégories**) → **`2/3 Notes`** → **`3/3 Piano -> Code`** |
 | **`REC`** | **Enregistrement Boucle Live** (`Piano -> Code` direct sur le cycle qui tourne) |
 | **`ENV`** | **Cycle 2 pages** : **`1/2 Voix & Math`** (32 Classiques + **32 Formules Math** via `SEL` Shift) ↔ **`2/2 Math Sculpt`** (`MOD / FOLD / P-ENV / NOISE`, sauvegardé en Flash) |
 | **`FX`** | **Cycle 2 pages** : **`1/2 Delay & DJ Filt`** (Ping-Pong, LP/HP, Crush) ↔ **`2/2 Reverb & Chorus`** (Reverb stéréo, Size, Chorus BBD, Punch) |
@@ -20,7 +20,7 @@ Chaque bouton principal ouvre sa vue ; **rappuyer dessus** fait défiler ses pag
 | **`ARP`** | **Générateur de motifs** (8 styles, densité `1..16`, `1..3` oct, **64 seeds**) + **`Noire 10` (`TEST`)** avant de valider avec `SAVE` |
 | **`GLO`** | **Appui court** : **`1/2 Tempo/Gamme/Accords`** (`K1 BPM`, `K2 Note`, `K3 Gamme`, `K4 Prog`) ↔ **`2/2 Système/Langue/Flash`** · **Appui long (≥ 0.45 s)** : **Aide ROM bilingue FR/EN (8 fiches)** |
 | **`SEL`** | **Touche `SHIFT` pure** : `SEL + B1–8` Mute · `SEL + PRESET/ALGO` Catégories & Banque Math · `SEL + OCT-/+` Octave · `SEL + N11` Effacer bloc |
-| **`SAVE`** | En `DRAFT` / `ARP` : **hot-swap quantifié au cycle suivant** · Ailleurs : **sauvegarde Flash `v5` double-slot** (8 pistes × 8 Scènes `A–H` × 6 blocs + Math Sculpt + FX) |
+| **`SAVE`** | En `DRAFT` / `ARP` : **hot-swap quantifié au cycle suivant** · Ailleurs : **sauvegarde Flash `v6` double-slot** (8 pistes × 8 Scènes `A–H` × 12 blocs dynamiques + Math Sculpt + FX) |
 | **`PLAY`** | Démarre / Arrête l'horloge cyclique depuis n'importe quelle vue |
 | **`OCT-` / `OCT+`** | **Mode hybride** : **`◄ / ►`** dans `EDIT 1/3` (slots `SRC..B6`), `EDIT 2/3` (pas `1..8`), `SEQ` (étapes Song `1..16`) et `Aide` · **Octave (`-2..+2`)** du clavier live (`B9–16`) et `DRAFT` · **Maintien 5 s ensemble** = `UBOOT` |
 
@@ -34,18 +34,18 @@ Chaque bouton principal ouvre sa vue ; **rappuyer dessus** fait défiler ses pag
 
 ---
 
-## 2. Vue `HOME` — Code Global & 24 Packs en 6 Catégories
+## 2. Vue `HOME` — Code Global & 72 Packs en 12 Styles (6 par style)
 
 ![Code Global Live](docs/screens/main.png)
 
 - **Démarrage à vide (`INIT`)** : silencieux après le **splashscreen SNLE sous-marin**, aucune fonction pré-appliquée.
-- **6 Grandes Catégories (`SEL + PRESET` ou `ALGO`) × 4 Packs (`PRESET` ou `K1`) = 24 Packs complets 8 pistes** :
-  - **`CLUB`** : `CYBER`, `ACID`, `TECHNO`, `HOUSE`
-  - **`CHILL`** : `LOFI`, `AMBI`, `CHILL`, `DRONE`
-  - **`BASS`** : `DUB`, `DNB`, `TRAP`, `GARAGE`
-  - **`RETRO`** : `CHIP`, `SYNTHW`, `ELECTR`, `DISCO`
-  - **`WORLD`** : `AFRO`, `ORIENT`, `LATIN`, `ZEN`
-  - **`IDM`** : `IDM`, `GLITCH`, `MINIML`, `CINEMA`
+- **12 Grands Styles (`SEL + PRESET` ou `ALGO`) × 6 Presets (`PRESET` ou `K1`) = 72 Packs complets 8 pistes** :
+  - **`CLUB`** : `CYBER, ACID, TECHNO, HOUSE, TRANCE, HARDTC` · **`CHILL`** : `LOFI, AMBI, CHILL, DRONE, DOWNTP, SLEEP`
+  - **`BASS`** : `DUB, DNB, TRAP, GARAGE, JUNGLE, HALFTM` · **`RETRO`** : `CHIP, SYNTHW, ELECTR, DISCO, ITLDSC, VAPOR`
+  - **`WORLD`** : `AFRO, ORIENT, LATIN, ZEN, BALKAN, REGGAE` · **`IDM`** : `IDM, GLITCH, MINIML, CINEMA, BREAKC, MICRO`
+  - **`ACID`** : `303RAW, SQUELC, ACIDHS, ACIDTK, DETRT, RAVE` · **`MODUL`** : `TURING, WESTC, BUCHLA, KARPL, FORMNT, BYTEBT`
+  - **`GROOV`** : `FUNK, NEOSUL, JAZHOP, BOOMB, NUJAZ, AFROBT` · **`DARK`** : `EBM, INDUS, DARKWV, WITCH, PHONK, CYBDK`
+  - **`SPACE`** : `BERLIN, KOSMIK, PSYCHL, GOA, ORBIT, NEBULA` · **`LIVE`** : `STRUDL, ALGORV, TIDAL, SONCPI, POLYRY, CANON`
 
 ---
 
@@ -53,7 +53,8 @@ Chaque bouton principal ouvre sa vue ; **rappuyer dessus** fait défiler ses pag
 
 ![Blocs Strudel 1/3](docs/screens/edit-blocks.png) ![Éditeur de Notes 2/3](docs/screens/edit-notes.png) ![Piano -> Code 3/3](docs/screens/draft-piano.png)
 
-- **`EDIT 1/3` — Pipeline 6 Blocs (`[SRC] > [B1..B6]`) — 16 Types de Blocs & 48 Recettes `ALGO`** :
+- **`EDIT 1/3` — Pipeline Dynamique 12 Blocs (`[SRC] > [B1..B12 +]`) — 16 Types & 48 Recettes `ALGO`** :
+  - **Chaîne dynamique** : n'affiche que les blocs actifs + un slot **`+`** à droite (compteur `N/12`). Ajoutez un bloc sur `+` et le suivant apparaît automatiquement jusqu'à **12 fonctions chaînées** !
   - **8 blocs de base** : **`EUC`** (`.euc(0..32,1..32,r)`), **`SCALE`** (`±24` transp, `±3` oct), **`EVERY`** (`1..16` cycles, 10 actions), **`DEGRADE`** (11 vitesses `0.25x..8x`, rev, drop, swing), **`JUX / OFF`** (10 actions parallèles & 9 décalages `0..1/2`), **`PLY / STUT`** (ratchets `2x..16x` & échos `.stut()` avec rampe `-7..+7`), **`CHORD`** (9 accords + renversements `0..3` & 7 strums), **`ITER / PALIN`** (5 modes, `2..16` pas, accent & humanize).
   - **8 nouveaux blocs avancés (`v0.3.0`)** : **`CHUNK`** (tranche mobile TidalCycles `2..16` × 8 effets), **`FILL`** (fills/breaks de fin de phrase `2..16` mesures : `ROL2/ROL4/SNAR/OCT+/REV/DROP/RISE/GLCH`), **`ECHO`** (écho de notes/MIDI `1..8x` avec feedback & transposition par rebond `±12`), **`ARP`** (arpégiateur live `UP/DOWN/UPDN/CONV/DIV/RND/OCT`, parfait chaîné après `CHORD` !), **`MASK`** (12 masques rythmiques binaires `4/4, OFFB, TRES, CLAV, RUMB, SYNC, BRK1/2...` + rotation & inversion), **`ADD`** (12 progressions harmoniques par piste `1/4c..4c`), **`WALK`** (*Turing Machine* : marche aléatoire bornée avec verrouillage `LOCK` à `0%`), et **`GATE`** (durée `0.15x..3.0x` + 6 courbes dynamiques `FLAT/CRES/DECR/DOWN/OFFB/RND`).
   - Tournez **`ALGO`** pour parcourir **48 recettes prêtes à l'emploi**, et **`SEL + ALGO`** pour sauter entre les **12 catégories** (`RHYTHM`, `TIME`, `HARMONY`, `JUX/OFF`, `GLITCH`, `EVOLVE`, `CHUNK`, `FILL`, `ECHO`, `ARP/MSK`, `MELODY`, `GROOVE`).
