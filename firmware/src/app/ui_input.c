@@ -63,7 +63,7 @@ static void ui_init(void)
 static uint8_t help_page_for_view(uint8_t view)
 {
     switch ((red_view_t)view) {
-    case RED_VIEW_HOME:     return 0;   /* general notation + quick start */
+    case RED_VIEW_HOME:     return 2;   /* HOME-specific card */
     case RED_VIEW_SEQ:      return 3;
     case RED_VIEW_EDIT:
     case RED_VIEW_STEPEDIT: return 4;
@@ -72,7 +72,7 @@ static uint8_t help_page_for_view(uint8_t view)
     case RED_VIEW_FX:
     case RED_VIEW_LFO:      return 7;
     case RED_VIEW_ARP:      return 8;
-    case RED_VIEW_GLO:      return 9;
+    case RED_VIEW_GLO:      return 0;   /* general notation + quick start, only from GLO */
     default:                return 0;
     }
 }

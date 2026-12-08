@@ -18,7 +18,7 @@ Every top-level button opens its view; **pressing it again** cycles through its 
 | **`FX`** | **Cycles 2 pages**: **`1/2 Delay & DJ Filter`** (Ping-Pong, LP/HP, Crush) ↔ **`2/2 Reverb & Chorus`** (Stereo Reverb, Size, BBD Chorus, Punch) |
 | **`LFO`** | **Cyclic LFO Modulator** (`1/8c..8c`, 8 rates, 4 waveforms, **6 targets**: `FILT/TONE/DLY/PAN/REV/CHOR`) |
 | **`ARP`** | **Instant Pattern Generator** (8 styles, density `1..16`, `1..3` oct, **64 seeds**) + **`TOP 10` (`TEST`)** before committing with `SAVE` |
-| **`GLO`** | **Short press**: **`1/2 Tempo/Scale/Chords`** (`K1 BPM`, `K2 Root`, `K3 Scale`, `K4 Prog`) ↔ **`2/2 System/Lang/Flash`** · **Long press (≥ 0.45 s)**: **Bilingual ROM Help for the current page** (`K1` prev/next page, `K4` EN/FR); cards 1–2 are Notation and Quick Start |
+| **`GLO`** | **Short press**: **`1/2 Tempo/Scale/Chords`** (`K1 BPM`, `K2 Root`, `K3 Scale`, `K4 Prog`) ↔ **`2/2 System/Lang/Flash`** · **Long press (≥ 0.45 s)**: **Bilingual ROM Help for the current page** (`K1` prev/next page, `K4` EN/FR); from GLO it opens the general Notation and Quick Start cards |
 | **`SEL`** | **Pure `SHIFT` key**: `SEL + B1–8` Mute · `SEL + ALGO` Strudel categories / BPM, `SEL + K1` Math bank · `SEL + OCT-/+` Octave · `SEL + T11` Clear Block |
 | **`SAVE`** | In `DRAFT` / `ARP`: **quantized hot-swap at next cycle** · Elsewhere: **dual-slot Flash `v6` save** (8 tracks × 8 Scenes `A–H` × 12 dynamic blocks + Math Sculpt + FX) |
 | **`PLAY`** | Start / Stop the continuous cycle clock from any view |
@@ -82,7 +82,7 @@ Every top-level button opens its view; **pressing it again** cycles through its 
 - **`FX 2/2`**: **Stereo Schroeder Reverb** (`REV`, `SIZE`), **Stereo BBD Chorus** (`CHOR`), **Analog Punch** (`PNCH`).
 - **`LFO`**: `1/8c..8c` (8 rates), `SIN/TRI/SQR/S&H`, 6 targets (`FILT/TONE/DLY/PAN/REV/CHOR`).
 - **`SEQ`**: **8 Scenes `A–H`** (`TOP 1–8` launch; `K4` sets each song step’s scene letter) + **16-step Song** (`1..16` bars per step, `OCT-/+` scrolls `1–8 / 9–16`). The **16-step song chain sits at the top**, with scenes A–H below; each scene remembers its own per-track mutes, patterns & blocks.
-- **`GLO 1/2`**: **`K1 BPM (40..240)`**, `K2 Root`, `K3 Scale`, `K4 Auto Chord Prog`. **`GLO 2/2`**: `K1 Lang (default EN)`, `K2 BPM`, `K3 Bank`, `K4 Panic` + telemetry. **`Hold GLO`**: ROM Help for the current page; `K1` pages, `K4` language.
+- **`GLO 1/2`**: **`K1 BPM (40..240)`**, `K2 Root`, `K3 Scale`, `K4 Auto Chord Prog`. **`GLO 2/2`**: `K1 Lang (default EN)`, `K2 BPM`, `K3 Bank`, `K4 Panic` + telemetry. **`Hold GLO`**: ROM Help for the current page; from GLO, general Notation/Quick Start. `K1` pages, `K4` language.
 
 ![ROM Help — Notation](docs/screens/help-en.png)
 

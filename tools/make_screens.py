@@ -31,8 +31,8 @@ SCENES = [
     ("lfo.png",          "260:HOME,440:PLAY,560:LFO,720:enc4:+8", 880, 920),
     ("arp-gen.png",      "260:HOME,440:ARP,640:enc2:+2", 800, 840),
     ("global.png",       "260:HOME,440-490:GLO", 660, 700),
-    ("help-en.png",      "260:HOME,440-1000:GLO", 1040, 1080),
-    ("help-fr.png",      "260:HOME,440-1000:GLO,1040:K4:+1", 1120, 1160),
+    ("help-en.png",      "260:HOME,440:GLO,700-1200:GLO", 1240, 1280),
+    ("help-fr.png",      "260:HOME,440:GLO,700-1200:GLO,1240:K4:+1", 1320, 1360),
 ]
 
 
