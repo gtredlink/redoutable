@@ -80,7 +80,8 @@ static const char *const kPackNames[RED_NUM_PACKS] = {
 };
 
 static const char *const kSnipCatNames[RED_NUM_SNIP_CATS] = {
-    "RHYTHM", "TIME", "HARMONY", "JUX/OFF", "GLITCH", "EVOLVE"
+    "RHYTHM", "TIME", "HARMONY", "JUX/OFF", "GLITCH", "EVOLVE",
+    "CHUNK", "FILL", "ECHO", "ARP/MSK", "MELODY", "GROOVE"
 };
 
 struct SnippetDef {
@@ -124,6 +125,36 @@ static const SnippetDef kSnippets[RED_NUM_SNIPPETS] = {
     {".palin()",    "Palindrome Fwd/Rev",    "Aller-Retour cyclique", 5, RED_BLK_ITER,    {ITER_PALIN, 2, 25, 10}},
     {".ev(4,rev)",  "Reverse every 4 cyc",   "Inverser ts les 4 cyc", 5, RED_BLK_EVERY,   {4, EVERY_REV, 100, 0}},
     {".ev(4,f2)",   "Double-time every 4",   "Double vit ts les 4",   5, RED_BLK_EVERY,   {4, EVERY_FAST2, 50, 0}},
+    /* 6: CHUNK (25..28) */
+    {".chk(4,rev)", "Chunk 4: Reverse slice","Tranche 1/4 inversee",  6, RED_BLK_CHUNK,   {2, CHUNK_REV, 0, 100}},
+    {".chk(4,o+)",  "Chunk 4: +1 Oct sweep", "Tranche 1/4 +1 Oct",    6, RED_BLK_CHUNK,   {2, CHUNK_OCTP, 0, 100}},
+    {".chk(4,f2)",  "Chunk 4: 2x Rush slice","Tranche 1/4 vit 2x",    6, RED_BLK_CHUNK,   {2, CHUNK_FAST2, 0, 100}},
+    {".chk(8,mut)", "Chunk 8: Moving cutout","Tranche 1/8 coupee",    6, RED_BLK_CHUNK,   {4, CHUNK_MUTE, 2, 100}},
+    /* 7: FILL (29..32) */
+    {".fil(4,r4)",  "Fill 4x Roll last beat","Fill roulement 4x fin", 7, RED_BLK_FILL,    {1, 1, FILL_ROLL4, 100}},
+    {".fil(4,snr)", "Fill Snare/Arp Burst",  "Fill burst fin mesure", 7, RED_BLK_FILL,    {1, 1, FILL_SNARE, 100}},
+    {".fil(4,drp)", "Fill Pre-Drop Silence", "Coupure avant le drop", 7, RED_BLK_FILL,    {1, 1, FILL_DROP, 100}},
+    {".fil(4,ris)", "Fill Rising Pitch End", "Montee fin de phrase",  7, RED_BLK_FILL,    {1, 2, FILL_RISE, 100}},
+    /* 8: ECHO (33..36) */
+    {".ech(3,1/8)", "Note Echo 3x @ 1/8",    "Echo notes 3x 1/8",     8, RED_BLK_ECHO,    {3, 3, 70, 0}},
+    {".ech(4,3/16)","Dotted Dub Echo 4x",    "Echo Dub pointe 4x",    8, RED_BLK_ECHO,    {4, 4, 72, 0}},
+    {".ech(3,+7)",  "Shimmer +1 Oct Echo",   "Echo Shimmer +1 Oct",   8, RED_BLK_ECHO,    {3, 3, 68, 7}},
+    {".ech(4,+2)",  "Ascending Arp Echo",    "Echo arpege montant",   8, RED_BLK_ECHO,    {4, 1, 75, 2}},
+    /* 9: ARP/MSK (37..40) */
+    {".arp(UP,16)", "Live Arp Up 1/16",      "Arpege montant 1/16",   9, RED_BLK_ARP,     {ARPBLK_UP, 4, 1, 70}},
+    {".arp(UD,12)", "Triplet Arp Up-Down",   "Arpege triolet A/R",    9, RED_BLK_ARP,     {ARPBLK_UPDN, 3, 2, 65}},
+    {".msk(CLAV)",  "Son Clave Rhythm Mask", "Masque Clave Son",      9, RED_BLK_MASK,    {3, 3, 0, 0}},
+    {".msk(OFFB)",  "Offbeat Syncopation",   "Masque contretemps",    9, RED_BLK_MASK,    {1, 1, 0, 0}},
+    /* 10: MELODY (41..44) */
+    {".add(EPIC)",  "Track Prog i-VI-III-7", "Prog piste i-VI-III",  10, RED_BLK_ADD,     {1, 2, 100, 0}},
+    {".add(OCT8)",  "Octave Jump Bassline",  "Saut d'octave 1/2c",   10, RED_BLK_ADD,     {4, 1, 100, 0}},
+    {".wlk(25%)",   "Turing Walk 25% Mut",   "Turing Machine 25%",   10, RED_BLK_WALK,    {25, 5, 2, 0}},
+    {".wlk(LOCK)",  "Locked Turing Loop",    "Boucle Turing figee",  10, RED_BLK_WALK,    {0, 5, 2, 3}},
+    /* 11: GROOVE (45..48) */
+    {".gat(0.25)",  "Acid Staccato 0.25x",   "Staccato acide 0.25x", 11, RED_BLK_GATE,    {1, GDYN_FLAT, 50, 35}},
+    {".gat(2.0)",   "Lush Legato 2.0x",      "Legato ample 2.0x",    11, RED_BLK_GATE,    {7, GDYN_FLAT, 50, 35}},
+    {".dyn(CRES)",  "Crescendo Velocity",    "Crescendo dynamique",  11, RED_BLK_GATE,    {4, GDYN_CRES, 80, 30}},
+    {".dyn(OFFB)",  "Offbeat Groove Accents","Accents contretemps",  11, RED_BLK_GATE,    {4, GDYN_OFFB, 75, 40}},
 };
 
 static const float kLfoRates[8] = {0.125f, 0.25f, 0.5f, 1.0f, 2.0f, 3.0f, 4.0f, 8.0f};
@@ -159,6 +190,11 @@ struct TrackRuntime {
     uint8_t     activeLeaf;
     uint8_t     lastEucStep;
     bool        eucInitialized;
+    uint8_t     arpLastStep;
+    bool        arpInitialized;
+    int8_t      walkBuf[16];
+    uint8_t     walkLastStep;
+    uint8_t     walkSeedInit;
     bool        isDrum;
     Rng         rng;
 };
@@ -347,6 +383,14 @@ static void evalTrack(uint8_t trkIdx, float prevCyclePhase, float currCyclePhase
     const Block *plyBlk   = nullptr;
     const Block *chordBlk = nullptr;
     const Block *iterBlk  = nullptr;
+    const Block *chunkBlk = nullptr;
+    const Block *fillBlk  = nullptr;
+    const Block *echoBlk  = nullptr;
+    const Block *arpBlk   = nullptr;
+    const Block *maskBlk  = nullptr;
+    const Block *addBlk   = nullptr;
+    const Block *walkBlk  = nullptr;
+    const Block *gateBlk  = nullptr;
     bool    evPalin = false;
     bool    evIter  = false;
 
@@ -387,26 +431,123 @@ static void evalTrack(uint8_t trkIdx, float prevCyclePhase, float currCyclePhase
             if (dropProb > 100) dropProb = 100;
             swingPct = blk.p[3];
             break;
-        case RED_BLK_JUX:
-            juxBlk = &blk;
-            break;
-        case RED_BLK_PLY:
-            plyBlk = &blk;
-            break;
-        case RED_BLK_CHORD:
-            chordBlk = &blk;
-            break;
-        case RED_BLK_ITER:
-            iterBlk = &blk;
-            break;
+        case RED_BLK_JUX:   juxBlk   = &blk; break;
+        case RED_BLK_PLY:   plyBlk   = &blk; break;
+        case RED_BLK_CHORD: chordBlk = &blk; break;
+        case RED_BLK_ITER:  iterBlk  = &blk; break;
+        case RED_BLK_CHUNK: chunkBlk = &blk; break;
+        case RED_BLK_FILL:  fillBlk  = &blk; break;
+        case RED_BLK_ECHO:  echoBlk  = &blk; break;
+        case RED_BLK_ARP:   arpBlk   = &blk; break;
+        case RED_BLK_MASK:  maskBlk  = &blk; break;
+        case RED_BLK_ADD:   addBlk   = &blk; break;
+        case RED_BLK_WALK:  walkBlk  = &blk; break;
+        case RED_BLK_GATE:  gateBlk  = &blk; break;
         default:
             break;
+        }
+    }
+
+    int8_t  extraDegAll = 0;
+    int32_t velBoost    = 0;
+    bool    chunkPly2   = false;
+    bool    fillSnare   = false;
+
+    /* CHUNK block (TidalCycles .chunk(n, fn): applies transform to a moving 1/n slice each cycle!) */
+    if (chunkBlk) {
+        static const uint32_t kChkDiv[6] = {2u, 3u, 4u, 6u, 8u, 16u};
+        uint32_t div = kChkDiv[chunkBlk->p[0] % 6];
+        uint32_t actSlice = cycleIdx % div;
+        if (chunkBlk->p[2] == 1) {
+            actSlice = (div - 1u) - (cycleIdx % div);
+        } else if (chunkBlk->p[2] == 2 && div > 1u) {
+            uint32_t span = (div - 1u) * 2u;
+            uint32_t p = cycleIdx % span;
+            actSlice = (p < div) ? p : (span - p);
+        }
+        uint32_t curSlice = (uint32_t)(currCyclePhase * (float)div);
+        if (curSlice >= div) curSlice = div - 1u;
+        uint32_t ch = (cycleIdx * 97u + curSlice * 31u + trkIdx * 13u) % 100u;
+        if (curSlice == actSlice && ch < (uint32_t)chunkBlk->p[3]) {
+            switch ((ChunkAction)chunkBlk->p[1]) {
+            case CHUNK_REV:   rev = !rev; break;
+            case CHUNK_OCTP:  extraOct += 1; break;
+            case CHUNK_OCTM:  extraOct -= 1; break;
+            case CHUNK_5TH:   extraDegAll += 4; break;
+            case CHUNK_FAST2: speed *= 2.0f; break;
+            case CHUNK_MUTE:  condMute = true; break;
+            case CHUNK_ACC:   velBoost += 28; break;
+            case CHUNK_PLY2:  chunkPly2 = true; break;
+            default: break;
+            }
+        }
+    }
+
+    /* FILL block (.lastOf(bars, act): triggers drum rolls / breaks on end of phrase!) */
+    if (fillBlk) {
+        static const uint32_t kFillBars[6] = {2u, 4u, 6u, 8u, 12u, 16u};
+        static const float    kFillWin[5]  = {0.125f, 0.25f, 0.5f, 0.75f, 1.0f};
+        uint32_t bars = kFillBars[fillBlk->p[0] % 6];
+        float    win  = kFillWin[fillBlk->p[1] % 5];
+        bool inBar = forceEveryActive || ((cycleIdx % bars) == (bars - 1u));
+        bool inWin = (currCyclePhase >= (1.0f - win));
+        uint32_t fh = (cycleIdx * 73u + trkIdx * 19u) % 100u;
+        if (inBar && inWin && fh < (uint32_t)fillBlk->p[3]) {
+            switch ((FillAction)fillBlk->p[2]) {
+            case FILL_ROLL2:  speed *= 2.0f; break;
+            case FILL_ROLL4:  speed *= 4.0f; break;
+            case FILL_SNARE:  speed *= 4.0f; fillSnare = true; break;
+            case FILL_OCTP:   extraOct += 1; break;
+            case FILL_REV:    rev = !rev; break;
+            case FILL_DROP:   condMute = true; break;
+            case FILL_RISE: {
+                float prog = (currCyclePhase - (1.0f - win)) / (win > 0.01f ? win : 1.0f);
+                extraDegAll = (int8_t)(extraDegAll + (int8_t)(prog * 7.0f));
+                break;
+            }
+            case FILL_GLITCH:
+                speed *= 3.0f;
+                dropProb = (int16_t)(dropProb + 25);
+                if (dropProb > 100) dropProb = 100;
+                break;
+            default: break;
+            }
         }
     }
 
     if (condMute) {
         rt.activeLeaf = RED_NO_NODE;
         return;
+    }
+
+    /* ADD block (per-track melodic/harmonic interval sequence .add("<...>")) */
+    if (addBlk) {
+        static const int8_t kAddSeqs[12][4] = {
+            {0,  2,  4,  2},  /* UP3 */
+            {0, -2,  2, -1},  /* EPIC */
+            {0,  3,  4,  0},  /* MIN */
+            {0,  4,  5,  3},  /* POP */
+            {0,  7,  0,  7},  /* OCT8 */
+            {0,  0,  2,  4},  /* WALK */
+            {0,  4,  2,  5},  /* 5THS */
+            {0, -1, -2, -3},  /* ANDA */
+            {0,  2,  4,  6},  /* ASC7 */
+            {0,  5,  3,  4},  /* NEO */
+            {0,  0,  0,  7},  /* DRP8 */
+            {0,  3,  5,  7},  /* PNT */
+        };
+        uint32_t sIdx = 0;
+        switch (addBlk->p[1] % 5) {
+        case 0: sIdx = (uint32_t)(currCyclePhase * 4.0f) & 3u; break;
+        case 1: sIdx = ((cycleIdx & 1u) * 2u + (uint32_t)(currCyclePhase * 2.0f)) & 3u; break;
+        case 2: sIdx = cycleIdx & 3u; break;
+        case 3: sIdx = (cycleIdx >> 1) & 3u; break;
+        default: sIdx = (cycleIdx >> 2) & 3u; break;
+        }
+        uint32_t ah = (cycleIdx * 43u + sIdx * 17u + trkIdx * 5u) % 100u;
+        if (ah < (uint32_t)addBlk->p[2]) {
+            extraDegAll = (int8_t)(extraDegAll + kAddSeqs[addBlk->p[0] % 12][sIdx] + (int8_t)addBlk->p[3]);
+        }
     }
 
     /* Apply ITER / PALINDROME / SHUFFLE / MIRROR phase transforms */
@@ -479,10 +620,132 @@ static void evalTrack(uint8_t trkIdx, float prevCyclePhase, float currCyclePhase
         pCurr = rp1;
     }
 
+    /* MASK block helper (12 musical 16-bit rhythm gates + rotation + invert) */
+    auto maskAllows = [&](float phase01) -> bool {
+        if (!maskBlk) return true;
+        static const uint16_t kMasks[12] = {
+            0x1111u, /* 0: 4/4  (0,4,8,12) */
+            0x4444u, /* 1: OFFB (2,6,10,14) */
+            0x4949u, /* 2: TRES (0,3,6,8,11,14) */
+            0x1449u, /* 3: CLAV (Son Clave: 0,3,6,10,12) */
+            0x1489u, /* 4: RUMB (Rumba Clave: 0,3,7,10,12) */
+            0x49A5u, /* 5: SYNC (Funk syncope) */
+            0x9695u, /* 6: BRK1 (Breakbeat) */
+            0x5459u, /* 7: BRK2 (2-Step garage) */
+            0x00FFu, /* 8: HALF (First half) */
+            0xFF00u, /* 9: HAL2 (Second half) */
+            0x9249u, /* 10: TRIP (Ternary 3-step) */
+            0x0841u, /* 11: SPAR (Minimal) */
+        };
+        static const uint32_t kMSteps[4] = {4u, 8u, 12u, 16u};
+        uint32_t mLen = kMSteps[maskBlk->p[1] % 4];
+        uint32_t step = (uint32_t)(phase01 * (float)mLen) % mLen;
+        uint32_t rstep = (step + (uint32_t)maskBlk->p[2]) % mLen;
+        uint32_t bit = (rstep * 16u) / mLen;
+        bool hit = ((kMasks[maskBlk->p[0] % 12] >> bit) & 1u) != 0u;
+        if (maskBlk->p[3]) hit = !hit;
+        return hit;
+    };
+
+    /* WALK block (Turing Machine bounded random walk with lockable loop) */
+    if (walkBlk) {
+        static const uint32_t kWLen[5] = {4u, 6u, 8u, 12u, 16u};
+        uint32_t wLen = kWLen[walkBlk->p[2] % 5];
+        int32_t  span = walkBlk->p[1] > 0 ? walkBlk->p[1] : 1;
+        uint8_t  seedTag = (uint8_t)(walkBlk->p[3] + 1);
+        if (rt.walkSeedInit != seedTag) {
+            rt.walkSeedInit = seedTag;
+            Rng wr(0x57414C4Bu ^ ((uint32_t)walkBlk->p[3] * 2654435761u) ^ ((uint32_t)trkIdx << 8));
+            int32_t cur = 0;
+            for (uint32_t wi = 0; wi < 16u; wi++) {
+                int32_t d = (int32_t)(wr.next() % 5u) - 2;
+                cur += d;
+                if (cur > span) cur = span;
+                if (cur < -span) cur = -span;
+                rt.walkBuf[wi] = (int8_t)cur;
+            }
+        }
+        uint32_t wStep = (uint32_t)(pCurr * (float)wLen) % wLen;
+        if (wStep != rt.walkLastStep) {
+            rt.walkLastStep = (uint8_t)wStep;
+            if (walkBlk->p[0] > 0 && rt.rng.chance(walkBlk->p[0])) {
+                static const int8_t kStepD[4] = {-2, -1, 1, 2};
+                int32_t nv = (int32_t)rt.walkBuf[wStep] + kStepD[rt.rng.next() & 3u];
+                if (nv > span) nv = span - 1;
+                if (nv < -span) nv = -span + 1;
+                rt.walkBuf[wStep] = (int8_t)nv;
+            }
+        }
+        int32_t wo = rt.walkBuf[wStep];
+        if (wo > span) wo = span;
+        if (wo < -span) wo = -span;
+        extraDegAll = (int8_t)(extraDegAll + wo);
+    }
+
     EvalEvent rawEv[8];
     uint32_t  nEv = 0;
+    int8_t    arpExtraDeg = 0;
+    int8_t    arpExtraSemi = 0;
 
-    if (eucBlk != nullptr) {
+    if (arpBlk != nullptr) {
+        /* Live ARP block: arpeggiates the note (or CHORD voicing!) under the playhead at RATE */
+        static const uint32_t kArpRates[7] = {4u, 6u, 8u, 12u, 16u, 24u, 32u};
+        uint32_t steps = kArpRates[arpBlk->p[1] % 7];
+        uint32_t curStep = (uint32_t)(pCurr * (float)steps);
+        if (curStep >= steps) curStep = steps - 1u;
+        bool stepped = (!rt.arpInitialized) || (curStep != rt.arpLastStep);
+        rt.arpInitialized = true;
+        rt.arpLastStep = (uint8_t)curStep;
+
+        uint8_t leaf = RED_NO_NODE;
+        tree.evaluate(pCurr, pCurr, false, rawEv, 0, &leaf);
+        rt.activeLeaf = leaf;
+        bool eucOk = (!eucBlk) || euclidHit(curStep, eucBlk->p[0], eucBlk->p[1], eucBlk->p[2]);
+        if (stepped && eucOk && maskAllows(pCurr) && leaf != RED_NO_NODE && tree.node(leaf).type == RED_NODE_NOTE) {
+            /* Build chord pool: from CHORD block if present, else melodic triad + octave */
+            int8_t pool[5] = {0, 2, 4, 7, 0};
+            uint32_t pLen = 4u;
+            if (chordBlk && !rt.isDrum) {
+                static const int8_t kCD[CHORD_COUNT][4] = {
+                    {4, 0, 0, 0}, {2, 4, 0, 0}, {2, 4, 6, 0}, {2, 4, 8, 0},
+                    {2, 4, 6, 10}, {1, 4, 0, 0}, {3, 4, 0, 0}, {4, 7, 0, 0}, {-3, 2, 6, 0}
+                };
+                static const uint8_t kCC[CHORD_COUNT] = {1, 2, 3, 3, 4, 2, 2, 2, 3};
+                uint8_t cv = (uint8_t)(chordBlk->p[0] % CHORD_COUNT);
+                pLen = (uint32_t)kCC[cv] + 1u;
+                for (uint32_t ci = 0; ci < kCC[cv]; ci++) pool[ci + 1u] = kCD[cv][ci];
+            }
+            uint32_t octs = (uint32_t)(arpBlk->p[2] > 0 ? arpBlk->p[2] : 1);
+            uint32_t total = pLen * octs;
+            uint32_t idx = curStep % total;
+            switch ((ArpBlkMode)arpBlk->p[0]) {
+            case ARPBLK_UP:   idx = curStep % total; break;
+            case ARPBLK_DOWN: idx = (total - 1u) - (curStep % total); break;
+            case ARPBLK_UPDN: {
+                uint32_t span = (total > 1u) ? ((total - 1u) * 2u) : 1u;
+                uint32_t k = curStep % span;
+                idx = (k < total) ? k : (span - k);
+                break;
+            }
+            case ARPBLK_CONV: idx = (curStep & 1u) ? (total - 1u - ((curStep >> 1) % total)) : ((curStep >> 1) % total); break;
+            case ARPBLK_DIV:  idx = (total / 2u + ((curStep & 1u) ? (curStep / 2u) : (total - (curStep / 2u) % total))) % total; break;
+            case ARPBLK_RND:  idx = rt.rng.next() % total; break;
+            case ARPBLK_OCT:  idx = (curStep % octs) * pLen; break;
+            default: break;
+            }
+            arpExtraDeg  = pool[idx % pLen];
+            arpExtraSemi = (int8_t)((idx / pLen) * 12u);
+
+            const red_node_t &nd = tree.node(leaf);
+            rawEv[0].value      = nd.value;
+            rawEv[0].velocity   = nd.velocity;
+            rawEv[0].flags      = nd.flags;
+            rawEv[0].nodeIdx    = leaf;
+            rawEv[0].gateCycles = (1.0f / (float)steps) * ((float)arpBlk->p[3] * 0.01f);
+            nEv = 1;
+        }
+    } else if (eucBlk != nullptr) {
+        rt.arpInitialized = false;
         int32_t pulses = eucBlk->p[0];
         int32_t steps  = eucBlk->p[1] > 0 ? eucBlk->p[1] : 1;
         int32_t rot    = eucBlk->p[2];
@@ -499,7 +762,7 @@ static void evalTrack(uint8_t trkIdx, float prevCyclePhase, float currCyclePhase
         tree.evaluate(pCurr, pCurr, false, rawEv, 0, &leaf);
         rt.activeLeaf = leaf;
 
-        if (stepped && euclidHit(curStep, pulses, steps, rot) && rt.rng.chance(prob)) {
+        if (stepped && euclidHit(curStep, pulses, steps, rot) && maskAllows(pCurr) && rt.rng.chance(prob)) {
             if (leaf != RED_NO_NODE && tree.node(leaf).type == RED_NODE_NOTE) {
                 const red_node_t &nd = tree.node(leaf);
                 rawEv[0].value      = nd.value;
@@ -512,6 +775,7 @@ static void evalTrack(uint8_t trkIdx, float prevCyclePhase, float currCyclePhase
         }
     } else {
         rt.eucInitialized = false;
+        rt.arpInitialized = false;
         nEv = tree.evaluate(pPrev, pCurr, justStarted, rawEv, 8, &rt.activeLeaf);
     }
 
@@ -554,6 +818,29 @@ static void evalTrack(uint8_t trkIdx, float prevCyclePhase, float currCyclePhase
 
     auto pushNote = [&](int8_t pitch, uint8_t vel, uint8_t nodeIdx, float gate) {
         if (outCount >= maxOut) return;
+        /* Apply GATE & DYN block shaping to every emitted note */
+        if (gateBlk) {
+            static const float kGateMul[9] = {0.15f, 0.25f, 0.4f, 0.6f, 1.0f, 1.3f, 1.6f, 2.0f, 3.0f};
+            gate *= kGateMul[gateBlk->p[0] % 9];
+            if (gateBlk->p[1] != GDYN_FLAT && gateBlk->p[2] > 0) {
+                float shape = 1.0f;
+                switch ((GateDynMode)gateBlk->p[1]) {
+                case GDYN_CRES: shape = currCyclePhase; break;
+                case GDYN_DECR: shape = 1.0f - currCyclePhase; break;
+                case GDYN_DOWN: shape = ((uint32_t)(currCyclePhase * 8.0f) % 4u == 0u) ? 1.0f : 0.35f; break;
+                case GDYN_OFFB: shape = (((uint32_t)(currCyclePhase * 8.0f) & 1u) != 0u) ? 1.0f : 0.35f; break;
+                case GDYN_RND:  shape = (float)(rt.rng.next() % 100u) * 0.01f; break;
+                default: break;
+                }
+                float amt = (float)gateBlk->p[2] * 0.01f;
+                float minv = (float)gateBlk->p[3] * 0.01f;
+                float scale = (1.0f - amt) + amt * (minv + (1.0f - minv) * shape);
+                int32_t nv = (int32_t)((float)vel * scale);
+                if (nv < 14) nv = 14;
+                if (nv > 127) nv = 127;
+                vel = (uint8_t)nv;
+            }
+        }
         red_note_event_t &ev = out[outCount++];
         ev.track       = trkIdx;
         ev.pitch       = pitch;
@@ -563,10 +850,16 @@ static void evalTrack(uint8_t trkIdx, float prevCyclePhase, float currCyclePhase
     };
 
     for (uint32_t i = 0; i < nEv && outCount < maxOut; i++) {
+        if (!arpBlk && !eucBlk && !maskAllows(pCurr)) continue;
         if (dropProb > 0 && rt.rng.chance(dropProb)) continue;
 
-        int8_t pitch = resolvePitch(rawEv[i], 0, 0);
-        int32_t v = (int32_t)rawEv[i].velocity;
+        int8_t fDeg = extraDegAll + arpExtraDeg;
+        if (fillSnare) {
+            if (rt.isDrum) fDeg = (int8_t)(((uint32_t)(currCyclePhase * 16.0f) & 1u) ? 1 : 3);
+            else           fDeg = (int8_t)(fDeg + ((uint32_t)(currCyclePhase * 16.0f) & 3u) * 2);
+        }
+        int8_t pitch = resolvePitch(rawEv[i], fDeg, arpExtraSemi);
+        int32_t v = (int32_t)rawEv[i].velocity + velBoost;
         if (swingPct > 0 || humanPct > 0) {
             int32_t hp = (swingPct > humanPct) ? swingPct : humanPct;
             int32_t jitter = (int32_t)(rt.rng.next() % 25u) - 12;
@@ -580,12 +873,12 @@ static void evalTrack(uint8_t trkIdx, float prevCyclePhase, float currCyclePhase
         if (v > 127) v = 127;
         uint8_t vel = (uint8_t)v;
         float gate = rawEv[i].gateCycles / speed;
-        if (plyBlk) gate *= 0.45f;
+        if (plyBlk || chunkPly2) gate *= 0.45f;
 
         pushNote(pitch, vel, rawEv[i].nodeIdx, gate);
 
-        /* CHORD block (instant voicing when STRM == 0, on melodic tracks) */
-        if (chordBlk && !rt.isDrum && chordBlk->p[2] == 0) {
+        /* CHORD block (instant voicing when STRM == 0 and no ARP block consuming it!) */
+        if (chordBlk && !arpBlk && !rt.isDrum && chordBlk->p[2] == 0) {
             static const int8_t kChdDeg[CHORD_COUNT][4] = {
                 {4, 0, 0, 0},  /* 5TH */
                 {2, 4, 0, 0},  /* TRI */
@@ -604,7 +897,7 @@ static void evalTrack(uint8_t trkIdx, float prevCyclePhase, float currCyclePhase
             if (cvel < 20u) cvel = 20u;
             for (uint8_t ci = 0; ci < kChdCnt[cv]; ci++) {
                 int8_t extraSemi = (ci < inv) ? 12 : 0;
-                int8_t cp = resolvePitch(rawEv[i], kChdDeg[cv][ci], extraSemi);
+                int8_t cp = resolvePitch(rawEv[i], (int8_t)(kChdDeg[cv][ci] + fDeg), extraSemi);
                 pushNote(cp, cvel, rawEv[i].nodeIdx, gate);
             }
         }
@@ -621,13 +914,13 @@ static void evalTrack(uint8_t trkIdx, float prevCyclePhase, float currCyclePhase
                 else if (juxBlk->p[0] == JUX_2OCT) js = 24;
                 uint8_t jv = (uint8_t)((vel * (uint32_t)juxBlk->p[1]) / 100u);
                 if (jv < 18u) jv = 18u;
-                pushNote(resolvePitch(rawEv[i], jd, js), jv, rawEv[i].nodeIdx, gate);
+                pushNote(resolvePitch(rawEv[i], (int8_t)(jd + fDeg), (int8_t)(js + arpExtraSemi)), jv, rawEv[i].nodeIdx, gate);
             }
         }
     }
 
-    /* CHORD strummed extra voices (STRM > 0: 6 strum speeds up to 1/8 cycle) */
-    if (chordBlk && !rt.isDrum && chordBlk->p[2] > 0 && outCount < maxOut) {
+    /* CHORD strummed extra voices (STRM > 0, skipped if ARP block consumes chord) */
+    if (chordBlk && !arpBlk && !rt.isDrum && chordBlk->p[2] > 0 && outCount < maxOut) {
         static const float kStrumStep[7] = {
             0.0f, 0.015625f, 0.03125f, 0.041667f, 0.0625f, 0.083333f, 0.125f
         };
@@ -654,12 +947,12 @@ static void evalTrack(uint8_t trkIdx, float prevCyclePhase, float currCyclePhase
     }
 
     /* PLY / STUT ratchet repeats (2x..16x sample-accurate sub-beat echoes!) */
-    if (plyBlk && outCount < maxOut) {
+    if ((plyBlk || chunkPly2) && outCount < maxOut) {
         static const uint8_t kPlyN[8] = {2u, 3u, 4u, 5u, 6u, 8u, 12u, 16u};
-        uint8_t N = kPlyN[plyBlk->p[0] % 8];
-        int32_t dec = plyBlk->p[1];
-        int8_t  ramp = (int8_t)plyBlk->p[2];
-        uint32_t prob = (uint32_t)plyBlk->p[3];
+        uint8_t N = plyBlk ? kPlyN[plyBlk->p[0] % 8] : 2u;
+        int32_t dec = plyBlk ? plyBlk->p[1] : 15;
+        int8_t  ramp = plyBlk ? (int8_t)plyBlk->p[2] : 0;
+        uint32_t prob = plyBlk ? (uint32_t)plyBlk->p[3] : 100u;
         float sub = 0.25f / (float)N;
         for (uint8_t r = 1u; r < N && outCount < maxOut; r++) {
             float ofs = sub * (float)r;
@@ -672,8 +965,33 @@ static void evalTrack(uint8_t trkIdx, float prevCyclePhase, float currCyclePhase
                 if (scale < 15) scale = 15;
                 uint8_t pv = (uint8_t)((pev[i].velocity * (uint32_t)scale) / 100u);
                 if (pv < 16u) pv = 16u;
-                int8_t rdeg = (int8_t)(ramp * (int8_t)r);
+                int8_t rdeg = (int8_t)(ramp * (int8_t)r + extraDegAll);
                 pushNote(resolvePitch(pev[i], rdeg, 0), pv, pev[i].nodeIdx, sub * 0.75f);
+            }
+        }
+    }
+
+    /* ECHO block (rhythmic note/MIDI echo with feedback decay & per-bounce pitch shift!) */
+    if (echoBlk && outCount < maxOut) {
+        static const float kEchoDiv[8] = {
+            0.03125f, 0.0625f, 0.083333f, 0.125f, 0.1875f, 0.25f, 0.333333f, 0.5f
+        };
+        uint8_t reps = (uint8_t)(echoBlk->p[0] > 0 ? echoBlk->p[0] : 1);
+        float   div  = kEchoDiv[echoBlk->p[1] % 8];
+        float   fb   = (float)echoBlk->p[2] * 0.01f;
+        int8_t  trns = (int8_t)echoBlk->p[3];
+        float   gain = 1.0f;
+        for (uint8_t r = 1u; r <= reps && outCount < maxOut; r++) {
+            gain *= fb;
+            if (gain < 0.10f) break;
+            float ofs = div * (float)r;
+            EvalEvent eev[2];
+            uint32_t en = tree.evaluate(wrap01(pPrev - ofs), wrap01(pCurr - ofs), false, eev, 2, nullptr);
+            for (uint32_t i = 0; i < en && outCount < maxOut; i++) {
+                uint8_t evv = (uint8_t)((float)eev[i].velocity * gain);
+                if (evv < 14u) evv = 14u;
+                int8_t edeg = (int8_t)(trns * (int8_t)r + extraDegAll);
+                pushNote(resolvePitch(eev[i], edeg, 0), evv, eev[i].nodeIdx, (eev[i].gateCycles / speed) * 0.85f);
             }
         }
     }
@@ -904,6 +1222,11 @@ void red_engine_init(void) {
         rt.activeLeaf       = RED_NO_NODE;
         rt.lastEucStep      = 0;
         rt.eucInitialized   = false;
+        rt.arpLastStep      = 0;
+        rt.arpInitialized   = false;
+        for (uint32_t wi = 0; wi < 16u; wi++) rt.walkBuf[wi] = 0;
+        rt.walkLastStep     = 0xFFu;
+        rt.walkSeedInit     = 0u;
         rt.isDrum           = (t == 3u || t == 7u);
         rt.rng              = red::Rng(0x52454431u + t * 7919u);
     }
@@ -965,6 +1288,7 @@ void red_engine_set_playing(int playing) {
         }
         for (uint32_t t = 0; t < RED_NUM_TRACKS; t++) {
             g_eng.tracks[t].eucInitialized = false;
+            g_eng.tracks[t].arpInitialized = false;
         }
     }
     g_eng.playing = p;
@@ -987,7 +1311,7 @@ void red_engine_trigger_test(uint8_t trk, int use_arp_preview) {
             g_eng.testUseSeed = true;
         }
         for (uint32_t b = 0; b < RED_NUM_BLOCKS; b++) {
-            if (sc.blocks[trk][b].type == RED_BLK_EVERY) hasEvery = true;
+            if (sc.blocks[trk][b].type == RED_BLK_EVERY || sc.blocks[trk][b].type == RED_BLK_FILL) hasEvery = true;
         }
     }
     g_eng.testMaxCycles   = hasEvery ? 2u : 1u;
@@ -995,6 +1319,7 @@ void red_engine_trigger_test(uint8_t trk, int use_arp_preview) {
     g_eng.testCycle       = 0u;
     g_eng.testJustStarted = true;
     g_eng.tracks[trk].eucInitialized = false;
+    g_eng.tracks[trk].arpInitialized = false;
     g_eng.testActive      = true;
 }
 void red_engine_stop_test(void) {
@@ -1810,6 +2135,61 @@ void red_track_format_code(uint8_t trk, char *out, uint32_t cap,
             } else {
                 static const char *const IM[red::ITER_COUNT] = {".iter()", ".pal()", ".shuf()", ".mir()", ".ibk()"};
                 p = red::cpyS(p, end, IM[blk.p[0] % red::ITER_COUNT]);
+            }
+        } else if (blk.type == RED_BLK_CHUNK) {
+            static const char *const CD[6] = {"2", "3", "4", "6", "8", "16"};
+            static const char *const CA[red::CHUNK_COUNT] = {"rev", "o+", "o-", "5th", "f2", "mut", "acc", "p2"};
+            p = red::cpyS(p, end, ".chk(");
+            p = red::cpyS(p, end, CD[blk.p[0] % 6]);
+            p = red::cpyS(p, end, ",");
+            p = red::cpyS(p, end, CA[blk.p[1] % red::CHUNK_COUNT]);
+            p = red::cpyS(p, end, ")");
+        } else if (blk.type == RED_BLK_FILL) {
+            static const char *const FB[6] = {"2", "4", "6", "8", "12", "16"};
+            static const char *const FA[red::FILL_COUNT] = {"r2", "r4", "snr", "o+", "rev", "drp", "ris", "glc"};
+            p = red::cpyS(p, end, ".fil(");
+            p = red::cpyS(p, end, FB[blk.p[0] % 6]);
+            p = red::cpyS(p, end, ",");
+            p = red::cpyS(p, end, FA[blk.p[2] % red::FILL_COUNT]);
+            p = red::cpyS(p, end, ")");
+        } else if (blk.type == RED_BLK_ECHO) {
+            static const char *const ED[8] = {"1/32", "1/16", "1/12", "1/8", "3/16", "1/4", "1/3", "1/2"};
+            p = red::cpyS(p, end, ".ech(");
+            p = red::cpyI(p, end, blk.p[0]);
+            p = red::cpyS(p, end, ",");
+            p = red::cpyS(p, end, ED[blk.p[1] % 8]);
+            p = red::cpyS(p, end, ")");
+        } else if (blk.type == RED_BLK_ARP) {
+            static const char *const AM[red::ARPBLK_COUNT] = {"up", "dn", "ud", "cnv", "div", "rnd", "oct"};
+            p = red::cpyS(p, end, ".arp(");
+            p = red::cpyS(p, end, AM[blk.p[0] % red::ARPBLK_COUNT]);
+            p = red::cpyS(p, end, ")");
+        } else if (blk.type == RED_BLK_MASK) {
+            static const char *const MP[12] = {"4/4", "off", "trs", "clv", "rmb", "snc", "bk1", "bk2", "hl1", "hl2", "trp", "spr"};
+            p = red::cpyS(p, end, blk.p[3] ? ".imsk(" : ".msk(");
+            p = red::cpyS(p, end, MP[blk.p[0] % 12]);
+            p = red::cpyS(p, end, ")");
+        } else if (blk.type == RED_BLK_ADD) {
+            static const char *const AS[12] = {"up3", "epc", "min", "pop", "oc8", "wlk", "5th", "and", "as7", "neo", "dp8", "pnt"};
+            p = red::cpyS(p, end, ".add(");
+            p = red::cpyS(p, end, AS[blk.p[0] % 12]);
+            p = red::cpyS(p, end, ")");
+        } else if (blk.type == RED_BLK_WALK) {
+            p = red::cpyS(p, end, ".wlk(");
+            if (blk.p[0] == 0) p = red::cpyS(p, end, "lck");
+            else p = red::cpyI(p, end, blk.p[0]);
+            p = red::cpyS(p, end, ")");
+        } else if (blk.type == RED_BLK_GATE) {
+            static const char *const GT[9] = {".15", ".25", ".4", ".6", "1", "1.3", "1.6", "2", "3"};
+            static const char *const GD[red::GDYN_COUNT] = {"flt", "crs", "dec", "dwn", "off", "rnd"};
+            if (blk.p[1] != red::GDYN_FLAT) {
+                p = red::cpyS(p, end, ".dyn(");
+                p = red::cpyS(p, end, GD[blk.p[1] % red::GDYN_COUNT]);
+                p = red::cpyS(p, end, ")");
+            } else {
+                p = red::cpyS(p, end, ".gat(");
+                p = red::cpyS(p, end, GT[blk.p[0] % 9]);
+                p = red::cpyS(p, end, ")");
             }
         }
     }

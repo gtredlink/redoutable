@@ -30,10 +30,18 @@ typedef enum {
     RED_BLK_EVERY   = 3,     /* K1:EveryN, K2:Action, K3:Param, K4:Offset */
     RED_BLK_DEGRADE = 4,     /* K1:Speed, K2:Rev, K3:DropProb, K4:Swing */
     RED_BLK_JUX     = 5,     /* K1:Act(OCT+/5TH/REV..), K2:Vel, K3:Off, K4:Prob */
-    RED_BLK_PLY     = 6,     /* K1:Rep(2..6x), K2:Decay, K3:Ramp, K4:Prob */
+    RED_BLK_PLY     = 6,     /* K1:Rep(2..16x), K2:Decay, K3:Ramp, K4:Prob */
     RED_BLK_CHORD   = 7,     /* K1:Voic(5TH/TRI/7TH..), K2:Inv, K3:Strum, K4:Vel */
-    RED_BLK_ITER    = 8,     /* K1:Mode(ITER/PAL/SHF/MIR), K2:Step, K3:Acc, K4:Hum */
-    RED_BLK_COUNT   = 9
+    RED_BLK_ITER    = 8,     /* K1:Mode(ITER/PAL/SHF/MIR/BCK), K2:Step, K3:Acc, K4:Hum */
+    RED_BLK_CHUNK   = 9,     /* K1:Div(2..16), K2:Act, K3:Dir(FWD/BCK/PNG), K4:Prob */
+    RED_BLK_FILL    = 10,    /* K1:Bar(2..16), K2:Win(1/8..1), K3:Act, K4:Prob */
+    RED_BLK_ECHO    = 11,    /* K1:Reps(1..8), K2:Div(1/32..1/2), K3:Fb%, K4:Transp/Rep */
+    RED_BLK_ARP     = 12,    /* K1:Mode(UP..OCT), K2:Rate(1/4..1/32), K3:Oct(1..3), K4:Gate% */
+    RED_BLK_MASK    = 13,    /* K1:Pat(12), K2:Steps(4..16), K3:Rot, K4:Inv(0/1) */
+    RED_BLK_ADD     = 14,    /* K1:Seq(12), K2:Rate(1/4c..4c), K3:Prob%, K4:BaseOff */
+    RED_BLK_WALK    = 15,    /* K1:Mut%(0=Lock), K2:Span(1..14), K3:Len(4..16), K4:Seed */
+    RED_BLK_GATE    = 16,    /* K1:Gate(0.15..3x), K2:Dyn(6), K3:Amt%, K4:MinVel% */
+    RED_BLK_COUNT   = 17
 } red_block_type_t;
 
 typedef enum {

@@ -57,6 +57,51 @@ enum IterMode : int16_t {
     ITER_COUNT = 5
 };
 
+enum ChunkAction : int16_t {
+    CHUNK_REV   = 0,
+    CHUNK_OCTP  = 1,
+    CHUNK_OCTM  = 2,
+    CHUNK_5TH   = 3,
+    CHUNK_FAST2 = 4,
+    CHUNK_MUTE  = 5,
+    CHUNK_ACC   = 6,
+    CHUNK_PLY2  = 7,
+    CHUNK_COUNT = 8
+};
+
+enum FillAction : int16_t {
+    FILL_ROLL2  = 0,
+    FILL_ROLL4  = 1,
+    FILL_SNARE  = 2,
+    FILL_OCTP   = 3,
+    FILL_REV    = 4,
+    FILL_DROP   = 5,
+    FILL_RISE   = 6,
+    FILL_GLITCH = 7,
+    FILL_COUNT  = 8
+};
+
+enum ArpBlkMode : int16_t {
+    ARPBLK_UP    = 0,
+    ARPBLK_DOWN  = 1,
+    ARPBLK_UPDN  = 2,
+    ARPBLK_CONV  = 3,
+    ARPBLK_DIV   = 4,
+    ARPBLK_RND   = 5,
+    ARPBLK_OCT   = 6,
+    ARPBLK_COUNT = 7
+};
+
+enum GateDynMode : int16_t {
+    GDYN_FLAT  = 0,
+    GDYN_CRES  = 1,
+    GDYN_DECR  = 2,
+    GDYN_DOWN  = 3,
+    GDYN_OFFB  = 4,
+    GDYN_RND   = 5,
+    GDYN_COUNT = 6
+};
+
 struct Block {
     uint8_t type;    /* red_block_type_t */
     int16_t p[4];    /* K1..K4 parameters */

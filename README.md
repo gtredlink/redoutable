@@ -1,4 +1,4 @@
-# REDOUTABLE (`v0.2.0`)
+# REDOUTABLE (`v0.3.0`)
 
 > **Try it online:** [website](https://gtredlink.github.io/) · [native browser demo](https://gtredlink.github.io/redoutable-demo/) · [downloads](https://gtredlink.github.io/#firmwares)
 
@@ -8,9 +8,9 @@
 
 ---
 
-## Real Hardware Emulator Screenshots (`v0.2.0`)
+## Real Hardware Emulator Screenshots (`v0.3.0`)
 
-| Boot Splashscreen (`v0.2.0`) | Global Live Code (`HOME`) | 6-Block Pipeline (`EDIT 1/3`) |
+| Boot Splashscreen (`v0.3.0`) | Global Live Code (`HOME`) | 16 Strudel Blocks (`EDIT 1/3`) |
 | :---: | :---: | :---: |
 | ![Boot Splash](docs/screens/splash.png) | ![Global Live Code](docs/screens/main.png) | ![6-Block Pipeline](docs/screens/edit-blocks.png) |
 
@@ -36,9 +36,10 @@
     - **BASS**: `DUB`, `DNB`, `TRAP`, `GARAGE` · **RETRO**: `CHIP`, `SYNTHW`, `ELECTR`, `DISCO`
     - **WORLD**: `AFRO`, `ORIENT`, `LATIN`, `ZEN` · **IDM**: `IDM`, `GLITCH`, `MINIML`, `CINEMA`
   - Hold **`SEL` + turn `PRESET` / `K1`** (or turn **`ALGO`** on `HOME`) to jump directly across **Big Categories**; turn **`PRESET` / `K1`** to browse sub-packs!
-- **6 Chainable Strudel/TidalCycles Blocks per Track (`EDIT 1/3`, `[SRC] > [B1..B6]`) & Expanded Ranges**:
-  - **8 iconic live-coding block types**: **`EUC`** (`.euc(0..32,1..32)`), **`SCALE`** (`-24..+24` transp, `-3..+3` oct), **`EVERY`** (`1..16` cycles, 10 actions `REV/F2/F3/F4/SLW/O+/O-/MUT/PAL/ITR`), **`DEGRADE`** (`0.25x..8x` 11 speeds, rev, drop, swing), **`JUX / OFF`** (10 parallel actions & 9 canon offsets `0..1/2`), **`PLY / STUT`** (`2x..16x` ratchets, decay, `-7..+7` pitch ramp), **`CHORD`** (9 voicings `5TH/TRI/7TH/9TH/11TH/SUS2/SUS4/OCT2/DROP` + inversions + 7 strums), and **`ITER / PALIN`** (5 modes `ITER/PALN/SHUF/MIRR/BACK`, `2..16` steps, accent & humanize).
-  - Navigate all 7 slots with **`OCT-` / `OCT+`** (`◄ / ►`), turn **`ALGO`** (or `PRESET`) to scroll **24 curated Strudel recipes**, and hold **`SEL` + `ALGO`** to jump the **6 Function Categories** (`RHYTHM`, `TIME`, `HARMONY`, `JUX/OFF`, `GLITCH`, `EVOLVE`).
+- **16 Strudel/TidalCycles Block Types & 6 Chainable Slots (`EDIT 1/3`, `[SRC] > [B1..B6]`)**:
+  - **Classic 8 blocks**: **`EUC`** (`.euc(0..32,1..32)`), **`SCALE`** (`±24` transp, `±3` oct), **`EVERY`** (`1..16` cyc, 10 actions), **`DEGRADE`** (11 speeds `0.25x..8x`, rev, drop, swing), **`JUX / OFF`** (10 parallel actions & 9 canon offsets `0..1/2`), **`PLY / STUT`** (`2x..16x` ratchets, `-7..+7` ramp), **`CHORD`** (9 voicings + inversions + 7 strums), **`ITER / PALIN`** (5 modes, `2..16` steps, accent & humanize).
+  - **8 New Advanced Live-Coding Blocks (`v0.3.0`)**: **`CHUNK`** (`.chk(n, act)` moving TidalCycles slice transform), **`FILL`** (`.fil(bars, act)` end-of-phrase rolls, snare bursts, pre-drop silences & risers), **`ECHO`** (`.ech(reps, div, fb, transp)` rhythmic MIDI/note echo with pitch-shift feedback), **`ARP`** (`.arp(mode, rate, oct)` live arpeggiator — pairs directly after `CHORD`!), **`MASK`** (`.msk(pat)` 12 rhythmic gates like Son/Rumba Clave, Tresillo, Offbeat, Breakbeat + rotate & invert), **`ADD`** (`.add(seq)` 12 per-track melodic/harmonic sequences), **`WALK`** (`.wlk(mut%, len)` lockable Turing Machine random walk), and **`GATE`** (`.gat()`/`.dyn()` acid staccato `0.15x` ↔ legato `3x` + 6 velocity curves).
+  - Navigate all 7 slots with **`OCT-` / `OCT+`** (`◄ / ►`), turn **`ALGO`** (or `PRESET`) to scroll **48 curated Strudel recipes**, and hold **`SEL` + `ALGO`** to jump the **12 Function Categories** (`RHYTHM`, `TIME`, `HARMONY`, `JUX/OFF`, `GLITCH`, `EVOLVE`, `CHUNK`, `FILL`, `ECHO`, `ARP/MSK`, `MELODY`, `GROOVE`).
   - Applying a function on an empty `INIT` track automatically seeds a musical starter motif (`AUTO+`) so you hear results right away!
 - **8 Independent Scenes (`A..H`) & 16-Step Song Arranger (`SEQ`)**:
   - 8 full scenes (`A` Intro, `B` Groove, `C` Break, `D` Drop, `E` Rhythm, `F` Melo, `G` Peak, `H` Outro), each retaining its own per-track mutes, patterns, and 6-block pipelines.
@@ -95,13 +96,13 @@
 ### 3. Build FM-1 Firmware Package (`.fwsc`)
 Requires Linux x86-64, Python 3 + Pillow, JieLi `pi32v2` toolchain (`~/.jieli/toolchain`), and AC79 SDK (`~/fw-AC79_AIoT_SDK`).
 ```bash
-./build.sh --release 0.2.0
+./build.sh --release 0.3.0
 ```
 Automatically enforces **zero `double`**, **zero heap allocation (`malloc`/`new`)**, and **`firmware/hal/`-only MMIO isolation**.
 
 ### 4. Flash to M-VAVE FM-1 (Linux)
 ```bash
-m-flasher flash build/redoutable-0.2.0.fwsc
+m-flasher flash build/redoutable-0.3.0.fwsc
 ```
 > Hold **`OCT-` + `OCT+`** for 5 seconds on REDOUTABLE to enter `UBOOT` update mode.
 

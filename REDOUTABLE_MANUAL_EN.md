@@ -1,4 +1,4 @@
-# REDOUTABLE (`v0.2.0`) — Complete User Manual (EN)
+# REDOUTABLE (`v0.3.0`) — Complete User Manual (EN)
 
 **REDOUTABLE** is a standalone **"Live-Coding by Blocks" & Mathematical Synthesis** custom firmware for the **M-VAVE FM-1**, inspired by **Strudel / TidalCycles**, **Sonic Pi**, **FoxDot**, **MusicLab**, and **Loopmaster** — completely playable on the hardware with no computer keyboard.
 
@@ -12,7 +12,7 @@ Every top-level button opens its view; **pressing it again** cycles through its 
 | :--- | :--- |
 | **`HOME`** | **Global Live Code Terminal** (8 tracks `T1..T8`, 24 Packs across 6 Categories, quick FX) |
 | **`SEQ`** | **8 Scenes (`A–H`) & 16-Step Song Arranger** for complete track arrangement (each scene stores its own mutes, patterns & blocks) |
-| **`EDIT`** | **Cycles 3 pages**: **`1/3 Blocks`** (`[SRC > B1..B6]` + `ALGO` 24 recipes) → **`2/3 Notes`** (in-place step editor on preset `SRC`) → **`3/3 Piano -> Code`** (27 keys) |
+| **`EDIT`** | **Cycles 3 pages**: **`1/3 Blocks`** (`[SRC > B1..B6]`, **16 block types** + `ALGO` **48 recipes in 12 categories**) → **`2/3 Notes`** (in-place step editor) → **`3/3 Piano -> Code`** (27 keys) |
 | **`REC`** | **Live Loop Capture** (`Piano -> Code` directly over the running cycle) |
 | **`ENV`** | **Cycles 2 pages**: **`1/2 Voices & Math`** (32 Classic + **32 Math Formulas** via `SEL` Shift) ↔ **`2/2 Math Sculpt`** (`MOD / FOLD / P-ENV / NOISE`, saved in Flash) |
 | **`FX`** | **Cycles 2 pages**: **`1/2 Delay & DJ Filter`** (Ping-Pong, LP/HP, Crush) ↔ **`2/2 Reverb & Chorus`** (Stereo Reverb, Size, BBD Chorus, Punch) |
@@ -24,7 +24,7 @@ Every top-level button opens its view; **pressing it again** cycles through its 
 | **`PLAY`** | Start / Stop the continuous cycle clock from any view |
 | **`OCT-` / `OCT+`** | **Hybrid mode**: **`◄ / ►`** in `EDIT 1/3` (slots `SRC..B6`), `EDIT 2/3` (steps `1..8`), `SEQ` (Song steps `1..16`), and `Help` · **Octave (`-2..+2`)** for live keyboard (`B9–16`) and `DRAFT` · **Hold both 5 s** = `UBOOT` |
 
-> **Encoders**: **`SELECT`** = Track `T1..T8` everywhere · **`ALGO`** = **24 Strudel Functions** in `EDIT 1/3` (`SEL + ALGO` = 6 categories) or **Pack Categories** on `HOME` (`SEL + ALGO` = quick BPM) · **`PRESET`** = **24 Packs** on `HOME` (`SEL + PRESET` = 6 categories), **Voices/Math** on `ENV`, **Styles** on `ARP`.
+> **Encoders**: **`SELECT`** = Track `T1..T8` everywhere · **`ALGO`** = **48 Strudel Functions** in `EDIT 1/3` (`SEL + ALGO` = **12 categories**) or **Pack Categories** on `HOME` (`SEL + ALGO` = quick BPM) · **`PRESET`** = **24 Packs** on `HOME` (`SEL + PRESET` = 6 categories), **Voices/Math** on `ENV`, **Styles** on `ARP`.
 
 ### Physical FM-1 Keyboard Mapping (Zero-Flicker LEDs)
 - **Bottom WHITE `1–8` (left)**: Select Track `T1–T8` (`ENV 1/2`: pick Voice `1–8`; **`SEL + B1–8`**: **Mute / Unmute `T1–T8`** with live Mute LEDs!).
@@ -50,9 +50,10 @@ Every top-level button opens its view; **pressing it again** cycles through its 
 
 ![6 Strudel Blocks 1/3](docs/screens/edit-blocks.png) ![Step Note Editor 2/3](docs/screens/edit-notes.png) ![Piano -> Code 3/3](docs/screens/draft-piano.png)
 
-- **`EDIT 1/3` — 6-Block Pipeline (`[SRC] > [B1..B6]`)**:
-  - **8 Strudel/TidalCycles Block Types (expanded ranges)**: **`EUC`** (`0..32` pulses/steps), **`SCALE`** (`-24..+24` transp, `-3..+3` oct), **`EVERY`** (`1..16` cyc, 10 actions `REV/F2/F3/F4/SLW/O+/O-/MUT/PAL/ITR`), **`DEGRADE`** (11 speeds `0.25x..8x`, rev, drop, swing), **`JUX / OFF`** (10 parallel actions & 9 canon offsets `0..1/2`), **`PLY / STUT`** (`2x..16x` ratchets & decaying stutters with `-7..+7` pitch ramp), **`CHORD`** (9 voicings `5TH/TRI/7TH/9TH/11TH/SUS2/SUS4/OCT2/DROP` + inversions `0..3` + 7 strums), and **`ITER / PALIN`** (5 modes `ITER/PALN/SHUF/MIRR/BACK`, `2..16` steps, accent & humanize).
-  - Turn **`ALGO`** for **24 ready-made recipes**, **`SEL + ALGO`** to jump the **6 categories** (`RHYTHM`, `TIME`, `HARMONY`, `JUX/OFF`, `GLITCH`, `EVOLVE`).
+- **`EDIT 1/3` — 6-Block Pipeline (`[SRC] > [B1..B6]`) — 16 Block Types & 48 `ALGO` Recipes**:
+  - **Core 8 blocks**: **`EUC`** (`0..32`), **`SCALE`** (`±24` transp, `±3` oct), **`EVERY`** (`1..16` cyc, 10 actions), **`DEGRADE`** (11 speeds `0.25x..8x`, rev, drop, swing), **`JUX / OFF`** (10 parallel actions & 9 canon offsets), **`PLY / STUT`** (`2x..16x` ratchets, `-7..+7` ramp), **`CHORD`** (9 voicings + inversions + 7 strums), **`ITER / PALIN`** (5 modes, `2..16` steps, accent & humanize).
+  - **8 New Advanced Blocks (`v0.3.0`)**: **`CHUNK`** (TidalCycles moving slice `2..16` × 8 transforms), **`FILL`** (end-of-phrase rolls/snare bursts/pre-drop silences/risers), **`ECHO`** (rhythmic note/MIDI echo `1..8x` with feedback & per-bounce `±12` shift), **`ARP`** (live arpeggiator `UP/DOWN/UPDN/CONV/DIV/RND/OCT` — chains directly after `CHORD`!), **`MASK`** (12 binary rhythm gates + rotate & invert), **`ADD`** (12 per-track harmonic progressions), **`WALK`** (lockable Turing Machine random walk), and **`GATE`** (`0.15x..3.0x` duration + 6 dynamic velocity curves).
+  - Turn **`ALGO`** for **48 ready-made recipes**, **`SEL + ALGO`** to jump the **12 categories** (`RHYTHM`, `TIME`, `HARMONY`, `JUX/OFF`, `GLITCH`, `EVOLVE`, `CHUNK`, `FILL`, `ECHO`, `ARP/MSK`, `MELODY`, `GROOVE`).
   - **Auto-seed on empty tracks**: applying a function on a blank `~` track seeds a starter motif automatically (`AUTO+`).
   - **`TEST` key (`TOP 10`)**: auditions the active track + pipeline solo for 1–2 cycles **even when `PLAY` is stopped**!
 - **`EDIT 2/3` — Step-by-Step Note Editor**: edits the active track's existing `SRC` notes (`OCT-/+` / `K1` step cursor, `K2` note + audition, `K3` `NOTE / ~ / _`, `K4` velocity, `B9–16` write notes).

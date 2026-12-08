@@ -654,7 +654,8 @@ void red_synth_render(int32_t *out_stereo_i24, uint32_t num_frames,
         /* ---- Master DJ Filter (SVF safe) ---- */
         if (dj < -0.02f || dj > 0.02f) {
             float fc = (dj < 0.0f) ? (0.45f * (1.0f + dj * 0.88f)) : (0.04f + dj * 0.36f);
-            if (fc > 0.45f) fc = 0.45f; if (fc < 0.03f) fc = 0.03f;
+            if (fc > 0.45f) fc = 0.45f;
+            if (fc < 0.03f) fc = 0.03f;
             float hpL = mixL - g_dj_lp_l - 0.72f * g_dj_bp_l;
             g_dj_bp_l += fc * hpL; g_dj_lp_l += fc * g_dj_bp_l;
             float hpR = mixR - g_dj_lp_r - 0.72f * g_dj_bp_r;

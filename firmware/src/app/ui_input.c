@@ -308,7 +308,8 @@ static void ui_input_only(void)
             for (uint32_t k = 0; k < NKEYS; k++) {
                 if (rise_keys & (1u << k)) {
                     int m = 53 + (int)k + (int)g_ui.piano_oct * 12;
-                    if (m < 24) m = 24; if (m > 108) m = 108;
+                    if (m < 24) m = 24;
+                    if (m > 108) m = 108;
                     ui_audition_note(di.track, (int8_t)m);
                     if (di.active == 1) red_draft_step_note((int8_t)m, 110u);
                     else                red_draft_live_record((int8_t)m, 110u, 0.125f);
@@ -504,7 +505,8 @@ static void ui_input_only(void)
         }
         if (d1) {
             int b = (int)red_song_get_bars_idx() + (d1 > 0 ? 1 : -1);
-            if (b < 0) b = 0; if (b > 4) b = 4;
+            if (b < 0) b = 0;
+            if (b > 4) b = 4;
             red_song_set_bars_idx((uint8_t)b);
         }
         if (d2) {
