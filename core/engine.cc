@@ -3038,6 +3038,29 @@ uint32_t red_state_save_part(uint8_t part, void *dst, uint32_t max_len) {
 int red_state_load_part(uint8_t part, const void *src, uint32_t len) {
     return loadStateInternal((part == 0u) ? 0u : 1u, src, len);
 }
+
+/* Header-only checks used by the save-slot browser: a slot is shown and loaded only
+ * when both stored parts carry the right magic, version and part number. The flash
+ * store has already verified each payload's CRC before handing it over. */
+int red_state_check_part(uint8_t part, const void *src, uint32_t len) {
+    if (!src || len < 16u) return -1;
+    const uint8_t *b = (const uint8_t *)src;
+    uint32_t magic = (uint32_t)b[0] | ((uint32_t)b[1] << 8) |
+                     ((uint32_t)b[2] << 16) | ((uint32_t)b[3] << 24);
+    if (magic != kPersistMagicV6) return -2;
+    if (b[4] != 6u) return -3;
+    if (b[5] != (part ? 1u : 0u)) return -4;
+    return 0;
+}
+
+int red_state_peek_part0(const void *src, uint32_t len, uint16_t *bpm, uint8_t *pack, uint8_t *scene) {
+    if (red_state_check_part(0u, src, len) != 0) return -1;
+    const uint8_t *b = (const uint8_t *)src;
+    if (bpm)   *bpm   = (uint16_t)((uint16_t)b[6] | ((uint16_t)b[7] << 8));
+    if (pack)  *pack  = (uint8_t)(b[11] % RED_NUM_PACKS);
+    if (scene) *scene = (uint8_t)(b[13] % RED_NUM_SCENES);
+    return 0;
+}
 uint32_t red_state_save(void *dst, uint32_t max_len) {
     return saveStateInternal(2u, dst, max_len);
 }

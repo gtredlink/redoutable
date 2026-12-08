@@ -20,7 +20,7 @@ Chaque bouton principal ouvre sa vue ; **rappuyer dessus** fait défiler ses pag
 | **`ARP`** | **Générateur de motifs** (8 styles, densité `1..16`, `1..3` oct, **64 seeds**) + **`Noire 10` (`TEST`)** avant de valider avec `SAVE` |
 | **`GLO`** | **Appui court** : **`1/2 Tempo/Gamme/Accords`** (`K1 BPM`, `K2 Note`, `K3 Gamme`, `K4 Prog`) ↔ **`2/2 Système/Langue/Flash`** · **Appui long (≥ 0.45 s)** : **Aide ROM bilingue de la page courante** (`K1` page préc./suiv., `K4` FR/EN) ; depuis GLO, elle ouvre les fiches générales Notation et Démarrage rapide |
 | **`SEL`** | **Touche `SHIFT` pure** : `SEL + B1–8` Mute · `SEL + ALGO` catégories Strudel / BPM, `SEL + K1` banque Math · `SEL + OCT-/+` Octave · `SEL + N11` Effacer bloc |
-| **`SAVE`** | En `DRAFT` / `ARP` : **hot-swap quantifié au cycle suivant** · Ailleurs : **sauvegarde Flash `v6` double-slot** (8 pistes × 8 Scènes `A–H` × 12 blocs dynamiques + Math Sculpt + FX) |
+| **`SAVE`** | **Appui court** : sauvegarde rapide du projet complet dans le **slot sélectionné** (8 pistes × 8 Scènes `A–H` × 12 blocs dynamiques + Math Sculpt + FX + song) · **Appui long (≥ 0.45 s)** : **menu 8 slots** (`K1` / Blanches `1–8` choisir, `SAVE` écrire, `PLAY` charger) · En `DRAFT` / `ARP` : **hot-swap quantifié au cycle suivant** |
 | **`PLAY`** | Démarre / Arrête l'horloge cyclique depuis n'importe quelle vue |
 | **`OCT-` / `OCT+`** | **Mode hybride** : **`◄ / ►`** dans `EDIT 1/3` (slots `SRC..B6`), `EDIT 2/3` (pas `1..8`), `SEQ` (étapes Song `1..16`) et `Aide` · **Octave (`-2..+2`)** du clavier live (`B9–16`) et `DRAFT` · **Maintien 5 s ensemble** = `UBOOT` |
 
@@ -92,7 +92,22 @@ Chaque bouton principal ouvre sa vue ; **rappuyer dessus** fait défiler ses pag
 
 ---
 
-## 6. Cas d'usages pratiques (Workflows prêts à jouer)
+## 6. `SAVE` — 8 Slots de Projet & Sauvegarde Rapide
+
+![Sauvegarde & Slots](docs/screens/save-slots.png)
+
+- **Sauvegarde rapide** : un appui court sur `SAVE` écrit le projet complet (8 pistes × 8 scènes × 12 blocs, Math Sculpt, FX, chaîne Song et langue) dans le **slot sélectionné**, puis rafraîchit la copie de démarrage. Le toast affiche `SLOT n SAUVE`.
+- **Menu des slots** : maintenez `SAVE` ≥ 0.45 s pour ouvrir le navigateur des 8 slots. Un slot vide affiche `VIDE` ; un slot utilisé affiche son pack, sa scène et son BPM.
+- **Choisir** : tournez `K1` (bouclage) ou appuyez sur une Blanche `1–8` (`SLOT 1..8`).
+- **Écrire** : appuyez sur `SAVE`. Écraser un slot utilisé demande une confirmation (`ECRASER SLOT n`), puis un second `SAVE` sous 2,5 s.
+- **Charger** : appuyez sur `PLAY`. Le slot est restauré immédiatement et devient l'état de démarrage.
+- **Fermer** : `HOME` ou `GLO`.
+- Un REDOUTABLE neuf démarre sur `SLOT 1` ; ensuite le dernier slot sauvegardé/chargé est mémorisé.
+- En `DRAFT` et `ARP`, un **appui court** sur `SAVE` garde son rôle d'origine (valider le brouillon / appliquer le motif au cycle suivant) ; un appui long ouvre quand même le menu des slots.
+
+---
+
+## 7. Cas d'usages pratiques (Workflows prêts à jouer)
 
 ### Cas 1 — Partir de zéro (`INIT`) et sculpter un groove Trap / IDM en 30 secondes
 1. Au démarrage sur `INIT`, sélectionnez **`T4` (Drums)** via `Blanche 4` et appuyez sur **`EDIT`** (`1/3 Blocs`).

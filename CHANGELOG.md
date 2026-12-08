@@ -4,13 +4,16 @@ All notable changes to **REDOUTABLE** follow [Semantic Versioning](https://semve
 
 ## [0.4.1] — 2026-12-08
 
+### Added
+- **8 project save slots:** short `SAVE` quick-saves to the selected slot; holding `SAVE` (≥ 0.45 s) opens an 8-slot browser with pack/scene/BPM metadata. `K1` or White `1–8` picks a slot, `SAVE` writes (second press confirms overwrite), `PLAY` loads, `HOME`/`GLO` closes. The selected slot is remembered, a fresh unit starts on `SLOT 1`, and a short `SAVE` keeps the `DRAFT`/`ARP` hot-swap while a long press still opens the slots. The boot copy is kept in sync on every save/load.
+
 ### Changed
 - **HOME pack navigation, one axis per encoder:** `PRESET` now steps the **12 Styles** (`INIT`, `CLUB`, `CHILL`, …, `LIVE`), while `ALGO` (or `K1`) walks the **72 packs in order**, continuing into the next Style after the sixth pack. `SEL + ALGO` keeps the quick BPM shortcut; there is no hidden SEL+PRESET/K1 style shortcut. The old behaviour walked both encoders through the same 72-pack list, which made fine selection awkward.
 - Updated the HOME footer, ROM help cards, README and FR/EN manuals to the new mapping.
 - **Context help navigation:** long-press `GLO` still opens the card for the current page; when a section has several cards, `K1` steps to the previous/next page (with wrap) and `K4` switches EN/FR. The old SELECT/OCT page shortcuts and K1-language mapping are gone.
 - **SEQ layout:** the 16-step song chain is now at the top of the page, with the 8 scene cards below it. The scene-copy shortcut is gone: each song step already stores its scene letter, set case by case with `K4`.
-- **Screenshots refreshed:** all 240×240 hardware-emulator captures regenerated with the new default EN UI, the SEQ chain-at-top layout and the 10-card help; `help-en.png` and `help-fr.png` added.
-- **General ROM help:** two new cards before the page-specific ones — `1/10 Notation` (T/B/TOP/K/SEL/OCT/PRESET/ALGO/GLO) and `2/10 Quick Start` (style, pack, play, scenes, copy, save).
+- **Screenshots refreshed:** all 240×240 hardware-emulator captures regenerated with the new default EN UI, the SEQ chain-at-top layout and the 11-card help; `help-en.png`, `help-fr.png` and `save-slots.png` added.
+- **General ROM help:** two new cards before the page-specific ones — `1/11 Notation` (T/B/TOP/K/SEL/OCT/PRESET/ALGO/GLO) and `2/11 Quick Start` (style, pack, play, scenes, save).
 - **Coherent HOME toast:** every pack change (PRESET style, ALGO/K1 fine pack) now shows one `STYLE / PACK` notification at the top, for 1.1 s. The old duplicate 1 ms `[STYLE]` flash and the different `STYLE: PACK` format are gone.
 - **Default language is English:** a fresh REDOUTABLE boots in `EN`; `GLO 2/2 K1` still switches to French, and the choice is saved.
 

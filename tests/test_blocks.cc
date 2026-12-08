@@ -189,6 +189,16 @@ static void test_25_packs_64_voices_and_v4_persist() {
                 (unsigned)len0, (unsigned)len1);
     CHECK(len0 > 100u && len0 <= 3840u, "part 0 (globals + A..D) fits in OBJ_PROJ");
     CHECK(len1 > 100u && len1 <= 3840u, "part 1 (E..H) fits in OBJ_BANKB");
+    CHECK(red_state_check_part(0, buf0, len0) == 0, "slot part 0 header is valid");
+    CHECK(red_state_check_part(1, buf1, len1) == 0, "slot part 1 header is valid");
+    {
+        uint16_t pbpm = 0;
+        uint8_t ppack = 255, pscene = 255;
+        CHECK(red_state_peek_part0(buf0, len0, &pbpm, &ppack, &pscene) == 0,
+              "slot metadata peek succeeds");
+        CHECK(pbpm > 0u && ppack == red_pack_get_active() && pscene == red_scene_get_active(),
+              "slot metadata reports pack, scene and BPM");
+    }
 
     red_engine_init();
     CHECK(red_state_load_part(0, buf0, len0) == 0, "v6 part 0 reload succeeds");

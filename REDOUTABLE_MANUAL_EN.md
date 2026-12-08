@@ -20,7 +20,7 @@ Every top-level button opens its view; **pressing it again** cycles through its 
 | **`ARP`** | **Instant Pattern Generator** (8 styles, density `1..16`, `1..3` oct, **64 seeds**) + **`TOP 10` (`TEST`)** before committing with `SAVE` |
 | **`GLO`** | **Short press**: **`1/2 Tempo/Scale/Chords`** (`K1 BPM`, `K2 Root`, `K3 Scale`, `K4 Prog`) ↔ **`2/2 System/Lang/Flash`** · **Long press (≥ 0.45 s)**: **Bilingual ROM Help for the current page** (`K1` prev/next page, `K4` EN/FR); from GLO it opens the general Notation and Quick Start cards |
 | **`SEL`** | **Pure `SHIFT` key**: `SEL + B1–8` Mute · `SEL + ALGO` Strudel categories / BPM, `SEL + K1` Math bank · `SEL + OCT-/+` Octave · `SEL + T11` Clear Block |
-| **`SAVE`** | In `DRAFT` / `ARP`: **quantized hot-swap at next cycle** · Elsewhere: **dual-slot Flash `v6` save** (8 tracks × 8 Scenes `A–H` × 12 dynamic blocks + Math Sculpt + FX) |
+| **`SAVE`** | **Short press**: quick-save the whole project to the **selected slot** (8 tracks × 8 Scenes `A–H` × 12 dynamic blocks + Math Sculpt + FX + song) · **Long press (≥ 0.45 s)**: **8-slot save/load menu** (`K1` / White `1–8` pick, `SAVE` write, `PLAY` load) · In `DRAFT` / `ARP`: **quantized hot-swap at next cycle** |
 | **`PLAY`** | Start / Stop the continuous cycle clock from any view |
 | **`OCT-` / `OCT+`** | **Hybrid mode**: **`◄ / ►`** in `EDIT 1/3` (slots `SRC..B6`), `EDIT 2/3` (steps `1..8`), `SEQ` (Song steps `1..16`), and `Help` · **Octave (`-2..+2`)** for live keyboard (`B9–16`) and `DRAFT` · **Hold both 5 s** = `UBOOT` |
 
@@ -88,7 +88,22 @@ Every top-level button opens its view; **pressing it again** cycles through its 
 
 ---
 
-## 6. Practical Use Cases
+## 6. `SAVE` — 8 Project Slots & Quick Save
+
+![Save & Load Slots](docs/screens/save-slots.png)
+
+- **Quick save:** a short `SAVE` press writes the complete project (8 tracks × 8 scenes × 12 blocks, Math Sculpt, FX, song chain and language) to the **currently selected slot**, then refreshes the boot copy. The toast shows `SLOT n SAVED`.
+- **Slot menu:** hold `SAVE` for ≥ 0.45 s to open the 8-slot browser. Empty slots show `EMPTY`; used slots show their pack, scene and BPM.
+- **Pick a slot:** turn `K1` (wrap-around) or press White `1–8` (`SLOT 1..8`).
+- **Write:** press `SAVE`. Overwriting a used slot asks for confirmation (`OVERWRITE SLOT n`), then a second `SAVE` within 2.5 s writes it.
+- **Load:** press `PLAY`. The slot is restored immediately and also becomes the boot state.
+- **Close:** `HOME` or `GLO`.
+- A factory-fresh REDOUTABLE starts on `SLOT 1`; after that the last saved/loaded slot is remembered.
+- In `DRAFT` and `ARP`, a **short** `SAVE` keeps its original role (commit the draft / apply the generated pattern at the next cycle); a long press still opens the slot menu.
+
+---
+
+## 7. Practical Use Cases
 
 1. **Zero-to-Groove (`INIT`)**: Pick `T4` (`B4`) → `EDIT` → turn `ALGO` to `.euc(5,8)` (auto-seeds `x - o *`) → `OCT+` (`B2`) → `SEL + ALGO` → `GLITCH` → `.ply(3)` → hit **`TOP 10` (`TEST`)** to hear solo → switch to `T1` → `ARP` (`BASS`) → `SAVE` → `PLAY`!
 2. **Edit Preset Melodies Note-by-Note**: Load **`RETRO / SYNTHW`** (`PRESET` then `ALGO`) → pick `T3` → press `EDIT` twice (`2/3 Notes`) → move with `OCT-/+`, tweak `K2 NOTE` or play `B9–16` to rewrite steps live!

@@ -299,6 +299,46 @@ static void draw_body_seq(void)
     cv_blit(0, 36);
 }
 
+/* 2b. SAVE: 8 project slots (long-press SAVE), quick-save target highlighted */
+static void draw_body_save(void)
+{
+    int fr = (red_engine_get_lang() != 0);
+    cv_begin(240, 124, R_BG);
+    cv_text(6, 2, &FONT_U2, fr ? "SAUVEGARDE & SLOTS" : "SAVE & SLOTS", R_ACCENT);
+    cv_text_r(234, 2, &FONT_U2, "8 SLOTS", R_SWAP);
+
+    for (uint8_t s = 0; s < RED_SAVE_SLOTS; s++) {
+        int32_t col = s % 2u, row = s / 2u;
+        int32_t x = 4 + col * 118;
+        int32_t y = 16 + row * 25;
+        int sel = (s == g_ui.save_slot);
+        int used = ((g_ui.save_used >> s) & 1u) != 0;
+        int confirm = (g_ui.save_confirm == s);
+        uint16_t edge = confirm ? R_SWAP : (sel ? R_ACCENT : R_BORDER);
+
+        cv_rect(x, y, 114, 23, sel ? R_CARD_HI : R_CARD);
+        cv_box_outline(x, y, 114, 23, edge);
+        cv_rect(x + 4, y + 3, 14, 17, sel ? R_ACCENT : R_CARD_HI);
+        {
+            char nb[3] = {(char)('1' + s), 0, 0};
+            cv_text_c(x + 11, y + 6, &FONT_U2, nb, sel ? R_BG : R_TXT);
+        }
+        if (used) {
+            char line[20];
+            char *p = r_cpy(line, line + 19, red_pack_name(g_ui.save_meta_pack[s]));
+            p = r_cpy(p, line + 19, "/");
+            r_cpy(p, line + 19, R_SC_CHAR[g_ui.save_meta_scene[s] % RED_NUM_SCENES]);
+            cv_text(x + 22, y + 2, &FONT_U2, line, sel ? R_TXT : R_DIM);
+            char bb[6];
+            r_int(bb, bb + 5, (int32_t)g_ui.save_meta_bpm[s]);
+            cv_text_r(x + 110, y + 12, &FONT_U2, bb, R_DIM);
+        } else {
+            cv_text(x + 22, y + 6, &FONT_U2, fr ? "VIDE" : "EMPTY", R_MUTE);
+        }
+    }
+    cv_blit(0, 36);
+}
+
 /* 3. EDIT 1/3: Dynamic Track Pipeline [SRC > B1..B12 +] + 48 ALGO Recipes */
 static void draw_body_edit(void)
 {
@@ -873,6 +913,12 @@ static void draw_body_band(void)
     sig = fnv_mix(sig, g_ui.view | ((uint32_t)g_ui.sel_track << 4) | ((uint32_t)g_ui.sel_slot << 8) | ((uint32_t)g_ui.help_page << 12));
     sig = fnv_mix(sig, g_ui.env_page | ((uint32_t)g_ui.fx_page << 2) | ((uint32_t)g_ui.glo_page << 4) | ((uint32_t)g_ui.step_cursor << 8));
     sig = fnv_mix(sig, g_ui.song_edit_pos | ((uint32_t)g_ui.snippet_idx << 8) | ((uint32_t)red_pack_get_active() << 16));
+    sig = fnv_mix(sig, (uint32_t)g_ui.save_slot | ((uint32_t)g_ui.save_used << 8) |
+                       ((uint32_t)g_ui.save_confirm << 16));
+    for (uint8_t s = 0; s < RED_SAVE_SLOTS; s++)
+        sig = fnv_mix(sig, (uint32_t)g_ui.save_meta_bpm[s] |
+                           ((uint32_t)g_ui.save_meta_pack[s] << 8) |
+                           ((uint32_t)g_ui.save_meta_scene[s] << 16));
     sig = fnv_mix(sig, red_state_hash());
     sig = fnv_mix(sig, (uint32_t)red_engine_is_playing() | ((uint32_t)red_engine_is_testing() << 1) | ((uint32_t)red_song_get_pos() << 4) | ((uint32_t)red_engine_get_prog_step() << 8));
     if (g_ui.view == RED_VIEW_HOME || g_ui.view == RED_VIEW_EDIT) {
@@ -906,6 +952,7 @@ static void draw_body_band(void)
     case RED_VIEW_ARP:      draw_body_arp();      break;
     case RED_VIEW_GLO:      draw_body_global();   break;
     case RED_VIEW_HELP:     draw_body_help();     break;
+    case RED_VIEW_SAVE:     draw_body_save();     break;
     default:                draw_body_home();     break;
     }
 }
@@ -920,6 +967,7 @@ static void draw_knobs_band(void)
     uint32_t sig = 2166136261u;
     sig = fnv_mix(sig, g_ui.view | ((uint32_t)st << 4) | ((uint32_t)sl << 8) | ((uint32_t)g_ui.song_edit_pos << 12));
     sig = fnv_mix(sig, g_ui.env_page | ((uint32_t)g_ui.fx_page << 2) | ((uint32_t)g_ui.glo_page << 4) | ((uint32_t)g_ui.step_cursor << 8));
+    sig = fnv_mix(sig, (uint32_t)g_ui.save_slot | ((uint32_t)g_ui.save_used << 8) | ((uint32_t)g_ui.save_confirm << 16));
     sig = fnv_mix(sig, red_state_hash() ^ ((uint32_t)red_pack_get_active() << 24));
     if (g_ui.view == RED_VIEW_DRAFT) {
         red_draft_info_t di; red_draft_get_info(&di);
@@ -940,6 +988,28 @@ static void draw_knobs_band(void)
         cv_text_c(120, 18, &FONT_U2, fr ? "K1 : Page precedente / suivante" : "K1 : Previous / next page", R_TXT);
         cv_text_c(120, 36, &FONT_U2, fr ? "K4 : Langue FR / EN" : "K4 : Language EN / FR", R_SWAP);
         cv_text_c(120, 52, &FONT_U2, fr ? "HOME / GLO : Fermer l'aide" : "HOME / GLO : Close help", R_DIM);
+        cv_blit(0, 160);
+        return;
+    }
+
+    if (g_ui.view == RED_VIEW_SAVE) {
+        char line[48];
+        char *p = r_cpy(line, line + 47, "K1: SLOT ");
+        p = r_int(p, line + 47, (int32_t)g_ui.save_slot + 1);
+        p = r_cpy(p, line + 47, " / 8  `  ");
+        r_cpy(p, line + 47, fr ? "BLANCHES 1-8: CHOISIR" : "WHITE 1-8: PICK");
+        int armed = (g_ui.save_confirm == g_ui.save_slot) &&
+                    (int32_t)(g_ui.save_confirm_until_ms - plat_ms()) > 0;
+        cv_rect(6, 8, 228, 64, R_CARD);
+        cv_box_outline(6, 8, 228, 64, armed ? R_SWAP : R_BORDER);
+        cv_text_c(120, 14, &FONT_U2, line, R_TXT);
+        cv_text_c(120, 32, &FONT_U2,
+                  fr ? "SAVE: ECRIRE ` PLAY: CHARGER" : "SAVE: WRITE ` PLAY: LOAD",
+                  R_ACCENT);
+        cv_text_c(120, 50, &FONT_U2,
+                  armed ? (fr ? "SAVE ENCORE: ECRASER" : "SAVE AGAIN: OVERWRITE")
+                        : (fr ? "HOME / GLO: FERMER" : "HOME / GLO: CLOSE"),
+                  armed ? R_SWAP : R_DIM);
         cv_blit(0, 160);
         return;
     }

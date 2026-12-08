@@ -72,6 +72,7 @@ static uint8_t help_page_for_view(uint8_t view)
     case RED_VIEW_FX:
     case RED_VIEW_LFO:      return 7;
     case RED_VIEW_ARP:      return 8;
+    case RED_VIEW_SAVE:     return 10;  /* save-slot card */
     case RED_VIEW_GLO:      return 0;   /* general notation + quick start, only from GLO */
     default:                return 0;
     }
@@ -136,12 +137,86 @@ static void ui_trigger_test(int fr)
     }
 }
 
+static void ui_slot_label(char *buf, uint32_t cap, uint8_t slot)
+{
+    char *p = r_cpy(buf, buf + cap - 1u, "SLOT ");
+    r_int(p, buf + cap - 1u, (int32_t)slot + 1);
+}
+
 static void ui_do_flash_save(int fr)
 {
-    int rc = red_project_save();
-    if (rc == 0)      red_ui_toast(fr ? "PROJET SAUVEGARDE" : "PROJECT SAVED", 1200);
-    else if (rc == 1) red_ui_toast(fr ? "DEJA SAUVEGARDE" : "ALREADY SAVED", 900);
-    else              red_ui_toast(fr ? "ERR FLASH SAVE" : "FLASH SAVE ERR", 1200);
+    uint8_t slot = (uint8_t)(g_ui.save_slot % RED_SAVE_SLOTS);
+    int rc = red_save_current(slot);
+    char sb[12];
+    ui_slot_label(sb, sizeof sb, slot);
+    if (rc == 0)      ui_toast2(sb, fr ? " SAUVE" : " SAVED", 1200);
+    else if (rc == 1) ui_toast2(sb, fr ? " DEJA" : " SAVED", 900);
+    else              ui_toast2(fr ? "ERR FLASH " : "FLASH ERR ", sb, 1300);
+    g_ui.force_redraw = 1;
+}
+
+static void ui_open_save_menu(void)
+{
+    if (g_ui.view != RED_VIEW_SAVE) g_ui.prev_view = g_ui.view;
+    g_ui.view = RED_VIEW_SAVE;
+    g_ui.save_confirm = 0xFFu;
+    red_slots_scan();
+    g_ui.force_redraw = 1;
+}
+
+static void ui_save_menu_step(int dir)
+{
+    int s = (int)g_ui.save_slot + (dir > 0 ? 1 : -1);
+    if (s < 0) s = (int)RED_SAVE_SLOTS - 1;
+    if (s >= (int)RED_SAVE_SLOTS) s = 0;
+    g_ui.save_slot = (uint8_t)s;
+    g_ui.save_confirm = 0xFFu;
+    g_ui.force_redraw = 1;
+}
+
+static void ui_save_menu_write(int fr)
+{
+    uint8_t slot = (uint8_t)(g_ui.save_slot % RED_SAVE_SLOTS);
+    uint32_t now = plat_ms();
+    char sb[12];
+    ui_slot_label(sb, sizeof sb, slot);
+    if ((g_ui.save_used & (uint8_t)(1u << slot)) &&
+        !(g_ui.save_confirm == slot && (int32_t)(g_ui.save_confirm_until_ms - now) > 0)) {
+        g_ui.save_confirm = slot;
+        g_ui.save_confirm_until_ms = now + 2500u;
+        ui_toast2(fr ? "ECRASER " : "OVERWRITE ", sb, 1500);
+        g_ui.force_redraw = 1;
+        return;
+    }
+    int rc = red_save_current(slot);
+    g_ui.save_confirm = 0xFFu;
+    red_slots_scan();
+    if (rc == 0)      ui_toast2(fr ? "SAUVE " : "SAVED ", sb, 1200);
+    else if (rc == 1) ui_toast2(sb, fr ? " DEJA" : " SAVED", 900);
+    else              ui_toast2(fr ? "ERR FLASH " : "FLASH ERR ", sb, 1300);
+    g_ui.force_redraw = 1;
+}
+
+static void ui_save_menu_load(int fr)
+{
+    uint8_t slot = (uint8_t)(g_ui.save_slot % RED_SAVE_SLOTS);
+    char sb[12];
+    ui_slot_label(sb, sizeof sb, slot);
+    if (!(g_ui.save_used & (uint8_t)(1u << slot))) {
+        red_ui_toast(fr ? "SLOT VIDE" : "SLOT EMPTY", 1000);
+        g_ui.force_redraw = 1;
+        return;
+    }
+    int rc = red_slot_load(slot);
+    if (rc == 0) {
+        int lfr = (red_engine_get_lang() != 0);
+        ui_toast2(lfr ? "CHARGE " : "LOADED ", sb, 1200);
+    } else {
+        red_ui_toast(fr ? "ERR LECTURE SLOT" : "SLOT LOAD ERR", 1300);
+    }
+    g_ui.save_confirm = 0xFFu;
+    red_slots_scan();
+    g_ui.force_redraw = 1;
 }
 
 static void ui_shift_bank(void)
@@ -254,6 +329,52 @@ static void ui_input_only(void)
     }
     int glo_short = ((fall_btn & (1u << B_GLO)) && !g_ui.glo_long_fired);
 
+    /* ---- Long-press SAVE (>= 450 ms): 8-slot save/load menu from any page.
+     * A short press keeps the page's own SAVE role (quick-save, DRAFT commit, ARP apply). ---- */
+    int save_held = ((btn & (1u << B_SAVE)) != 0);
+    if (rise_btn & (1u << B_SAVE)) {
+        g_ui.save_hold_ms    = now;
+        g_ui.save_long_fired = 0;
+    }
+    if (save_held && !g_ui.save_long_fired &&
+        g_ui.view != RED_VIEW_SAVE && g_ui.view != RED_VIEW_HELP &&
+        (now - g_ui.save_hold_ms >= 450u)) {
+        g_ui.save_long_fired = 1;
+        ui_open_save_menu();
+    }
+    int save_short = ((fall_btn & (1u << B_SAVE)) && !g_ui.save_long_fired);
+
+    /* ==================== SAVE / LOAD SLOTS ==================== */
+    if (g_ui.view == RED_VIEW_SAVE) {
+        int sfr = (red_engine_get_lang() != 0);
+        if (g_ui.save_confirm != 0xFFu && (int32_t)(g_ui.save_confirm_until_ms - now) <= 0) {
+            g_ui.save_confirm = 0xFFu;
+            g_ui.force_redraw = 1;
+        }
+        if (rise_btn & (1u << B_SAVE)) { ui_save_menu_write(sfr); return; }
+        if (rise_btn & (1u << B_PLAY)) { ui_save_menu_load(sfr);  return; }
+        int32_t dk1 = plat_enc(EN_K1);
+        if (dk1) ui_save_menu_step(dk1 > 0 ? 1 : -1);
+        (void)plat_enc(EN_SELECT); (void)plat_enc(EN_ALGO); (void)plat_enc(EN_PRESET);
+        (void)plat_enc(EN_K2); (void)plat_enc(EN_K3); (void)plat_enc(EN_K4);
+        if (rise_keys) {
+            for (uint32_t k = 0; k < NKEYS; k++) {
+                if (!(rise_keys & (1u << k))) continue;
+                int b = key_to_bot(k);
+                if (b >= 0 && b < (int)RED_SAVE_SLOTS) {
+                    g_ui.save_slot = (uint8_t)b;
+                    g_ui.save_confirm = 0xFFu;
+                    g_ui.force_redraw = 1;
+                }
+            }
+        }
+        if ((rise_btn & (1u << B_HOME)) || glo_short) {
+            g_ui.view = g_ui.prev_view;
+            g_ui.force_redraw = 1;
+        }
+        return;
+    }
+
     /* ==================== HELP VIEW ==================== */
     if (g_ui.view == RED_VIEW_HELP) {
         /* Help from the current page: K1 turns the pages, K4 switches EN/FR. */
@@ -294,7 +415,7 @@ static void ui_input_only(void)
             red_ui_toast(fr ? "ANNULE" : "CANCELLED", 850);
             return;
         }
-        if (rise_btn & (1u << B_SAVE)) {
+        if (save_short) {
             uint8_t dt = di.track;
             uint32_t f = irq_save();
             red_draft_commit();
@@ -407,8 +528,9 @@ static void ui_input_only(void)
         }
     }
 
-    /* SAVE button */
-    if (rise_btn & (1u << B_SAVE)) {
+    /* SAVE button: short press = quick-save to the selected slot.
+     * Long press opened the 8-slot menu above; ARP keeps its pattern commit. */
+    if (save_short) {
         if (g_ui.view == RED_VIEW_ARP) {
             red_arp_cfg_t a; red_arp_get(&a);
             uint32_t f = irq_save(); red_arp_commit(); irq_restore(f);
@@ -960,6 +1082,12 @@ static void ui_update_leds(void)
         kled[K_BOT[a.style & 7u]] = 255;
         kled[K_BOT[8u + (g_ui.sel_track & 7u)]] = 255;
         kled[K_TOP[9]] = 255;
+    } else if (g_ui.view == RED_VIEW_SAVE) {
+        bled[B_SAVE] = 255;
+        bled[B_PLAY] = (g_ui.save_used & (uint8_t)(1u << g_ui.save_slot)) ? 128 : 0;
+        for (uint8_t s = 0; s < RED_SAVE_SLOTS; s++)
+            kled[K_BOT[s]] = (s == g_ui.save_slot) ? 255
+                            : ((g_ui.save_used >> s) & 1u) ? 128 : 0;
     } else {
         int sel_shift = ((g_ui.prev_btn & (1u << B_SEL)) != 0);
         for (uint8_t t = 0; t < RED_NUM_TRACKS; t++) {

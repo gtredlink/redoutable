@@ -28,9 +28,9 @@
 | :---: | :---: | :---: |
 | ![FX Delay](docs/screens/fx-delay.png) | ![LFO](docs/screens/lfo.png) | ![Global Tempo & Scale](docs/screens/global.png) |
 
-| ROM Help — Notation (`1/10`, EN) | ROM Help — Notation (`1/10`, FR) | Long GLO opens the current page |
+| ROM Help — Notation (`1/11`, EN) | ROM Help — Notation (`1/11`, FR) | 8 Save Slots (long-press `SAVE`) |
 | :---: | :---: | :---: |
-| ![ROM Help EN](docs/screens/help-en.png) | ![ROM Help FR](docs/screens/help-fr.png) | `K1`: page · `K4`: EN/FR |
+| ![ROM Help EN](docs/screens/help-en.png) | ![ROM Help FR](docs/screens/help-fr.png) | ![Save slots](docs/screens/save-slots.png) |
 
 ---
 
@@ -54,6 +54,9 @@
 - **8 Independent Scenes (`A..H`) & 16-Step Song Arranger (`SEQ`)**:
   - 8 full scenes (`A` Intro, `B` Groove, `C` Break, `D` Drop, `E` Rhythm, `F` Melo, `G` Peak, `H` Outro), each retaining its own per-track mutes, patterns, and 6-block pipelines.
   - Launch any scene `A..H` in 1 tap with **Black `1–8`** on `HOME` or `SEQ`, set each song step’s scene letter with **`K4`**, and chain up to **16 song steps** (`1..16` bars per step) saved across dual Flash slots (`v5`).
+- **8 Project Save Slots (`SAVE` / long-press `SAVE`)**:
+  - **Short `SAVE`** quick-saves the complete project to the **currently selected slot** and refreshes the boot copy; the toast confirms `SLOT n SAVED`.
+  - **Hold `SAVE` (≥ 0.45 s)** opens the 8-slot browser: `K1` or White `1–8` picks a slot, `SAVE` writes (a second press confirms overwrite), `PLAY` loads it, `HOME` / `GLO` closes. Used slots show their pack, scene and BPM; in `DRAFT` / `ARP`, a **short** `SAVE` keeps its hot-swap role, while a long press still opens the slots.
 - **In-Place Step Note Editor (`EDIT 2/3`) & Piano -> Code (`EDIT 3/3` / `REC`)**:
   - Press `EDIT` to cycle **`1/3 Blocs` → `2/3 Notes` → `3/3 Piano -> Code`**.
   - `EDIT 2/3` unpacks the active track's preset pattern into 8 editable steps (`OCT-/+` = step `◄ / ►`, `K2` = note with live audition, `K3` = `NOTE / ~ / _`, `K4` = velocity, `BOT 9..16` = write scale notes).
