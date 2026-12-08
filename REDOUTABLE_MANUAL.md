@@ -19,12 +19,12 @@ Chaque bouton principal ouvre sa vue ; **rappuyer dessus** fait défiler ses pag
 | **`LFO`** | **Modulateur LFO cyclique** (`1/8c..8c`, 8 vitesses, 4 ondes, **6 cibles** : `FILT/TONE/DLY/PAN/REV/CHOR`) |
 | **`ARP`** | **Générateur de motifs** (8 styles, densité `1..16`, `1..3` oct, **64 seeds**) + **`Noire 10` (`TEST`)** avant de valider avec `SAVE` |
 | **`GLO`** | **Appui court** : **`1/2 Tempo/Gamme/Accords`** (`K1 BPM`, `K2 Note`, `K3 Gamme`, `K4 Prog`) ↔ **`2/2 Système/Langue/Flash`** · **Appui long (≥ 0.45 s)** : **Aide ROM bilingue FR/EN (8 fiches)** |
-| **`SEL`** | **Touche `SHIFT` pure** : `SEL + B1–8` Mute · `SEL + PRESET/ALGO` Catégories & Banque Math · `SEL + OCT-/+` Octave · `SEL + N11` Effacer bloc |
+| **`SEL`** | **Touche `SHIFT` pure** : `SEL + B1–8` Mute · `SEL + ALGO` catégories Strudel / BPM, `SEL + K1` banque Math · `SEL + OCT-/+` Octave · `SEL + N11` Effacer bloc |
 | **`SAVE`** | En `DRAFT` / `ARP` : **hot-swap quantifié au cycle suivant** · Ailleurs : **sauvegarde Flash `v6` double-slot** (8 pistes × 8 Scènes `A–H` × 12 blocs dynamiques + Math Sculpt + FX) |
 | **`PLAY`** | Démarre / Arrête l'horloge cyclique depuis n'importe quelle vue |
 | **`OCT-` / `OCT+`** | **Mode hybride** : **`◄ / ►`** dans `EDIT 1/3` (slots `SRC..B6`), `EDIT 2/3` (pas `1..8`), `SEQ` (étapes Song `1..16`) et `Aide` · **Octave (`-2..+2`)** du clavier live (`B9–16`) et `DRAFT` · **Maintien 5 s ensemble** = `UBOOT` |
 
-> **Encodeurs** : **`SELECT`** = Piste `T1..T8` partout · **`ALGO`** = **48 Fonctions Strudel** en `EDIT 1/3` (`SEL + ALGO` = **12 catégories**) ou **6 Packs dans le Style courant** sur `HOME` (`SEL + ALGO` = BPM rapide) · **`PRESET`** = **12 Styles** sur `HOME` (`SEL + PRESET` fait aussi défiler les styles), **Voix/Math** sur `ENV`, **Styles** sur `ARP`.
+> **Encodeurs** : **`SELECT`** = Piste `T1..T8` partout · **`ALGO`** = **48 Fonctions Strudel** en `EDIT 1/3` (`SEL + ALGO` = **12 catégories**) ou **6 Packs dans le Style courant** sur `HOME` (`SEL + ALGO` = BPM rapide) · **`PRESET`** = **12 Styles** sur `HOME`, **Voix/Math** sur `ENV`, **Styles** sur `ARP`.
 
 ### Répartition du mini-clavier physique FM-1 (LEDs sans scintillement)
 - **Touches BLANCHES `1–8` (bas gauche)** : Sélectionner piste `T1–T8` (`B1–8` en `ENV 1/2` = Voix `1–8`, **`SEL + B1–8`** = **Mute / Unmute `T1–T8`** avec LEDs de statut!).

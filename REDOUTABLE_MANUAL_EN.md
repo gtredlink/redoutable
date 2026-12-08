@@ -19,12 +19,12 @@ Every top-level button opens its view; **pressing it again** cycles through its 
 | **`LFO`** | **Cyclic LFO Modulator** (`1/8c..8c`, 8 rates, 4 waveforms, **6 targets**: `FILT/TONE/DLY/PAN/REV/CHOR`) |
 | **`ARP`** | **Instant Pattern Generator** (8 styles, density `1..16`, `1..3` oct, **64 seeds**) + **`TOP 10` (`TEST`)** before committing with `SAVE` |
 | **`GLO`** | **Short press**: **`1/2 Tempo/Scale/Chords`** (`K1 BPM`, `K2 Root`, `K3 Scale`, `K4 Prog`) ↔ **`2/2 System/Lang/Flash`** · **Long press (≥ 0.45 s)**: **Bilingual ROM Help (8 cards)** |
-| **`SEL`** | **Pure `SHIFT` key**: `SEL + B1–8` Mute · `SEL + PRESET/ALGO` Categories & Math Bank · `SEL + OCT-/+` Octave · `SEL + T11` Clear Block |
+| **`SEL`** | **Pure `SHIFT` key**: `SEL + B1–8` Mute · `SEL + ALGO` Strudel categories / BPM, `SEL + K1` Math bank · `SEL + OCT-/+` Octave · `SEL + T11` Clear Block |
 | **`SAVE`** | In `DRAFT` / `ARP`: **quantized hot-swap at next cycle** · Elsewhere: **dual-slot Flash `v6` save** (8 tracks × 8 Scenes `A–H` × 12 dynamic blocks + Math Sculpt + FX) |
 | **`PLAY`** | Start / Stop the continuous cycle clock from any view |
 | **`OCT-` / `OCT+`** | **Hybrid mode**: **`◄ / ►`** in `EDIT 1/3` (slots `SRC..B6`), `EDIT 2/3` (steps `1..8`), `SEQ` (Song steps `1..16`), and `Help` · **Octave (`-2..+2`)** for live keyboard (`B9–16`) and `DRAFT` · **Hold both 5 s** = `UBOOT` |
 
-> **Encoders**: **`SELECT`** = Track `T1..T8` everywhere · **`ALGO`** = **48 Strudel Functions** in `EDIT 1/3` (`SEL + ALGO` = **12 categories**) or **6 Packs inside the current Style** on `HOME` (`SEL + ALGO` = quick BPM) · **`PRESET`** = **12 Styles** on `HOME` (`SEL + PRESET` also steps styles), **Voices/Math** on `ENV`, **Styles** on `ARP`.
+> **Encoders**: **`SELECT`** = Track `T1..T8` everywhere · **`ALGO`** = **48 Strudel Functions** in `EDIT 1/3` (`SEL + ALGO` = **12 categories**) or **6 Packs inside the current Style** on `HOME` (`SEL + ALGO` = quick BPM) · **`PRESET`** = **12 Styles** on `HOME`, **Voices/Math** on `ENV`, **Styles** on `ARP`.
 
 ### Physical FM-1 Keyboard Mapping (Zero-Flicker LEDs)
 - **Bottom WHITE `1–8` (left)**: Select Track `T1–T8` (`ENV 1/2`: pick Voice `1–8`; **`SEL + B1–8`**: **Mute / Unmute `T1–T8`** with live Mute LEDs!).
