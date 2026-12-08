@@ -5,7 +5,7 @@ All notable changes to **REDOUTABLE** follow [Semantic Versioning](https://semve
 ## [0.4.1] — 2026-12-08
 
 ### Changed
-- **HOME pack navigation, one axis per encoder:** `PRESET` now steps the **12 Styles** (`INIT`, `CLUB`, `CHILL`, …, `LIVE`), while `ALGO` (or `K1`) steps the **6 packs inside the current Style**. `SEL + ALGO` keeps the quick BPM shortcut; `SEL + PRESET/K1` still jumps Styles. The old behaviour walked both encoders through the same 72-pack list, which made fine selection awkward.
+- **HOME pack navigation, one axis per encoder:** `PRESET` now steps the **12 Styles** (`INIT`, `CLUB`, `CHILL`, …, `LIVE`), while `ALGO` (or `K1`) walks the **72 packs in order**, continuing into the next Style after the sixth pack. `SEL + ALGO` keeps the quick BPM shortcut; there is no hidden SEL+PRESET/K1 style shortcut. The old behaviour walked both encoders through the same 72-pack list, which made fine selection awkward.
 - Updated the HOME footer, ROM help cards, README and FR/EN manuals to the new mapping.
 - **Coherent HOME toast:** every pack change (PRESET style, ALGO/K1 fine pack) now shows one `STYLE / PACK` notification at the top, for 1.1 s. The old duplicate 1 ms `[STYLE]` flash and the different `STYLE: PACK` format are gone.
 - **Default language is English:** a fresh REDOUTABLE boots in `EN`; `GLO 2/2 K1` still switches to French, and the choice is saved.

@@ -24,7 +24,7 @@ Every top-level button opens its view; **pressing it again** cycles through its 
 | **`PLAY`** | Start / Stop the continuous cycle clock from any view |
 | **`OCT-` / `OCT+`** | **Hybrid mode**: **`◄ / ►`** in `EDIT 1/3` (slots `SRC..B6`), `EDIT 2/3` (steps `1..8`), `SEQ` (Song steps `1..16`), and `Help` · **Octave (`-2..+2`)** for live keyboard (`B9–16`) and `DRAFT` · **Hold both 5 s** = `UBOOT` |
 
-> **Encoders**: **`SELECT`** = Track `T1..T8` everywhere · **`ALGO`** = **48 Strudel Functions** in `EDIT 1/3` (`SEL + ALGO` = **12 categories**) or **6 Packs inside the current Style** on `HOME` (`SEL + ALGO` = quick BPM) · **`PRESET`** = **12 Styles** on `HOME`, **Voices/Math** on `ENV`, **Styles** on `ARP`.
+> **Encoders**: **`SELECT`** = Track `T1..T8` everywhere · **`ALGO`** = **48 Strudel Functions** in `EDIT 1/3` (`SEL + ALGO` = **12 categories**) or **all 72 Packs in order** on `HOME` (continues into the next Style) (`SEL + ALGO` = quick BPM) · **`PRESET`** = **12 Styles** on `HOME`, **Voices/Math** on `ENV`, **Styles** on `ARP`.
 
 ### Physical FM-1 Keyboard Mapping (Zero-Flicker LEDs)
 - **Bottom WHITE `1–8` (left)**: Select Track `T1–T8` (`ENV 1/2`: pick Voice `1–8`; **`SEL + B1–8`**: **Mute / Unmute `T1–T8`** with live Mute LEDs!).

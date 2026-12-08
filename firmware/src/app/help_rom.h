@@ -21,7 +21,7 @@ static const red_help_card_t RED_HELP_CARDS[RED_HELP_PAGES] = {
         "1/8 HOME: 72 PACKS & CODE",
         {
             "Live Strudel code (8 tracks T1..T8)",
-            "PRESET:12 Styles | ALGO/K1:6 Packs",
+            "PRESET:12 Styles | ALGO/K1:72 Packs",
             "K2:Scene | K3:DJ Filt | K4:Delay Mix",
             "White B1-8:Track | SEL+B1-8:Mute!",
             "White B9-16:Play (OCT-/+:Octave)",
@@ -29,7 +29,7 @@ static const red_help_card_t RED_HELP_CARDS[RED_HELP_PAGES] = {
         },
         {
             "Code Strudel live (8 pistes T1..T8)",
-            "PRESET:12 Styles | ALGO/K1:6 Packs",
+            "PRESET:12 Styles | ALGO/K1:72 Packs",
             "K2:Scene | K3:Filt DJ | K4:Delay Mix",
             "Blanches 1-8:Piste | SEL+1-8:Mute !",
             "Blanches 9-16:Jouer (OCT-/+:Octave)",

@@ -199,13 +199,11 @@ static void ui_pack_step_cat(int dir)
 }
 static void ui_pack_step_fine(int dir)
 {
-    int active = (int)red_pack_get_active();
-    int cat = (int)red_pack_cat((uint8_t)active);
-    int first = (int)red_pack_first_in_cat((uint8_t)cat);
-    int count = (cat == 0) ? 1 : 6;
-    int idx = (active - first + dir) % count;
-    if (idx < 0) idx += count;
-    ui_load_pack((uint8_t)(first + idx));
+    /* ALGO/K1 walk the 72 packs in order: after the sixth pack of a style comes the first pack of
+     * the next style, then INIT wraps around. PRESET remains the fast style jump. */
+    int pk = ((int)red_pack_get_active() + dir) % (int)RED_NUM_PACKS;
+    if (pk < 0) pk += (int)RED_NUM_PACKS;
+    ui_load_pack((uint8_t)pk);
 }
 
 static void ui_input_only(void)
@@ -461,7 +459,7 @@ static void ui_input_only(void)
             else ui_pack_step_cat(dp > 0 ? 1 : -1);
         }
         if (d0) {
-            /* K1 = the same visible pack axis as ALGO. */
+            /* K1 = the same visible pack axis as ALGO, crossing styles at the end. */
             if (sel_held) g_ui.sel_combo_used = 1;
             else ui_pack_step_fine(d0 > 0 ? 1 : -1);
         }

@@ -24,7 +24,7 @@ Chaque bouton principal ouvre sa vue ; **rappuyer dessus** fait défiler ses pag
 | **`PLAY`** | Démarre / Arrête l'horloge cyclique depuis n'importe quelle vue |
 | **`OCT-` / `OCT+`** | **Mode hybride** : **`◄ / ►`** dans `EDIT 1/3` (slots `SRC..B6`), `EDIT 2/3` (pas `1..8`), `SEQ` (étapes Song `1..16`) et `Aide` · **Octave (`-2..+2`)** du clavier live (`B9–16`) et `DRAFT` · **Maintien 5 s ensemble** = `UBOOT` |
 
-> **Encodeurs** : **`SELECT`** = Piste `T1..T8` partout · **`ALGO`** = **48 Fonctions Strudel** en `EDIT 1/3` (`SEL + ALGO` = **12 catégories**) ou **6 Packs dans le Style courant** sur `HOME` (`SEL + ALGO` = BPM rapide) · **`PRESET`** = **12 Styles** sur `HOME`, **Voix/Math** sur `ENV`, **Styles** sur `ARP`.
+> **Encodeurs** : **`SELECT`** = Piste `T1..T8` partout · **`ALGO`** = **48 Fonctions Strudel** en `EDIT 1/3` (`SEL + ALGO` = **12 catégories**) ou **les 72 Packs dans l'ordre** sur `HOME` (continue dans le Style suivant) (`SEL + ALGO` = BPM rapide) · **`PRESET`** = **12 Styles** sur `HOME`, **Voix/Math** sur `ENV`, **Styles** sur `ARP`.
 
 ### Répartition du mini-clavier physique FM-1 (LEDs sans scintillement)
 - **Touches BLANCHES `1–8` (bas gauche)** : Sélectionner piste `T1–T8` (`B1–8` en `ENV 1/2` = Voix `1–8`, **`SEL + B1–8`** = **Mute / Unmute `T1–T8`** avec LEDs de statut!).

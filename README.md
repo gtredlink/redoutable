@@ -38,7 +38,7 @@
     - **ACID**: `303RAW`, `SQUELC`, `ACIDHS`, `ACIDTK`, `DETRT`, `RAVE` · **MODUL**: `TURING`, `WESTC`, `BUCHLA`, `KARPL`, `FORMNT`, `BYTEBT`
     - **GROOV**: `FUNK`, `NEOSUL`, `JAZHOP`, `BOOMB`, `NUJAZ`, `AFROBT` · **DARK**: `EBM`, `INDUS`, `DARKWV`, `WITCH`, `PHONK`, `CYBDK`
     - **SPACE**: `BERLIN`, `KOSMIK`, `PSYCHL`, `GOA`, `ORBIT`, `NEBULA` · **LIVE**: `STRUDL`, `ALGORV`, `TIDAL`, `SONCPI`, `POLYRY`, `CANON`
-  - Turn **`PRESET`** to choose one of the **12 Styles** (INIT, CLUB, CHILL, ...); turn **`ALGO`** (or `K1`) to browse the **6 packs inside that style**. `SEL + ALGO` keeps the quick BPM shortcut.
+  - Turn **`PRESET`** to choose one of the **12 Styles** (INIT, CLUB, CHILL, ...); turn **`ALGO`** (or `K1`) to browse the **72 packs in order**: after the sixth pack of a style it continues into the next style. `SEL + ALGO` keeps the quick BPM shortcut.
 - **Dynamic 12-Block Strudel Pipeline (`EDIT 1/3`, `[SRC] > [B1..B12 +]`) & 16 Block Types**:
   - Dynamically grows with an inline **`+`** slot as you add functions (up to **12 chained blocks per track**, zero clutter when empty, `0/12..12/12` live counter, Flash `v6` 16-bit mask).
   - **Classic 8 blocks**: **`EUC`** (`.euc(0..32,1..32)`), **`SCALE`** (`±24` transp, `±3` oct), **`EVERY`** (`1..16` cyc, 10 actions), **`DEGRADE`** (11 speeds `0.25x..8x`, rev, drop, swing), **`JUX / OFF`** (10 parallel actions & 9 canon offsets `0..1/2`), **`PLY / STUT`** (`2x..16x` ratchets, `-7..+7` ramp), **`CHORD`** (9 voicings + inversions + 7 strums), **`ITER / PALIN`** (5 modes, `2..16` steps, accent & humanize).
