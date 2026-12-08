@@ -18,6 +18,12 @@ int      red_engine_is_playing(void);
 float    red_engine_get_phase(void);
 uint32_t red_engine_get_cycle(void);
 
+/* ---- Solo TEST / Function Audition (1-2 cycles, works even when stopped!) ---- */
+void     red_engine_trigger_test(uint8_t trk, int use_arp_preview);
+void     red_engine_stop_test(void);
+int      red_engine_is_testing(void);
+uint8_t  red_engine_test_cycles(void);
+
 /* ---- FoxDot Global Scale, Chord Progression, Lang & Master Drive ---- */
 void        red_engine_set_global_scale(uint8_t root_pc, uint8_t scale_id);
 uint8_t     red_engine_get_global_root(void);
@@ -49,6 +55,8 @@ void     red_song_set_step(uint8_t pos, uint8_t val);
 /* ---- Track State, Synth Voice & SRC Params ---- */
 void        red_track_set_mute(uint8_t trk, int muted);
 int         red_track_is_muted(uint8_t trk);
+int         red_track_is_empty(uint8_t trk);
+int         red_track_ensure_seed(uint8_t trk); /* seeds musical starter motif if empty; returns 1 if seeded */
 uint8_t     red_track_active_leaf(uint8_t trk);
 int         red_track_has_pending(uint8_t trk);
 
@@ -56,38 +64,54 @@ void        red_track_adjust_src_param(uint8_t trk, uint8_t k, int32_t delta);
 int16_t     red_track_get_src_param(uint8_t trk, uint8_t k);
 void        red_track_format_src_param(uint8_t trk, uint8_t k, char *out, uint32_t cap);
 
-#define RED_NUM_VOICES      8u   /* 8 synth/drum voices per track = 32 total */
-#define RED_NUM_PACKS       9u   /* 0:INIT (blank) + 8 complete genre sound packs */
-#define RED_NUM_SNIPPETS    13u  /* 13 live-coding autocomplete function snippets */
+#define RED_NUM_VOICES      16u  /* 8 Classic + 8 Mathematical Formula engines per family = 64 total! */
+#define RED_NUM_PACK_CATS   7u   /* 0:INIT + 6 musical categories (CLUB/CHILL/BASS/RETRO/WORLD/IDM) */
+#define RED_NUM_PACKS       25u  /* 0:INIT (blank) + 24 complete 8-track genre packs */
+#define RED_NUM_SNIP_CATS   6u   /* RHYTHM / TIME / HARMONY / JUX-OFF / GLITCH / EVOLVE */
+#define RED_NUM_SNIPPETS    25u  /* 0:OFF + 24 live-coding Strudel/Sonic Pi recipes */
 
-/* ENV / Synth voice params per track: K1:Voice(0..7), K2:Tone, K3:Decay, K4:Level */
+/* ENV Page 1: K1:Voice(0..15), K2:Tone, K3:Decay, K4:Level
+ * ENV Page 2 (Math Sculpt): K1:Mod/Ratio(0..100), K2:Fold/Shape(0..100), K3:PitchEnv(-50..+50), K4:Noise/Sub(0..100) */
 void        red_synth_param_adjust(uint8_t trk, uint8_t k, int32_t delta);
+void        red_math_param_adjust(uint8_t trk, uint8_t k, int32_t delta);
 uint8_t     red_track_get_voice(uint8_t trk);
 uint8_t     red_track_get_tone(uint8_t trk);
 uint8_t     red_track_get_decay(uint8_t trk);
 uint8_t     red_track_get_level(uint8_t trk);
+int8_t      red_track_get_math_param(uint8_t trk, uint8_t k);
 const char *red_track_voice_name(uint8_t trk, uint8_t voice_idx);
+const char *red_track_voice_formula(uint8_t trk, uint8_t voice_idx);
 
-/* ---- 8 Full-Track Genre Sound Packs (CYBER, ACID, LOFI, DUB, CHIP, AFRO, AMBI, DNB) ---- */
+/* ---- 24 Full-Track Genre Sound Packs across 6 Categories (+ 0:INIT) ---- */
 void        red_pack_load(uint8_t pack_idx);
 uint8_t     red_pack_get_active(void);
 const char *red_pack_name(uint8_t pack_idx);
+uint8_t     red_pack_cat(uint8_t pack_idx);
+const char *red_pack_cat_name(uint8_t cat_idx);
+uint8_t     red_pack_first_in_cat(uint8_t cat_idx);
 
-/* ---- Sonic Pi / Strudel Autocomplete Function Snippets ---- */
+/* ---- 24 Categorized Sonic Pi / Strudel Autocomplete Snippets (+ 0:OFF) ---- */
 const char *red_snippet_code(uint8_t idx);
 const char *red_snippet_desc(uint8_t idx, uint8_t lang);
+uint8_t     red_snippet_cat(uint8_t idx);
+const char *red_snippet_cat_name(uint8_t cat_idx);
+uint8_t     red_snippet_first_in_cat(uint8_t cat_idx);
 void        red_snippet_apply(uint8_t trk, uint8_t slot, uint8_t idx);
 
-/* ---- FX (Stereo Cycle-Synced Delay, Master DJ Filter, Crush/Drive, Sends) ---- */
+/* ---- FX (Page 1: Delay/DJ Filt/Crush | Page 2: Stereo Reverb/Chorus/Punch) ---- */
 typedef struct {
     uint8_t dly_mix;       /* 0..100 */
     uint8_t dly_div;       /* 0:1/8, 1:3/16, 2:1/4, 3:1/3 */
     int8_t  dj_filter;     /* -100 (LP) .. 0 .. +100 (HP) */
     uint8_t crush_drive;   /* 0..100 */
-    uint8_t send_mask;     /* bits 0..3 = tracks T1..T4 send to Delay */
+    uint8_t send_mask;     /* bits 0..7 = tracks T1..T8 send to Delay/Rev */
+    uint8_t rev_mix;       /* 0..100 Stereo Lush Reverb */
+    uint8_t rev_size;      /* 0..100 Reverb Room Size / Decay */
+    uint8_t chorus;        /* 0..100 Stereo BBD Chorus / Ensemble */
+    uint8_t punch;         /* 0..100 Master Analog Warmth / Bass Punch */
 } red_fx_cfg_t;
 
-void        red_fx_adjust(uint8_t k, int32_t delta);
+void        red_fx_adjust(uint8_t k, int32_t delta); /* k=0..3 Page 1, k=4..7 Page 2 */
 void        red_fx_toggle_send(uint8_t trk);
 void        red_fx_get(red_fx_cfg_t *out);
 const char *red_fx_div_name(uint8_t div_idx);
@@ -139,7 +163,14 @@ void        red_arp_get(red_arp_cfg_t *out);
 void        red_arp_format_preview(char *out, uint32_t cap);
 const char *red_arp_style_name(uint8_t style);
 
-/* ---- Draft Editor ("Piano -> Code" for SRC) ---- */
+/* ---- In-Place Step Note Editor (EDIT 2/3: edit existing preset notes step-by-step!) ---- */
+void     red_stepedit_sync(uint8_t trk);
+uint8_t  red_stepedit_len(void);
+void     red_stepedit_get(uint8_t pos, uint8_t *out_type, int8_t *out_val, uint8_t *out_vel);
+int8_t   red_stepedit_adjust(uint8_t trk, uint8_t pos, uint8_t k, int32_t delta); /* returns audition MIDI/drum or -1 */
+int8_t   red_stepedit_set_note(uint8_t trk, uint8_t pos, int8_t deg_or_drum);
+
+/* ---- Draft Editor ("Piano -> Code" for SRC, EDIT 3/3 & REC) ---- */
 typedef struct {
     uint8_t  active;         /* 0=off, 1=Step-Capture, 2=Live-Capture */
     uint8_t  track;          /* 0..3 */
@@ -166,9 +197,11 @@ void     red_draft_get_info(red_draft_info_t *out);
 void     red_draft_format_preview(char *out, uint32_t cap);
 uint32_t red_draft_get_grid(uint8_t *out_types, int8_t *out_vals, uint32_t max_slots);
 
-/* ---- Compact Variable-Length Flash Persistence (v2, <= 3840 B) ---- */
+/* ---- Compact Variable-Length Flash Persistence (v5: 8 Scenes A..H split across OBJ_PROJ + OBJ_BANKB) ---- */
 uint32_t red_state_save(void *dst, uint32_t max_len);
 int      red_state_load(const void *src, uint32_t len);
+uint32_t red_state_save_part(uint8_t part, void *dst, uint32_t max_len); /* part 0: Global+A..D, part 1: E..H */
+int      red_state_load_part(uint8_t part, const void *src, uint32_t len);
 uint32_t red_state_hash(void);
 
 #ifdef __cplusplus

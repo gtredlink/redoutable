@@ -1,5 +1,5 @@
 {
-  "what": "Redoutable is a block-based live-coding groovebox for the FM-1: 8 tracks, 6 chainable Strudel blocks, 64 voices, 24 genre packs, 4 scenes, a song arranger, stereo FX and ROM help. Work in progress.",
+  "what": "Redoutable is a block-based live-coding groovebox for the FM-1: 8 tracks, 6 chainable Strudel blocks, 64 voices (32 classic + 32 math formulas), 24 genre packs, 8 scenes (A-H), a 16-step song arranger, stereo FX and ROM help.",
   "author": "gtredlink",
   "kinds": ["groove"],
   "play": "https://gtredlink.github.io/redoutable-demo/",

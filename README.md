@@ -1,56 +1,81 @@
-# REDOUTABLE (`v0.1.0`)
+# REDOUTABLE (`v0.2.0`)
 
-> **Try it online (work in progress):** [website](https://gtredlink.github.io/) · [browser simulator](https://gtredlink.github.io/redoutable-demo/) · [downloads](https://gtredlink.github.io/#firmwares)
+> **Try it online:** [website](https://gtredlink.github.io/) · [native browser demo](https://gtredlink.github.io/redoutable-demo/) · [downloads](https://gtredlink.github.io/#firmwares)
 
+**Standalone "Live-Coding by Blocks" & Mathematical Synthesis custom firmware for the M-VAVE FM-1** (AC7911 / pi32v2), inspired by **Strudel / TidalCycles**, **Sonic Pi**, **FoxDot**, **MusicLab**, and **Loopmaster** — fully playable without a computer keyboard using all **14 buttons**, the **4 knobs (`K1–K4`)**, the **left encoders (`ALGO`, `SELECT`, `PRESET`)**, and the **27-key mini-keyboard** of the FM-1.
 
-**Standalone "Live-Coding by Blocks" custom firmware for the M-VAVE FM-1** (AC7911 / pi32v2), inspired by **Strudel / TidalCycles**, **Sonic Pi**, **FoxDot**, **MusicLab**, and **Loopmaster** — fully playable without a computer keyboard using all **14 buttons**, the **4 knobs (`K1–K4`)**, and the **27-key mini-keyboard** of the FM-1.
-
-> **AI Transparency:** This firmware (pure C++11 cycle engine, 32-voice synth + stereo delay/FX/LFO, 240×240 Canvas UI, built-in bilingual ROM help, and documentation) is **vibecoded with Gemini Neon** on top of the open-source Felucca BSP.
+> **AI Transparency:** This firmware (pure C++11 cycle engine, 64-voice Classic + Mathematical Formula synth, Stereo Delay/Reverb/Chorus/DJ-Filter/LFO, 240×240 Canvas UI, built-in bilingual ROM help, and documentation) is **vibecoded with Gemini Neon** on top of the open-source Felucca BSP.
 
 ---
 
-## Real Hardware Emulator Screenshots
+## Real Hardware Emulator Screenshots (`v0.2.0`)
 
-| Boot Splashscreen (`v0.1.0`) | Global Live Code (`HOME`) | Scenes & Song Arranger (`SEQ`) |
+| Boot Splashscreen (`v0.2.0`) | Global Live Code (`HOME`) | 6-Block Pipeline (`EDIT 1/3`) |
 | :---: | :---: | :---: |
-| ![Boot Splash](docs/screens/splash.png) | ![Global Live Code](docs/screens/main.png) | ![Scenes & Song](docs/screens/seq-song.png) |
+| ![Boot Splash](docs/screens/splash.png) | ![Global Live Code](docs/screens/main.png) | ![6-Block Pipeline](docs/screens/edit-blocks.png) |
 
-| Blocks & Autocomplete (`EDIT`) | Piano -> Code (`EDIT×2` / `REC`) | 32 Synth Voices & Kits (`ENV`) |
+| Step Note Editor (`EDIT 2/3`) | Piano -> Code (`EDIT 3/3` / `REC`) | Scenes & Song Arranger (`SEQ`) |
 | :---: | :---: | :---: |
-| ![Blocks & Autocomplete](docs/screens/edit-blocks.png) | ![Piano -> Code](docs/screens/draft-piano.png) | ![32 Synth Voices](docs/screens/env-voices.png) |
+| ![Step Note Editor](docs/screens/edit-notes.png) | ![Piano -> Code](docs/screens/draft-piano.png) | ![Scenes & Song](docs/screens/seq-song.png) |
 
-| Stereo Delay & DJ Filter (`FX`) | Cyclic Modulator (`LFO`) | Pattern Generator (`ARP`) |
+| 64 Voices & Math Lab (`ENV 1/2`) | Math Formula Sculpt (`ENV 2/2`) | Stereo Reverb & Chorus (`FX 2/2`) |
 | :---: | :---: | :---: |
-| ![FX Delay](docs/screens/fx-delay.png) | ![LFO](docs/screens/lfo.png) | ![ARP Generator](docs/screens/arp-gen.png) |
+| ![64 Voices](docs/screens/env-voices.png) | ![Math Sculpt](docs/screens/env-math.png) | ![Reverb & Chorus](docs/screens/fx-reverb.png) |
+
+| Stereo Delay & DJ Filter (`FX 1/2`) | Cyclic LFO (`LFO`) | Tempo, Scale & Chords (`GLO 1/2`) |
+| :---: | :---: | :---: |
+| ![FX Delay](docs/screens/fx-delay.png) | ![LFO](docs/screens/lfo.png) | ![Global Tempo & Scale](docs/screens/global.png) |
 
 ---
 
 ## Highlights
 
-- **Clean Blank Boot (`INIT`) & 8 Instant Genre Packs**: powers on with a silent blank canvas (`~`, zero pre-applied blocks) ready to compose from scratch, or turn `K1 PACK` / `PRESET` on `HOME` to load any of **8 complete genre packs** (`CYBER`, `ACID`, `LOFI`, `DUB`, `CHIP`, `AFRO`, `AMBI`, `DNB`).
-- **8 Independent Continuous-Cycle Tracks (`T1..T8`, MIDI Ch 1–8)**:
-  - **Bank 1 (`T1–T4`)**: `BAS` (Bass), `PLK` (Pluck/Keys), `LED` (Lead), `DRM` (Drums `x o - *`).
-  - **Bank 2 (`T5–T8`)**: `SUB` (Sub/Acid 2), `PAD` (Chords/Pad), `SYN` (Counter-Melody), `PRC` (Top Percs `x o - *`).
-  - **Juxtaposed Physical White/Black Keyboard Layout**:
-    - Bottom WHITE **`1–8`**: select Track `T1–T8` (auto-switches Bank `1–4` ↔ `5–8`).
-    - **`SEL` + WHITE `1–8`**: **Mute / Unmute `T1–T8`** on the exact same keys (with live Mute LED feedback while holding `SEL`!).
-    - Bottom WHITE **`9–16`**: play the active track live in the global FoxDot scale (`OCT- / OCT+` shifts octave on `HOME`/`ENV`/`FX`/`DRAFT`).
-    - Top BLACK **`1–4`**: Scenes `A–D` (`HOME`/`SEQ`) or Slots `SRC/B1/B2/B3` (`EDIT`) · BLACK **`9`**: Bank Shift `T1–4 ↔ T5–8` · **`OCT- / OCT+`**: hybrid **`◄ / ►`** arrows in `EDIT` (slots), `SEQ` (song steps), and `Help`.
-- **Global Live Code Terminal (`HOME`)**: displays the live running Strudel/Sonic Pi code (`bas/plk/led/drm` & `sub/pad/syn/prc`) with real-time playhead highlight, global FX/Harmony chain, and quick performance knobs (`PACK`, `SCEN`, `FILT`, `DLY`).
-- **Full Song Composition (`SEQ`)**: **4 Scenes (`A` Intro, `B` Groove, `C` Break, `D` Drop)** + **8-step Song Arranger** (`1/2/4/8` cycles per step) with quantized switching at cycle boundaries.
-- **Sonic Pi / Strudel Autocomplete Snippets (`EDIT` + `PRESET`)**: turn `PRESET` on any block slot to scroll **13 ready-made musical recipes** (`.euc(5,8)`, `.euc(3,8)`, `.euc(7,12)`, `.ev(4,rev)`, `.ev(4,f2)`, `.fast(2)`, `.deg(30%)`, `.scl(PMIN)`, ...) with instant audition and descriptions.
-- **32 Versatile Synth Voices & Drum Kits (`ENV`)**: 8 Basses (`SubFM`, `Acid3` 4-pole Ladder, `Reese`, `PlukB`, `FM80s`, `Wobbl`, `MoogB`, `808Bs`), 8 Plucks/Keys (`FMBel`, `EPian`, `Harp`, `ChrdS`, `Kalim`, `Organ`, `Sitar`, `PadWv`), 8 Leads (`DetSw`, `SqSyn`, `Chip8`, `Brass`, `Choir`, `Flute`, `Tranc`, `ZapFM`), and 8 Drum Kits (`909Cl`, `808Dp`, `DubKt`, `Elctr`, `Acous`, `LoFiD`, `AfroP`, `ChipD`).
-- **Master FX (`FX`), Cyclic LFO (`LFO`), Pattern Generator (`ARP`) & Piano -> Code (`EDIT×2` / `REC`)**: cycle-synced stereo ping-pong delay (`1/8`, `3/16`, `1/4`, `1/3`) with 8 per-track sends, bipolar DJ filter (LP/HP), bitcrush/drive, cyclic LFO (`FILT/TONE/DLY/PAN`), 8-style ARP generator, and MusicLab-style visual timeline + bottom-up AST compression (`[0, _, 2, _, 4, 5, ~, ~]` → `0 2 [4 5] ~`).
-- **FoxDot Global Scale & 6 Auto Chord Progressions (`GLO`)** + **Context-Aware Bilingual ROM Help (EN/FR, 8 cards, 0 B RAM)** on **`Hold SEL`**.
-- **USB Audio & MIDI (`REDOUTABLE FM-1`) + TRS MIDI Out (Ch 1–8)** + **Compact Flash Save** of all 4 Scenes × 8 Tracks (`~1.9 KB`).
+- **Clean Blank Boot (`INIT`) + 24 Categorized Full-Track Genre Packs**:
+  - Boots silently after the procedural **SNLE submarine splashscreen** onto a clean blank canvas (`~`), or load any of **24 complete 8-track packs** across **6 Categories** (`CLUB`, `CHILL`, `BASS`, `RETRO`, `WORLD`, `IDM`):
+    - **CLUB**: `CYBER`, `ACID`, `TECHNO`, `HOUSE` · **CHILL**: `LOFI`, `AMBI`, `CHILL`, `DRONE`
+    - **BASS**: `DUB`, `DNB`, `TRAP`, `GARAGE` · **RETRO**: `CHIP`, `SYNTHW`, `ELECTR`, `DISCO`
+    - **WORLD**: `AFRO`, `ORIENT`, `LATIN`, `ZEN` · **IDM**: `IDM`, `GLITCH`, `MINIML`, `CINEMA`
+  - Hold **`SEL` + turn `PRESET` / `K1`** (or turn **`ALGO`** on `HOME`) to jump directly across **Big Categories**; turn **`PRESET` / `K1`** to browse sub-packs!
+- **6 Chainable Strudel/TidalCycles Blocks per Track (`EDIT 1/3`, `[SRC] > [B1..B6]`) & Expanded Ranges**:
+  - **8 iconic live-coding block types**: **`EUC`** (`.euc(0..32,1..32)`), **`SCALE`** (`-24..+24` transp, `-3..+3` oct), **`EVERY`** (`1..16` cycles, 10 actions `REV/F2/F3/F4/SLW/O+/O-/MUT/PAL/ITR`), **`DEGRADE`** (`0.25x..8x` 11 speeds, rev, drop, swing), **`JUX / OFF`** (10 parallel actions & 9 canon offsets `0..1/2`), **`PLY / STUT`** (`2x..16x` ratchets, decay, `-7..+7` pitch ramp), **`CHORD`** (9 voicings `5TH/TRI/7TH/9TH/11TH/SUS2/SUS4/OCT2/DROP` + inversions + 7 strums), and **`ITER / PALIN`** (5 modes `ITER/PALN/SHUF/MIRR/BACK`, `2..16` steps, accent & humanize).
+  - Navigate all 7 slots with **`OCT-` / `OCT+`** (`◄ / ►`), turn **`ALGO`** (or `PRESET`) to scroll **24 curated Strudel recipes**, and hold **`SEL` + `ALGO`** to jump the **6 Function Categories** (`RHYTHM`, `TIME`, `HARMONY`, `JUX/OFF`, `GLITCH`, `EVOLVE`).
+  - Applying a function on an empty `INIT` track automatically seeds a musical starter motif (`AUTO+`) so you hear results right away!
+- **8 Independent Scenes (`A..H`) & 16-Step Song Arranger (`SEQ`)**:
+  - 8 full scenes (`A` Intro, `B` Groove, `C` Break, `D` Drop, `E` Rhythm, `F` Melo, `G` Peak, `H` Outro), each retaining its own per-track mutes, patterns, and 6-block pipelines.
+  - Launch any scene `A..H` in 1 tap with **Black `1–8`** on `HOME` or `SEQ`, copy the active scene with **`SEL` + Black `1–8`**, and chain up to **16 song steps** (`1..16` bars per step) saved across dual Flash slots (`v5`).
+- **In-Place Step Note Editor (`EDIT 2/3`) & Piano -> Code (`EDIT 3/3` / `REC`)**:
+  - Press `EDIT` to cycle **`1/3 Blocs` → `2/3 Notes` → `3/3 Piano -> Code`**.
+  - `EDIT 2/3` unpacks the active track's preset pattern into 8 editable steps (`OCT-/+` = step `◄ / ►`, `K2` = note with live audition, `K3` = `NOTE / ~ / _`, `K4` = velocity, `BOT 9..16` = write scale notes).
+- **Dedicated `TEST` Solo Audition Key (`TOP 10`)**:
+  - Press **Top Black key #10 (`TEST`)** anytime — **even when `PLAY` is stopped** — to hear a 1-cycle (or 2-cycle for `.every()`) solo preview of the active track + function pipeline (or `ARP` preview) with animated playhead!
+- **64 Synthesis Engines = 32 Classic Voices + 32 Sculptable Mathematical Formulas (`ENV 1/2` & `ENV 2/2`)**:
+  - **Bank 1 (`1..8`)**: 32 classic Bass, Pluck/Pad, Lead, and Drum engines.
+  - **Bank 2 (`9..16`, `SEL` Shift in `ENV`)**: **8 Melodic Math Formulas** (`WaveF` Chebyshev wavefolder, `Phase` distortion, `Karpl` Karplus-Strong, `RingM` ring mod, `AddHv` additive, `SyncS` hard sync, `Formt` VOSIM vocal formant, `ByteB` bytebeat) + **8 Percussive Math Formulas** (`FMDrM`, `Modal`, `Glitc`, `ZapDr`, `Sub8M`, `Metal`, `WoodM`, `Noise`).
+  - Press `ENV` again for **`ENV 2/2: MATH SCULPT`** to sculpt `MOD/RATIO`, `FOLD/SHAPE`, `PITCH-ENV`, and `NOISE/SUB` per track — saved directly in Flash `v5`!
+- **Dual-Page Master FX (`FX 1/2` & `FX 2/2`) & 6-Target Cyclic LFO**:
+  - **`FX 1/2`**: Cycle-synced **Stereo Ping-Pong Delay** (`1/16..1/2`, 8 divisions) + **Master DJ Filter (LP/HP)** + **Bitcrush/Drive**.
+  - **`FX 2/2`**: **Stereo Lush Schroeder Reverb** (`REV`, `SIZE`) + **Stereo BBD Chorus** (`CHOR`) + **Analog Punch** (`PNCH`).
+  - **`LFO`**: 8 cycle rates (`1/8c..8c`) & 6 targets (`FILT`, `TONE`, `DLY`, `PAN`, `REV`, `CHOR`).
+- **Pure `SEL` Shift, `GLO 1/2` Tempo/Scale, `Long-press GLO` ROM Help, Zero-Flicker LEDs & Action Toasts**:
+  - **`SEL`** is a dedicated Shift key everywhere (`SEL + BOT 1..8` Mute, `SEL + PRESET/ALGO` Categories & Math Bank, `SEL + OCT-/+` Octave, `SEL + TOP 11` Clear Block).
+  - **`GLO 1/2`** controls **Tempo (`K1 BPM`)**, Root, Global Scale, and 6 Auto Chord Progressions; **`Long-press GLO`** opens the 8-card bilingual ROM Help (`0 B` RAM).
+  - Every action pops an informative confirmation toast; hardware LEDs use strictly `0 / 128 / 255` PWM levels for zero flicker.
 
 ---
 
-## Manuals & Docs
+## Quick Use Cases
 
-- 🇬🇧 **[Complete User Manual (EN)](REDOUTABLE_MANUAL_EN.md)**
-- 🇫🇷 **[Manuel Utilisateur Complet (FR)](REDOUTABLE_MANUAL.md)**
-- 📜 **[Changelog](CHANGELOG.md)** · **[Releasing](docs/RELEASING.md)** · **[Licensing](LICENSING.md)**
+1. **Jam a full 8-track set in 10 seconds**: Hold **`SEL` + turn `PRESET`** on `HOME` to pick a category (`CLUB`, `CHILL`, `BASS`, `RETRO`, `WORLD`, `IDM`), press **`PLAY`**, mute/unmute any of the 8 tracks with **`SEL` + White `1–8`**, launch all 8 scenes (`A..H`: Intro/Groove/Break/Drop/Rhythm/Melo/Peak/Outro) with **Black `1–8`**, and sweep **`K3 FILT`** / **`K4 DLY`**.
+2. **Build a Strudel acid/trap line from scratch (`INIT`)**: Go to **`EDIT 1/3`**, turn **`ALGO`** on `B1` to apply `.euc(5,8)` (auto-seeds a starter motif!), press **`OCT+`** to move to `B2`, hold **`SEL` + `ALGO`** → `GLITCH` → `.ply(3)`, press **`TOP 10` (`TEST`)** to audition solo, then press **`EDIT`** (`2/3 Notes`) to customize notes with `OCT-/+` and `K2`.
+3. **Sculpt a custom Mathematical Synth sound**: Go to **`ENV 1/2`**, hold **`SEL` + `K1`** to enter the **Math Formulas** bank (`WaveF`, `Phase`, `Formt`, `ByteB`, `Modal`...), press **`ENV`** (`2/2 Sculpt`), twist `MOD / FOLD / PENV / NOIS` while playing White `9–16` or hitting **`TOP 10` (`TEST`)**, and press **`SAVE`** to store in Flash.
+
+---
+
+## Manuals, Credits & Licensing
+
+- 🇬🇧 **[Complete User Manual & Use Cases (EN)](REDOUTABLE_MANUAL_EN.md)**
+- 🇫🇷 **[Manuel Utilisateur Complet & Cas d'usages (FR)](REDOUTABLE_MANUAL.md)**
+- 📜 **[Changelog](CHANGELOG.md)** · **[Releasing](docs/RELEASING.md)** · **[Licensing & DSP Credits](LICENSING.md)**
 
 ---
 
@@ -70,16 +95,16 @@
 ### 3. Build FM-1 Firmware Package (`.fwsc`)
 Requires Linux x86-64, Python 3 + Pillow, JieLi `pi32v2` toolchain (`~/.jieli/toolchain`), and AC79 SDK (`~/fw-AC79_AIoT_SDK`).
 ```bash
-./build.sh --release 0.1.0
+./build.sh --release 0.2.0
 ```
 Automatically enforces **zero `double`**, **zero heap allocation (`malloc`/`new`)**, and **`firmware/hal/`-only MMIO isolation**.
 
 ### 4. Flash to M-VAVE FM-1 (Linux)
 ```bash
-m-flasher flash build/redoutable-0.1.0.fwsc
+m-flasher flash build/redoutable-0.2.0.fwsc
 ```
 > Hold **`OCT-` + `OCT+`** for 5 seconds on REDOUTABLE to enter `UBOOT` update mode.
 
-## License
+## License & Credits
 
-`GPL-3.0-only` — © 2026 `gtredlink`. See [LICENSE](LICENSE) and [LICENSING.md](LICENSING.md).
+`GPL-3.0-only` — © 2026 `gtredlink`. Built on the open-source **Felucca** BSP (`Leo Kuroshita / Hügelton Instruments`), **fm1-emu** (`Joakim Eriksson`), **Barlow** font (`SIL OFL 1.1`), and clean-room textbook DSP algorithms. See [LICENSE](LICENSE) and [LICENSING.md](LICENSING.md) for full credits.

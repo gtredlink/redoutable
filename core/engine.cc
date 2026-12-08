@@ -12,8 +12,11 @@
 namespace red {
 
 static const uint8_t kGridSizes[4]  = {4, 8, 12, 16};
-static const float   kCycleLens[4]  = {0.5f, 1.0f, 2.0f, 4.0f};
-static const uint8_t kSongBars[4]   = {1, 2, 4, 8};
+static const float   kCycleLens[6]  = {0.25f, 0.5f, 1.0f, 2.0f, 4.0f, 8.0f};
+static const uint8_t kSongBars[5]   = {1, 2, 4, 8, 16};
+static const float   kDegradeSpd[11] = {
+    0.25f, 0.333333f, 0.5f, 0.75f, 1.0f, 1.5f, 2.0f, 3.0f, 4.0f, 6.0f, 8.0f
+};
 static const int8_t  kTrackOct[8]   = {2, 4, 5, 3, 2, 3, 5, 3}; /* T1-4: BAS/PLK/LED/DRM | T5-8: SUB/PAD/SYN/PRC */
 
 /* 6 Global Chord Progressions (scale-degree offsets over 4 cycles, Strudel .add("<...>")) */
@@ -29,47 +32,105 @@ static const char *const kProgNames[RED_PROG_COUNT] = {
     "OFF", "i-VI-III-VII", "i-iv-v-i", "I-V-vi-IV", "ii-V-I-vi", "i-VII-VI-V"
 };
 
-/* 4 engine families x 8 voices = 32 distinct voices (shared by T1/T5, T2/T6, T3/T7, T4/T8) */
+/* 4 engine families x 16 voices (0..7 Classic + 8..15 Mathematical Formulas) = 64 engines! */
 static const char *const kVoiceNames[4][RED_NUM_VOICES] = {
-    {"SubFM", "Acid3", "Reese", "PlukB", "FM80s", "Wobbl", "MoogB", "808Bs"},
-    {"FMBel", "EPian", "Harp",  "ChrdS", "Kalim", "Organ", "Sitar", "PadWv"},
-    {"DetSw", "SqSyn", "Chip8", "Brass", "Choir", "Flute", "Tranc", "ZapFM"},
-    {"909Cl", "808Dp", "DubKt", "Elctr", "Acous", "LoFiD", "AfroP", "ChipD"},
+    {"SubFM", "Acid3", "Reese", "PlukB", "FM80s", "Wobbl", "MoogB", "808Bs",
+     "WaveF", "Phase", "Karpl", "RingM", "AddHv", "SyncS", "Formt", "ByteB"},
+    {"FMBel", "EPian", "Harp",  "ChrdS", "Kalim", "Organ", "Sitar", "PadWv",
+     "WaveF", "Phase", "Karpl", "RingM", "AddHv", "SyncS", "Formt", "ByteB"},
+    {"DetSw", "SqSyn", "Chip8", "Brass", "Choir", "Flute", "Tranc", "ZapFM",
+     "WaveF", "Phase", "Karpl", "RingM", "AddHv", "SyncS", "Formt", "ByteB"},
+    {"909Cl", "808Dp", "DubKt", "Elctr", "Acous", "LoFiD", "AfroP", "ChipD",
+     "FMDrM", "Modal", "Glitc", "ZapDr", "Sub8M", "Metal", "WoodM", "Noise"},
+};
+static const char *const kMathFormulas[2][8] = {
+    {
+        "sin(p*(1+4F)+M*sin(rp))",
+        "sin(warp(p, d=1-F))",
+        "sum(sin(kp)*e^k)+burst",
+        "sin(p)*sin(p*(1+5M))",
+        "sum_{k=1..5} sin(kp)/k",
+        "saw(frac(p*(1+6M*e)))",
+        "sin(p*(2+7M))*(1-p)^2",
+        "(t*(1+M))^(t>>(2+F))"
+    },
+    {
+        "sin(f(e)+M*sin(1.4f))",
+        "sum sin(f*[1,1.58,2.31])",
+        "(t*M)^(t>>F) micro-hit",
+        "fold(sin(f0*e^2), F)",
+        "tanh(sin(sub)+F*sin(2f))",
+        "xor(sq(f*[1,1.4,1.9,2.7]))",
+        "sin(f1)+sin(f1*1.47)",
+        "svf(pink_noise, M, F)"
+    }
 };
 
+static const char *const kPackCatNames[RED_NUM_PACK_CATS] = {
+    "INIT", "CLUB", "CHILL", "BASS", "RETRO", "WORLD", "IDM"
+};
 static const char *const kPackNames[RED_NUM_PACKS] = {
-    "INIT", "CYBER", "ACID", "LOFI", "DUB", "CHIP", "AFRO", "AMBI", "DNB"
+    "INIT",
+    /* 1: CLUB  */ "CYBER",  "ACID",   "TECHNO", "HOUSE",
+    /* 2: CHILL */ "LOFI",   "AMBI",   "CHILL",  "DRONE",
+    /* 3: BASS  */ "DUB",    "DNB",    "TRAP",   "GARAGE",
+    /* 4: RETRO */ "CHIP",   "SYNTHW", "ELECTR", "DISCO",
+    /* 5: WORLD */ "AFRO",   "ORIENT", "LATIN",  "ZEN",
+    /* 6: IDM   */ "IDM",    "GLITCH", "MINIML", "CINEMA"
+};
+
+static const char *const kSnipCatNames[RED_NUM_SNIP_CATS] = {
+    "RHYTHM", "TIME", "HARMONY", "JUX/OFF", "GLITCH", "EVOLVE"
 };
 
 struct SnippetDef {
     const char *code;
     const char *desc_en;
     const char *desc_fr;
+    uint8_t     cat;
     uint8_t     blk_type;
     int16_t     p[4];
 };
 
 static const SnippetDef kSnippets[RED_NUM_SNIPPETS] = {
-    {"OFF",        "Bypass block",          "Desactiver bloc",       RED_BLK_NONE,    {0, 0, 0, 0}},
-    {".euc(5,8)",  "Euclid 5/8 Cinquillo",  "Euclide 5/8 Cinquillo", RED_BLK_EUC,     {5, 8, 0, 100}},
-    {".euc(3,8)",  "Euclid 3/8 Tresillo",   "Euclide 3/8 Tresillo",  RED_BLK_EUC,     {3, 8, 0, 100}},
-    {".euc(7,12)", "Euclid 7/12 Afro",      "Euclide 7/12 Afro",     RED_BLK_EUC,     {7, 12, 0, 100}},
-    {".euc(5,16)", "Euclid 5/16 Syncope",   "Euclide 5/16 Syncope",  RED_BLK_EUC,     {5, 16, 2, 95}},
-    {".ev(4,rev)", "Reverse every 4 cyc",   "Inverser ts les 4 cyc", RED_BLK_EVERY,   {4, EVERY_REV, 100, 0}},
-    {".ev(4,f2)",  "Double-time every 4",   "Double vit ts les 4",   RED_BLK_EVERY,   {4, EVERY_FAST2, 50, 0}},
-    {".ev(2,oct)","+1 Oct every 2 cyc",     "+1 Oct ts les 2 cyc",   RED_BLK_EVERY,   {2, EVERY_OCTP, 50, 0}},
-    {".ev(4,mut)", "Drop silence 1 in 4",   "Silence drop 1 sur 4",  RED_BLK_EVERY,   {4, EVERY_MUTE, 100, 0}},
-    {".fast(2)",   "Double speed 2x",       "Double vitesse 2x",     RED_BLK_DEGRADE, {2, 0, 0, 0}},
-    {".slow(2)",   "Half speed 0.5x",       "Demi-vitesse 0.5x",     RED_BLK_DEGRADE, {0, 0, 0, 0}},
-    {".deg(30%)",  "Glitch drop + Swing",   "Glitch 30% + Swing",    RED_BLK_DEGRADE, {1, 0, 30, 35}},
-    {".scl(PMIN)", "Lock Penta Minor",      "Gamme Penta Mineure",   RED_BLK_SCALE,   {RED_SCALE_PENTA_MIN, 0, 0, 0}},
+    {"OFF",         "Bypass block",          "Desactiver bloc",       0, RED_BLK_NONE,    {0, 0, 0, 0}},
+    /* 0: RHYTHM (1..4) */
+    {".euc(5,8)",   "Euclid 5/8 Cinquillo",  "Euclide 5/8 Cinquillo", 0, RED_BLK_EUC,     {5, 8, 0, 100}},
+    {".euc(3,8)",   "Euclid 3/8 Tresillo",   "Euclide 3/8 Tresillo",  0, RED_BLK_EUC,     {3, 8, 0, 100}},
+    {".euc(7,12)",  "Euclid 7/12 Afro",      "Euclide 7/12 Afro",     0, RED_BLK_EUC,     {7, 12, 0, 100}},
+    {".euc(5,16)",  "Euclid 5/16 Syncope",   "Euclide 5/16 Syncope",  0, RED_BLK_EUC,     {5, 16, 2, 95}},
+    /* 1: TIME (5..8) */
+    {".fast(2)",    "Double speed 2x",       "Double vitesse 2x",     1, RED_BLK_DEGRADE, {6, 0, 0, 0}},
+    {".slow(2)",    "Half speed 0.5x",       "Demi-vitesse 0.5x",     1, RED_BLK_DEGRADE, {2, 0, 0, 0}},
+    {".rev()",      "Reverse pattern",       "Inverser le motif",     1, RED_BLK_DEGRADE, {4, 1, 0, 0}},
+    {".swg(45%)",   "Groove Swing 45%",      "Swing Groove 45%",      1, RED_BLK_DEGRADE, {4, 0, 0, 45}},
+    /* 2: HARMONY (9..12) */
+    {".chd(TRI)",   "Triad Chords",          "Accords Triades",       2, RED_BLK_CHORD,   {CHORD_TRI, 0, 1, 75}},
+    {".chd(7TH)",   "Lush 7th Chords",       "Accords 7eme riches",   2, RED_BLK_CHORD,   {CHORD_7TH, 1, 2, 70}},
+    {".chd(5TH)",   "Power 5th Layer",       "Quintes puissantes",    2, RED_BLK_CHORD,   {CHORD_5TH, 0, 0, 80}},
+    {".scl(PMIN)",  "Lock Penta Minor",      "Gamme Penta Mineure",   2, RED_BLK_SCALE,   {RED_SCALE_PENTA_MIN, 0, 0, 0}},
+    /* 3: JUX/OFF (13..16) */
+    {".jux(5TH)",   "Parallel 5th Harmony",  "Voix parallele Quinte", 3, RED_BLK_JUX,     {JUX_5TH, 75, 0, 100}},
+    {".jux(OCT+)",  "Shimmer +1 Oct Layer",  "Doublage +1 Octave",    3, RED_BLK_JUX,     {JUX_OCTP, 70, 0, 100}},
+    {".jux(REV)",   "Mirror Reverse Voice",  "Voix miroir inversee",  3, RED_BLK_JUX,     {JUX_REV, 75, 0, 100}},
+    {".off(1/8)",   "Canon Echo +1 Oct",     "Canon decale +1 Oct",   3, RED_BLK_JUX,     {JUX_OCTP, 75, 4, 100}},
+    /* 4: GLITCH (17..20) */
+    {".ply(3)",     "Triplet Ratchet 3x",    "Roulement Triolet 3x",  4, RED_BLK_PLY,     {1, 0, 0, 65}},
+    {".stut(4)",    "Stutter Echo 4x",       "Echo Stutter 4x",       4, RED_BLK_PLY,     {2, 55, 0, 80}},
+    {".ply(4,+1)",  "Rising Laser Roll 4x",  "Ratchet montant 4x",    4, RED_BLK_PLY,     {2, 20, 1, 60}},
+    {".deg(30%)",   "Random Glitch Drop",    "Glitch aleatoire 30%",  4, RED_BLK_DEGRADE, {4, 0, 30, 35}},
+    /* 5: EVOLVE (21..24) */
+    {".iter(4)",    "Shift Phase / Cycle",   "Decalage 1/4 par cyc",  5, RED_BLK_ITER,    {ITER_SHIFT, 2, 30, 15}},
+    {".palin()",    "Palindrome Fwd/Rev",    "Aller-Retour cyclique", 5, RED_BLK_ITER,    {ITER_PALIN, 2, 25, 10}},
+    {".ev(4,rev)",  "Reverse every 4 cyc",   "Inverser ts les 4 cyc", 5, RED_BLK_EVERY,   {4, EVERY_REV, 100, 0}},
+    {".ev(4,f2)",   "Double-time every 4",   "Double vit ts les 4",   5, RED_BLK_EVERY,   {4, EVERY_FAST2, 50, 0}},
 };
 
-static const float kLfoRates[5] = {0.25f, 0.5f, 1.0f, 2.0f, 4.0f};
-static const char *const kLfoRateNames[5] = {"1/4c", "1/2c", "1c", "2c", "4c"};
+static const float kLfoRates[8] = {0.125f, 0.25f, 0.5f, 1.0f, 2.0f, 3.0f, 4.0f, 8.0f};
+static const char *const kLfoRateNames[8] = {"1/8c", "1/4c", "1/2c", "1c", "2c", "3c", "4c", "8c"};
 static const char *const kLfoWaveNames[RED_LFO_WAVE_COUNT] = {"SIN", "TRI", "SQR", "S&H"};
-static const char *const kLfoTgtNames[RED_LFO_TGT_COUNT]   = {"FILT", "TONE", "DLY", "PAN"};
-static const char *const kDlyDivNames[4] = {"1/8", "3/16", "1/4", "1/3"};
+static const char *const kLfoTgtNames[RED_LFO_TGT_COUNT]   = {"FILT", "TONE", "DLY", "PAN", "REV", "CHOR"};
+static const char *const kDlyDivNames[8] = {"1/16", "1/12", "1/8", "3/16", "1/4", "1/3", "3/8", "1/2"};
 static const char *const kArpStyleNames[RED_ARP_COUNT] = {
     "UP", "DOWN", "UPDN", "RND", "BASS", "CHRD", "BRK", "EUCL"
 };
@@ -87,10 +148,14 @@ struct TrackRuntime {
     bool        hasPending;
     uint8_t     pendingCyclesIdx;
     int8_t      transpose;
-    uint8_t     voice;      /* 0..3 */
+    uint8_t     voice;      /* 0..15 (0..7 Classic, 8..15 Math Formulas) */
     uint8_t     tone;       /* 0..100 */
     uint8_t     decay;      /* 0..100 */
     uint8_t     level;      /* 0..100 */
+    uint8_t     mathMod;    /* 0..100 Formula Ratio / Mod Index */
+    uint8_t     mathFold;   /* 0..100 Wavefold / Distortion / Warp */
+    int8_t      mathPenv;   /* -50..+50 Pitch Envelope Sweep */
+    uint8_t     mathNoise;  /* 0..100 Breath Noise / Sub Layer */
     uint8_t     activeLeaf;
     uint8_t     lastEucStep;
     bool        eucInitialized;
@@ -158,6 +223,20 @@ struct EngineState {
     /* Editors */
     DraftEditor  draft;
     ArpGen       arp;
+    GridSlot     stepEdit[16];
+    uint8_t      stepEditTrack;
+    uint8_t      stepEditLen;
+
+    /* Solo TEST / Function Audition Preview (works even when PLAY is stopped!) */
+    bool         testActive;
+    uint8_t      testTrack;
+    uint8_t      testMaxCycles;
+    bool         testUseSeed;
+    bool         testUseArp;
+    bool         testJustStarted;
+    float        testPhase;
+    uint32_t     testCycle;
+    PatternTree  testSeedTree;
 };
 
 static EngineState g_eng;
@@ -182,7 +261,7 @@ static float fastSin01(float p) {
 }
 
 static void updateLfo() {
-    float rate = kLfoRates[g_eng.lfo.rate_idx % 5u];
+    float rate = kLfoRates[g_eng.lfo.rate_idx % 8u];
     float cycF = (float)(g_eng.cycle % 16u) + g_eng.phase;
     float p = wrap01(cycF * rate);
     uint32_t step = (uint32_t)(cycF * rate * 4.0f);
@@ -221,14 +300,36 @@ static inline float applySwing(float p, int16_t swingPct) {
     return ((float)idx + warped) * 0.25f;
 }
 
+static GridSlot mkSlot(uint8_t type, int8_t val = 0, bool rel = true);
+
+static void buildStarterTree(PatternTree &dst, uint8_t trkIdx) {
+    static const int8_t kSeedPat[4][4] = {
+        {0, -99, 0, 4}, /* Bass / Sub:  0 ~ 0 4 */
+        {0,   2, 4, 5}, /* Pluck / Pad: 0 2 4 5 */
+        {0,   4, 7, 5}, /* Lead / Syn:  0 4 7 5 */
+        {0,   2, 1, 3}  /* Drums / Prc: x - o * */
+    };
+    bool isDrum = (trkIdx == 3u || trkIdx == 7u);
+    GridSlot g[4];
+    for (uint32_t i = 0; i < 4u; i++) {
+        int8_t v = kSeedPat[trkIdx & 3u][i];
+        if (v == -99) g[i] = mkSlot(RED_NODE_REST);
+        else          g[i] = mkSlot(RED_NODE_NOTE, v, !isDrum);
+    }
+    buildCompressedTree(dst, g, 4u, 1.0f);
+}
+
 static void evalTrack(uint8_t trkIdx, float prevCyclePhase, float currCyclePhase,
                       uint32_t cycleIdx, bool justStarted,
-                      red_note_event_t *out, uint32_t maxOut, uint32_t &outCount) {
+                      red_note_event_t *out, uint32_t maxOut, uint32_t &outCount,
+                      const PatternTree *overrideTree = nullptr,
+                      bool ignoreMute = false,
+                      bool forceEveryActive = false) {
     SceneData &sc = curScene();
     TrackRuntime &rt = g_eng.tracks[trkIdx];
-    const PatternTree &tree = sc.trees[trkIdx];
+    const PatternTree &tree = overrideTree ? *overrideTree : sc.trees[trkIdx];
 
-    if (((sc.muteMask >> trkIdx) & 1u) || tree.isEmpty()) {
+    if ((!ignoreMute && ((sc.muteMask >> trkIdx) & 1u)) || tree.isEmpty()) {
         rt.activeLeaf = RED_NO_NODE;
         return;
     }
@@ -242,6 +343,12 @@ static void evalTrack(uint8_t trkIdx, float prevCyclePhase, float currCyclePhase
 
     const Block *eucBlk   = nullptr;
     const Block *scaleBlk = nullptr;
+    const Block *juxBlk   = nullptr;
+    const Block *plyBlk   = nullptr;
+    const Block *chordBlk = nullptr;
+    const Block *iterBlk  = nullptr;
+    bool    evPalin = false;
+    bool    evIter  = false;
 
     for (uint32_t b = 0; b < RED_NUM_BLOCKS; b++) {
         const Block &blk = sc.blocks[trkIdx][b];
@@ -255,25 +362,42 @@ static void evalTrack(uint8_t trkIdx, float prevCyclePhase, float currCyclePhase
         case RED_BLK_EVERY: {
             int32_t N = blk.p[0] > 0 ? blk.p[0] : 1;
             int32_t ofs = blk.p[3];
-            bool active = (((int32_t)cycleIdx + ofs) % N) == (N - 1);
+            bool active = forceEveryActive || ((((int32_t)cycleIdx + ofs) % N) == (N - 1));
             if (active) {
                 switch ((EveryAction)blk.p[1]) {
                 case EVERY_REV:   rev = !rev; break;
-                case EVERY_FAST2: speed *= (blk.p[2] >= 75 ? 4.0f : 2.0f); break;
+                case EVERY_FAST2: speed *= 2.0f; break;
+                case EVERY_FAST3: speed *= 3.0f; break;
+                case EVERY_FAST4: speed *= 4.0f; break;
+                case EVERY_SLOW:  speed *= 0.5f; break;
                 case EVERY_OCTP:  extraOct += (blk.p[2] >= 75 ? 2 : 1); break;
+                case EVERY_OCTM:  extraOct -= (blk.p[2] >= 75 ? 2 : 1); break;
                 case EVERY_MUTE:  condMute = true; break;
+                case EVERY_PALIN: evPalin = true; break;
+                case EVERY_ITER:  evIter  = true; break;
                 default: break;
                 }
             }
             break;
         }
         case RED_BLK_DEGRADE:
-            if (blk.p[0] == 0) speed *= 0.5f;
-            else if (blk.p[0] == 2) speed *= 2.0f;
+            speed *= kDegradeSpd[blk.p[0] % 11];
             if (blk.p[1]) rev = !rev;
             dropProb = (int16_t)(dropProb + blk.p[2]);
             if (dropProb > 100) dropProb = 100;
             swingPct = blk.p[3];
+            break;
+        case RED_BLK_JUX:
+            juxBlk = &blk;
+            break;
+        case RED_BLK_PLY:
+            plyBlk = &blk;
+            break;
+        case RED_BLK_CHORD:
+            chordBlk = &blk;
+            break;
+        case RED_BLK_ITER:
+            iterBlk = &blk;
             break;
         default:
             break;
@@ -283,6 +407,43 @@ static void evalTrack(uint8_t trkIdx, float prevCyclePhase, float currCyclePhase
     if (condMute) {
         rt.activeLeaf = RED_NO_NODE;
         return;
+    }
+
+    /* Apply ITER / PALINDROME / SHUFFLE / MIRROR phase transforms */
+    int16_t accentPct = 0;
+    int16_t humanPct  = 0;
+    float   iterShift = 0.0f;
+    bool    mirrorMode = false;
+    if (evPalin && (cycleIdx & 1u)) rev = !rev;
+    if (evIter) iterShift += (float)(cycleIdx & 3u) * 0.25f;
+    if (iterBlk) {
+        static const uint32_t kISteps[8] = {2u, 3u, 4u, 5u, 6u, 8u, 12u, 16u};
+        uint32_t steps = kISteps[iterBlk->p[1] % 8];
+        accentPct = iterBlk->p[2];
+        humanPct  = iterBlk->p[3];
+        switch ((IterMode)iterBlk->p[0]) {
+        case ITER_SHIFT:
+            iterShift += (float)(cycleIdx % steps) / (float)steps;
+            break;
+        case ITER_PALIN:
+            if (cycleIdx & 1u) rev = !rev;
+            break;
+        case ITER_SHUF: {
+            uint32_t perm = (cycleIdx * 3u + trkIdx + 1u) % steps;
+            iterShift += (float)perm / (float)steps;
+            break;
+        }
+        case ITER_MIRR:
+            mirrorMode = true;
+            break;
+        case ITER_BACK: {
+            uint32_t inv = (steps - (cycleIdx % steps)) % steps;
+            iterShift += (float)inv / (float)steps;
+            break;
+        }
+        default:
+            break;
+        }
     }
 
     float totalCycles = tree.cycles();
@@ -298,6 +459,18 @@ static void evalTrack(uint8_t trkIdx, float prevCyclePhase, float currCyclePhase
     if (swingPct > 0) {
         pPrev = applySwing(pPrev, swingPct);
         pCurr = applySwing(pCurr, swingPct);
+    }
+    if (iterShift > 0.0f) {
+        pPrev = wrap01(pPrev + iterShift);
+        pCurr = wrap01(pCurr + iterShift);
+    }
+    if (mirrorMode) {
+        auto fold = [](float x) -> float {
+            return (x < 0.5f) ? (x * 2.0f) : ((1.0f - x) * 2.0f);
+        };
+        float m0 = fold(pPrev), m1 = fold(pCurr);
+        if (pCurr >= 0.5f) { pPrev = m1; pCurr = m0; }
+        else               { pPrev = m0; pCurr = m1; }
     }
     if (rev) {
         float rp0 = wrap01(1.0f - pCurr);
@@ -348,59 +521,207 @@ static void evalTrack(uint8_t trkIdx, float prevCyclePhase, float currCyclePhase
     int16_t octShift = (int16_t)((scaleBlk ? scaleBlk->p[3] : 0) + extraOct);
     int8_t  progDeg  = kProgs[g_eng.progId % RED_PROG_COUNT][cycleIdx & 3u];
 
-    for (uint32_t i = 0; i < nEv && outCount < maxOut; i++) {
-        if (dropProb > 0 && rt.rng.chance(dropProb)) continue;
-
-        int8_t pitch = rawEv[i].value;
+    auto resolvePitch = [&](const EvalEvent &re, int8_t extraDeg, int8_t extraSemi) -> int8_t {
+        int8_t pitch = re.value;
         if (rt.isDrum) {
-            int d = (int)pitch % 4;
+            int d = ((int)pitch + (int)extraDeg) % 4;
             if (d < 0) d += 4;
-            pitch = (int8_t)d;
-        } else if (rawEv[i].flags & RED_NODE_FLAG_REL) {
-            int8_t deg = (int8_t)(pitch + progDeg);
-            pitch = red_scale_degree_to_midi(deg, useRoot, useScale,
-                                             (int8_t)(kTrackOct[trkIdx] + octShift));
-            int m = (int)pitch + (int)transp;
+            return (int8_t)d;
+        }
+        if (re.flags & RED_NODE_FLAG_REL) {
+            int8_t deg = (int8_t)(pitch + progDeg + extraDeg);
+            int m = (int)red_scale_degree_to_midi(deg, useRoot, useScale,
+                                                  (int8_t)(kTrackOct[trkIdx] + octShift)) +
+                    (int)transp + (int)extraSemi;
             if (m < 0) m = 0;
             if (m > 127) m = 127;
-            pitch = (int8_t)m;
-        } else {
-            int m = (int)pitch + (int)transp + (int)octShift * 12;
-            if (m < 0) m = 0;
-            if (m > 127) m = 127;
-            if (scaleBlk) {
-                int8_t deg = red_midi_to_scale_degree((int8_t)m, useRoot, useScale, kTrackOct[trkIdx]);
-                m = (int)red_scale_degree_to_midi(deg, useRoot, useScale, kTrackOct[trkIdx]);
-            }
-            pitch = (int8_t)m;
+            return (int8_t)m;
         }
-
-        uint8_t vel = rawEv[i].velocity;
-        if (swingPct > 0) {
-            int32_t jitter = (int32_t)(rt.rng.next() % 21u) - 10;
-            int32_t v = (int32_t)vel + (jitter * swingPct) / 100;
-            if (v < 20) v = 20;
-            if (v > 127) v = 127;
-            vel = (uint8_t)v;
+        int m = (int)pitch + (int)transp + (int)octShift * 12 + (int)extraSemi;
+        if (extraDeg != 0) {
+            int8_t d0 = red_midi_to_scale_degree((int8_t)(m < 0 ? 0 : m > 127 ? 127 : m),
+                                                 useRoot, useScale, kTrackOct[trkIdx]);
+            m = (int)red_scale_degree_to_midi((int8_t)(d0 + extraDeg), useRoot, useScale, kTrackOct[trkIdx]);
+        } else if (scaleBlk) {
+            int8_t d0 = red_midi_to_scale_degree((int8_t)(m < 0 ? 0 : m > 127 ? 127 : m),
+                                                 useRoot, useScale, kTrackOct[trkIdx]);
+            m = (int)red_scale_degree_to_midi(d0, useRoot, useScale, kTrackOct[trkIdx]);
         }
+        if (m < 0) m = 0;
+        if (m > 127) m = 127;
+        return (int8_t)m;
+    };
 
+    auto pushNote = [&](int8_t pitch, uint8_t vel, uint8_t nodeIdx, float gate) {
+        if (outCount >= maxOut) return;
         red_note_event_t &ev = out[outCount++];
         ev.track       = trkIdx;
         ev.pitch       = pitch;
         ev.velocity    = vel;
-        ev.node_idx    = rawEv[i].nodeIdx;
-        ev.gate_cycles = rawEv[i].gateCycles / speed;
+        ev.node_idx    = nodeIdx;
+        ev.gate_cycles = gate;
+    };
+
+    for (uint32_t i = 0; i < nEv && outCount < maxOut; i++) {
+        if (dropProb > 0 && rt.rng.chance(dropProb)) continue;
+
+        int8_t pitch = resolvePitch(rawEv[i], 0, 0);
+        int32_t v = (int32_t)rawEv[i].velocity;
+        if (swingPct > 0 || humanPct > 0) {
+            int32_t hp = (swingPct > humanPct) ? swingPct : humanPct;
+            int32_t jitter = (int32_t)(rt.rng.next() % 25u) - 12;
+            v += (jitter * hp) / 100;
+        }
+        if (accentPct > 0) {
+            bool downbeat = (pCurr < 0.08f || (pCurr >= 0.48f && pCurr < 0.56f));
+            v += downbeat ? (accentPct / 4) : -(accentPct / 5);
+        }
+        if (v < 20) v = 20;
+        if (v > 127) v = 127;
+        uint8_t vel = (uint8_t)v;
+        float gate = rawEv[i].gateCycles / speed;
+        if (plyBlk) gate *= 0.45f;
+
+        pushNote(pitch, vel, rawEv[i].nodeIdx, gate);
+
+        /* CHORD block (instant voicing when STRM == 0, on melodic tracks) */
+        if (chordBlk && !rt.isDrum && chordBlk->p[2] == 0) {
+            static const int8_t kChdDeg[CHORD_COUNT][4] = {
+                {4, 0, 0, 0},  /* 5TH */
+                {2, 4, 0, 0},  /* TRI */
+                {2, 4, 6, 0},  /* 7TH */
+                {2, 4, 8, 0},  /* 9TH */
+                {2, 4, 6, 10}, /* 11TH */
+                {1, 4, 0, 0},  /* SUS2 */
+                {3, 4, 0, 0},  /* SUS4 */
+                {4, 7, 0, 0},  /* OCT2 */
+                {-3, 2, 6, 0}, /* DROP */
+            };
+            static const uint8_t kChdCnt[CHORD_COUNT] = {1, 2, 3, 3, 4, 2, 2, 2, 3};
+            uint8_t cv = (uint8_t)(chordBlk->p[0] % CHORD_COUNT);
+            uint8_t inv = (uint8_t)(chordBlk->p[1] % 4);
+            uint8_t cvel = (uint8_t)((vel * (uint32_t)chordBlk->p[3]) / 100u);
+            if (cvel < 20u) cvel = 20u;
+            for (uint8_t ci = 0; ci < kChdCnt[cv]; ci++) {
+                int8_t extraSemi = (ci < inv) ? 12 : 0;
+                int8_t cp = resolvePitch(rawEv[i], kChdDeg[cv][ci], extraSemi);
+                pushNote(cp, cvel, rawEv[i].nodeIdx, gate);
+            }
+        }
+
+        /* JUX block (zero-offset parallel pitch-shifted voice) */
+        if (juxBlk && juxBlk->p[2] == 0 && juxBlk->p[0] < JUX_REV) {
+            if (rt.rng.chance(juxBlk->p[3])) {
+                int8_t jd = 0, js = 0;
+                if (juxBlk->p[0] == JUX_OCTP) js = 12;
+                else if (juxBlk->p[0] == JUX_OCTM) js = -12;
+                else if (juxBlk->p[0] == JUX_5TH)  jd = 4;
+                else if (juxBlk->p[0] == JUX_3RD)  jd = 2;
+                else if (juxBlk->p[0] == JUX_7TH)  jd = 6;
+                else if (juxBlk->p[0] == JUX_2OCT) js = 24;
+                uint8_t jv = (uint8_t)((vel * (uint32_t)juxBlk->p[1]) / 100u);
+                if (jv < 18u) jv = 18u;
+                pushNote(resolvePitch(rawEv[i], jd, js), jv, rawEv[i].nodeIdx, gate);
+            }
+        }
+    }
+
+    /* CHORD strummed extra voices (STRM > 0: 6 strum speeds up to 1/8 cycle) */
+    if (chordBlk && !rt.isDrum && chordBlk->p[2] > 0 && outCount < maxOut) {
+        static const float kStrumStep[7] = {
+            0.0f, 0.015625f, 0.03125f, 0.041667f, 0.0625f, 0.083333f, 0.125f
+        };
+        static const int8_t kChdDeg[CHORD_COUNT][4] = {
+            {4, 0, 0, 0}, {2, 4, 0, 0}, {2, 4, 6, 0}, {2, 4, 8, 0},
+            {2, 4, 6, 10}, {1, 4, 0, 0}, {3, 4, 0, 0}, {4, 7, 0, 0}, {-3, 2, 6, 0}
+        };
+        static const uint8_t kChdCnt[CHORD_COUNT] = {1, 2, 3, 3, 4, 2, 2, 2, 3};
+        uint8_t cv = (uint8_t)(chordBlk->p[0] % CHORD_COUNT);
+        uint8_t inv = (uint8_t)(chordBlk->p[1] % 4);
+        float st = kStrumStep[chordBlk->p[2] % 7];
+        for (uint8_t ci = 0; ci < kChdCnt[cv] && outCount < maxOut; ci++) {
+            float ofs = st * (float)(ci + 1u);
+            EvalEvent sev[2];
+            uint32_t sn = tree.evaluate(wrap01(pPrev - ofs), wrap01(pCurr - ofs), false, sev, 2, nullptr);
+            for (uint32_t i = 0; i < sn && outCount < maxOut; i++) {
+                uint8_t cvel = (uint8_t)((sev[i].velocity * (uint32_t)chordBlk->p[3]) / 100u);
+                if (cvel < 20u) cvel = 20u;
+                int8_t extraSemi = (ci < inv) ? 12 : 0;
+                pushNote(resolvePitch(sev[i], kChdDeg[cv][ci], extraSemi), cvel, sev[i].nodeIdx,
+                         sev[i].gateCycles / speed);
+            }
+        }
+    }
+
+    /* PLY / STUT ratchet repeats (2x..16x sample-accurate sub-beat echoes!) */
+    if (plyBlk && outCount < maxOut) {
+        static const uint8_t kPlyN[8] = {2u, 3u, 4u, 5u, 6u, 8u, 12u, 16u};
+        uint8_t N = kPlyN[plyBlk->p[0] % 8];
+        int32_t dec = plyBlk->p[1];
+        int8_t  ramp = (int8_t)plyBlk->p[2];
+        uint32_t prob = (uint32_t)plyBlk->p[3];
+        float sub = 0.25f / (float)N;
+        for (uint8_t r = 1u; r < N && outCount < maxOut; r++) {
+            float ofs = sub * (float)r;
+            EvalEvent pev[2];
+            uint32_t pn = tree.evaluate(wrap01(pPrev - ofs), wrap01(pCurr - ofs), false, pev, 2, nullptr);
+            for (uint32_t i = 0; i < pn && outCount < maxOut; i++) {
+                uint32_t h = (cycleIdx * 131u + (uint32_t)pev[i].nodeIdx * 17u + trkIdx * 7u) % 100u;
+                if (h >= prob) continue;
+                int32_t scale = 100 - (dec * (int32_t)r) / (int32_t)(N > 1u ? (N - 1u) : 1u);
+                if (scale < 15) scale = 15;
+                uint8_t pv = (uint8_t)((pev[i].velocity * (uint32_t)scale) / 100u);
+                if (pv < 16u) pv = 16u;
+                int8_t rdeg = (int8_t)(ramp * (int8_t)r);
+                pushNote(resolvePitch(pev[i], rdeg, 0), pv, pev[i].nodeIdx, sub * 0.75f);
+            }
+        }
+    }
+
+    /* JUX / OFF parallel ghost pass (REV, FST2/3, SLOW, or 8 Canon delays OFF > 0) */
+    if (juxBlk && (juxBlk->p[2] > 0 || juxBlk->p[0] >= JUX_REV) && outCount < maxOut) {
+        static const float kOffAmt[9] = {
+            0.0f, 0.03125f, 0.0625f, 0.083333f, 0.125f, 0.1875f, 0.25f, 0.333333f, 0.5f
+        };
+        float jp0 = wrap01(pPrev - kOffAmt[juxBlk->p[2] % 9]);
+        float jp1 = wrap01(pCurr - kOffAmt[juxBlk->p[2] % 9]);
+        if (juxBlk->p[0] == JUX_REV) {
+            float t0 = wrap01(1.0f - jp1), t1 = wrap01(1.0f - jp0);
+            jp0 = t0; jp1 = t1;
+        } else if (juxBlk->p[0] == JUX_FAST2) {
+            jp0 = wrap01(jp0 * 2.0f); jp1 = wrap01(jp1 * 2.0f);
+        } else if (juxBlk->p[0] == JUX_FAST3) {
+            jp0 = wrap01(jp0 * 3.0f); jp1 = wrap01(jp1 * 3.0f);
+        } else if (juxBlk->p[0] == JUX_SLOW) {
+            float half = (cycleIdx & 1u) ? 0.5f : 0.0f;
+            jp0 = half + jp0 * 0.5f; jp1 = half + jp1 * 0.5f;
+        }
+        EvalEvent jev[4];
+        uint32_t jn = tree.evaluate(jp0, jp1, false, jev, 4, nullptr);
+        int8_t jd = 0, js = 0;
+        if (juxBlk->p[0] == JUX_OCTP) js = 12;
+        else if (juxBlk->p[0] == JUX_OCTM) js = -12;
+        else if (juxBlk->p[0] == JUX_5TH)  jd = 4;
+        else if (juxBlk->p[0] == JUX_3RD)  jd = 2;
+        else if (juxBlk->p[0] == JUX_7TH)  jd = 6;
+        else if (juxBlk->p[0] == JUX_2OCT) js = 24;
+        for (uint32_t i = 0; i < jn && outCount < maxOut; i++) {
+            if (!rt.rng.chance(juxBlk->p[3])) continue;
+            uint8_t jv = (uint8_t)((jev[i].velocity * (uint32_t)juxBlk->p[1]) / 100u);
+            if (jv < 18u) jv = 18u;
+            pushNote(resolvePitch(jev[i], jd, js), jv, jev[i].nodeIdx, jev[i].gateCycles / speed);
+        }
     }
 }
 
-static GridSlot mkSlot(uint8_t type, int8_t val = 0, bool rel = true) {
+static GridSlot mkSlot(uint8_t type, int8_t val, bool rel) {
     return GridSlot{type, val, 100, rel ? (uint8_t)RED_NODE_FLAG_REL : (uint8_t)0};
 }
 
 static void draftRebuildPreview() {
     DraftEditor &d = g_eng.draft;
     uint32_t gsz = kGridSizes[d.gridIdx % 4u];
-    float cyc = kCycleLens[d.cyclesIdx % 4u];
+    float cyc = kCycleLens[d.cyclesIdx % 6u];
     if (d.mode == 1) {
         buildCompressedTree(d.previewTree, d.stepGrid, gsz, cyc);
     } else if (d.mode == 2) {
@@ -415,38 +736,43 @@ static void draftRebuildPreview() {
 static void arpRebuildPreview() {
     ArpGen &a = g_eng.arp;
     GridSlot grid[16];
-    const uint32_t gsz = 8u;
+    const uint32_t gsz = (a.density > 8u) ? 16u : 8u;
     for (uint32_t i = 0; i < gsz; i++) grid[i] = mkSlot(RED_NODE_REST);
 
     bool isDrum = (a.track == 3u || a.track == 7u);
     Rng rng(0xA511E9B3u ^ ((uint32_t)a.seed * 2654435761u) ^ ((uint32_t)a.style << 8) ^ a.track);
     static const int8_t chord[4] = {0, 2, 4, 6};
-    int span = (a.range >= 2) ? 14 : 7;
+    int span = (int)a.range * 7;
+    if (span < 7) span = 7;
 
     for (uint32_t i = 0; i < gsz; i++) {
-        bool hit = euclidHit(i, (int32_t)a.density, (int32_t)gsz, (int32_t)(a.seed % 4u));
+        bool hit = euclidHit(i, (int32_t)a.density, (int32_t)gsz, (int32_t)(a.seed % 8u));
         if (!hit && a.style != RED_ARP_UP && a.style != RED_ARP_DOWN && a.style != RED_ARP_UPDN) {
             continue;
         }
+        int8_t octShift = (int8_t)(((i / 4u) % (uint32_t)a.range) * 7u);
         int8_t deg = 0;
         switch ((red_arp_style_t)a.style) {
         case RED_ARP_UP:
             if (i < (uint32_t)a.density || hit) {
-                deg = (int8_t)((chord[i % 4u] + ((i >= 4u && a.range >= 2) ? 7 : 0)) + (a.seed % 3u));
+                deg = (int8_t)(chord[i % 4u] + octShift + (int8_t)(a.seed % 3u));
                 grid[i] = mkSlot(RED_NODE_NOTE, isDrum ? (int8_t)(i % 4u) : deg, !isDrum);
             }
             break;
         case RED_ARP_DOWN:
             if (hit) {
                 uint32_t ri = (gsz - 1u - i);
-                deg = (int8_t)(chord[ri % 4u] + ((ri >= 4u && a.range >= 2) ? 7 : 0));
+                int8_t roct = (int8_t)(((ri / 4u) % (uint32_t)a.range) * 7u);
+                deg = (int8_t)(chord[ri % 4u] + roct);
                 grid[i] = mkSlot(RED_NODE_NOTE, isDrum ? (int8_t)(ri % 4u) : deg, !isDrum);
             }
             break;
         case RED_ARP_UPDN:
             if (hit) {
-                uint32_t idx = (i < 4u) ? i : (7u - i);
-                deg = (int8_t)(chord[idx % 4u] + ((a.range >= 2 && (i & 1u)) ? 7 : 0));
+                uint32_t half = gsz / 2u;
+                uint32_t idx = (i < half) ? i : (gsz - 1u - i);
+                int8_t uoct = (a.range >= 3 && (i % 3u == 2u)) ? 14 : (a.range >= 2 && (i & 1u)) ? 7 : 0;
+                deg = (int8_t)(chord[idx % 4u] + uoct);
                 grid[i] = mkSlot(RED_NODE_NOTE, isDrum ? (int8_t)(idx % 4u) : deg, !isDrum);
             }
             break;
@@ -457,7 +783,7 @@ static void arpRebuildPreview() {
         case RED_ARP_BASS: {
             static const int8_t bpat[4] = {0, 0, 4, 2};
             deg = (i == 0) ? 0 : bpat[(i + a.seed) % 4u];
-            if (a.range >= 2 && (i == 6)) deg = 7;
+            if (a.range >= 2 && (i % 8u == 6u)) deg = (a.range >= 3 && i >= 8u) ? 14 : 7;
             grid[i] = mkSlot(RED_NODE_NOTE, isDrum ? 0 : deg, !isDrum);
             if (i + 1u < gsz && !euclidHit(i + 1u, (int32_t)a.density, (int32_t)gsz, 0)) {
                 grid[i + 1u] = mkSlot(RED_NODE_HOLD);
@@ -465,7 +791,7 @@ static void arpRebuildPreview() {
             break;
         }
         case RED_ARP_CHRD:
-            deg = chord[(i + a.seed) % 4u] + ((a.range >= 2 && i >= 4u) ? 7 : 0);
+            deg = (int8_t)(chord[(i + a.seed) % 4u] + octShift);
             grid[i] = mkSlot(RED_NODE_NOTE, isDrum ? (int8_t)(i % 4u) : deg, !isDrum);
             break;
         case RED_ARP_BRK:
@@ -474,13 +800,13 @@ static void arpRebuildPreview() {
                 static const int8_t dbrk[8] = {0, 2, 1, 2, 0, 3, 1, 2};
                 grid[i] = mkSlot(RED_NODE_NOTE, dbrk[(i + a.seed) % 8u], false);
             } else {
-                deg = chord[(i * 3u + a.seed) % 4u];
+                deg = (int8_t)(chord[(i * 3u + a.seed) % 4u] + octShift);
                 grid[i] = mkSlot(RED_NODE_NOTE, deg, true);
             }
             break;
         case RED_ARP_EUCL:
-            deg = isDrum ? (int8_t)((i == 0 || i == 4) ? 0 : (i == 2 || i == 6) ? 1 : 2)
-                         : (int8_t)chord[(i + a.seed) % 4u];
+            deg = isDrum ? (int8_t)((i % 4u == 0u) ? 0 : (i % 4u == 2u) ? 1 : 2)
+                         : (int8_t)(chord[(i + a.seed) % 4u] + octShift);
             grid[i] = mkSlot(RED_NODE_NOTE, deg, !isDrum);
             break;
         default:
@@ -508,7 +834,7 @@ static void loadBlankProject() {
         for (uint32_t t = 0; t < RED_NUM_TRACKS; t++) {
             sc.trees[t].clear();
             sc.trees[t].setCycles(1.0f);
-            sc.cyclesIdx[t] = 1;
+            sc.cyclesIdx[t] = 2; /* 1.0 cycle */
             for (uint32_t b = 0; b < RED_NUM_BLOCKS; b++) {
                 blockInit(sc.blocks[t][b], RED_BLK_NONE);
             }
@@ -554,7 +880,9 @@ void red_engine_init(void) {
 
     g_eng.songEnabled  = false;
     g_eng.songBarsIdx  = 1; /* 2 cycles per song step */
-    static const uint8_t kDefChain[RED_SONG_LEN] = {0, 1, 1, 2, 3, 3, 1, 0}; /* A B B C D D B A */
+    static const uint8_t kDefChain[RED_SONG_LEN] = {
+        0, 1, 1, 2, 3, 3, 4, 5, 6, 6, 3, 2, 1, 7, 8, 8
+    }; /* A B B C D D E F G G D C B H - - */
     for (uint32_t i = 0; i < RED_SONG_LEN; i++) g_eng.songChain[i] = kDefChain[i];
     g_eng.songPos      = 0;
     g_eng.songBarCount = 0;
@@ -563,12 +891,16 @@ void red_engine_init(void) {
         red::TrackRuntime &rt = g_eng.tracks[t];
         rt.pendingTree.clear();
         rt.hasPending       = false;
-        rt.pendingCyclesIdx = 1;
+        rt.pendingCyclesIdx = 2; /* 1.0 cycle */
         rt.transpose        = 0;
         rt.voice            = (t == 5u) ? 7u : (t == 6u) ? 4u : (t == 7u) ? 6u : 0u;
         rt.tone             = 60;
         rt.decay            = (t == 5u || t == 6u) ? 80u : 55u;
         rt.level            = (t >= 4u) ? 72u : 85u;
+        rt.mathMod          = 40u;
+        rt.mathFold         = 35u;
+        rt.mathPenv         = 0;
+        rt.mathNoise        = 15u;
         rt.activeLeaf       = RED_NO_NODE;
         rt.lastEucStep      = 0;
         rt.eucInitialized   = false;
@@ -578,12 +910,16 @@ void red_engine_init(void) {
 
     /* Clean blank boot FX & LFO (dry, neutral) */
     g_eng.fx.dly_mix     = 0;
-    g_eng.fx.dly_div     = 1; /* 3/16 dotted */
+    g_eng.fx.dly_div     = 3; /* 3/16 dotted */
     g_eng.fx.dj_filter   = 0;
     g_eng.fx.crush_drive = 0;
     g_eng.fx.send_mask   = (1u << 1) | (1u << 2) | (1u << 5) | (1u << 6);
+    g_eng.fx.rev_mix     = 0;
+    g_eng.fx.rev_size    = 55;
+    g_eng.fx.chorus      = 0;
+    g_eng.fx.punch       = 15;
 
-    g_eng.lfo.rate_idx   = 1;
+    g_eng.lfo.rate_idx   = 2; /* 1/2c */
     g_eng.lfo.wave       = RED_LFO_SIN;
     g_eng.lfo.depth      = 0;
     g_eng.lfo.target     = RED_LFO_TGT_FILT;
@@ -598,6 +934,16 @@ void red_engine_init(void) {
     g_eng.arp.density    = 5;
     g_eng.arp.range      = 1;
     g_eng.arp.seed       = 0;
+
+    g_eng.testActive      = false;
+    g_eng.testTrack       = 0;
+    g_eng.testMaxCycles   = 1;
+    g_eng.testUseSeed     = false;
+    g_eng.testUseArp      = false;
+    g_eng.testJustStarted = false;
+    g_eng.testPhase       = 0.0f;
+    g_eng.testCycle       = 0;
+    g_eng.testSeedTree.clear();
 
     red::loadBlankProject();
     red::arpRebuildPreview();
@@ -622,10 +968,43 @@ void red_engine_set_playing(int playing) {
         }
     }
     g_eng.playing = p;
+    g_eng.testActive = false;
 }
 int      red_engine_is_playing(void) { return g_eng.playing ? 1 : 0; }
-float    red_engine_get_phase(void)  { return g_eng.phase; }
+float    red_engine_get_phase(void)  { return g_eng.testActive && !g_eng.playing ? g_eng.testPhase : g_eng.phase; }
 uint32_t red_engine_get_cycle(void)  { return g_eng.cycle; }
+
+void red_engine_trigger_test(uint8_t trk, int use_arp_preview) {
+    if (trk >= RED_NUM_TRACKS) return;
+    g_eng.testTrack = trk;
+    g_eng.testUseArp = (use_arp_preview != 0);
+    g_eng.testUseSeed = false;
+    bool hasEvery = false;
+    if (!g_eng.testUseArp) {
+        const red::SceneData &sc = red::curScene();
+        if (sc.trees[trk].isEmpty()) {
+            red::buildStarterTree(g_eng.testSeedTree, trk);
+            g_eng.testUseSeed = true;
+        }
+        for (uint32_t b = 0; b < RED_NUM_BLOCKS; b++) {
+            if (sc.blocks[trk][b].type == RED_BLK_EVERY) hasEvery = true;
+        }
+    }
+    g_eng.testMaxCycles   = hasEvery ? 2u : 1u;
+    g_eng.testPhase       = 0.0f;
+    g_eng.testCycle       = 0u;
+    g_eng.testJustStarted = true;
+    g_eng.tracks[trk].eucInitialized = false;
+    g_eng.testActive      = true;
+}
+void red_engine_stop_test(void) {
+    if (g_eng.testActive) {
+        g_eng.tracks[g_eng.testTrack].activeLeaf = RED_NO_NODE;
+        g_eng.testActive = false;
+    }
+}
+int     red_engine_is_testing(void)  { return g_eng.testActive ? 1 : 0; }
+uint8_t red_engine_test_cycles(void) { return g_eng.testMaxCycles; }
 
 void red_engine_set_global_scale(uint8_t root_pc, uint8_t scale_id) {
     g_eng.globalRoot  = (uint8_t)(root_pc % 12u);
@@ -642,11 +1021,38 @@ uint8_t     red_engine_get_lang(void)         { return g_eng.lang; }
 
 uint32_t red_engine_advance(uint32_t num_samples, float sample_rate,
                             red_note_event_t *out_events, uint32_t max_events) {
-    if (!g_eng.playing || sample_rate <= 0.0f || !out_events || max_events == 0) {
+    if (sample_rate <= 0.0f || !out_events || max_events == 0) {
         return 0u;
     }
     const float cycles_per_sec = g_eng.bpm / 240.0f;
     const float dt = ((float)num_samples / sample_rate) * cycles_per_sec;
+
+    /* Standalone solo TEST audition when global PLAY transport is stopped */
+    if (!g_eng.playing) {
+        if (!g_eng.testActive) return 0u;
+        float prev = g_eng.testPhase;
+        float curr = prev + dt;
+        while (curr >= 1.0f) {
+            curr -= 1.0f;
+            g_eng.testCycle++;
+        }
+        g_eng.testPhase = curr;
+        if (g_eng.testCycle >= g_eng.testMaxCycles) {
+            g_eng.testActive = false;
+            g_eng.tracks[g_eng.testTrack].activeLeaf = RED_NO_NODE;
+            return 0u;
+        }
+        const red::PatternTree *ov = g_eng.testUseArp  ? &g_eng.arp.previewTree :
+                                     g_eng.testUseSeed ? &g_eng.testSeedTree : nullptr;
+        /* On a 2-cycle test (EVERY block), cycle 0 = normal, cycle 1 = EVERY triggered! */
+        bool forceEv = (g_eng.testMaxCycles == 2u && g_eng.testCycle == 1u);
+        uint32_t outCount = 0u;
+        red::evalTrack(g_eng.testTrack, prev, curr, g_eng.testCycle, g_eng.testJustStarted,
+                       out_events, max_events, outCount, ov, true, forceEv);
+        g_eng.testJustStarted = false;
+        return outCount;
+    }
+
     float prev = g_eng.phase;
     float curr = prev + dt;
     bool wrapped = false;
@@ -659,10 +1065,16 @@ uint32_t red_engine_advance(uint32_t num_samples, float sample_rate,
     red::updateLfo();
 
     if (wrapped) {
+        if (g_eng.testActive) {
+            g_eng.testCycle++;
+            if (g_eng.testCycle >= g_eng.testMaxCycles) {
+                g_eng.testActive = false;
+            }
+        }
         /* 1. Song Mode automatic scene advance */
         if (g_eng.songEnabled) {
             g_eng.songBarCount++;
-            uint8_t limit = red::kSongBars[g_eng.songBarsIdx % 4u];
+            uint8_t limit = red::kSongBars[g_eng.songBarsIdx % 5u];
             if (g_eng.songBarCount >= limit) {
                 g_eng.songBarCount = 0;
                 uint8_t nxt = (uint8_t)((g_eng.songPos + 1u) % RED_SONG_LEN);
@@ -689,9 +1101,18 @@ uint32_t red_engine_advance(uint32_t num_samples, float sample_rate,
     }
 
     uint32_t outCount = 0u;
-    for (uint8_t t = 0; t < RED_NUM_TRACKS; t++) {
-        red::evalTrack(t, prev, curr, g_eng.cycle, g_eng.justStarted,
-                       out_events, max_events, outCount);
+    if (g_eng.testActive) {
+        /* While playing, TEST momentarily solos the tested track for 1-2 cycles! */
+        const red::PatternTree *ov = g_eng.testUseArp  ? &g_eng.arp.previewTree :
+                                     g_eng.testUseSeed ? &g_eng.testSeedTree : nullptr;
+        bool forceEv = (g_eng.testMaxCycles == 2u && g_eng.testCycle == 1u);
+        red::evalTrack(g_eng.testTrack, prev, curr, g_eng.cycle, g_eng.justStarted,
+                       out_events, max_events, outCount, ov, true, forceEv);
+    } else {
+        for (uint8_t t = 0; t < RED_NUM_TRACKS; t++) {
+            red::evalTrack(t, prev, curr, g_eng.cycle, g_eng.justStarted,
+                           out_events, max_events, outCount);
+        }
     }
     g_eng.justStarted = false;
     return outCount;
@@ -721,9 +1142,9 @@ void red_scene_copy(uint8_t src_idx, uint8_t dst_idx) {
 int     red_song_is_enabled(void)          { return g_eng.songEnabled ? 1 : 0; }
 void    red_song_set_enabled(int enabled)  { g_eng.songEnabled = (enabled != 0); g_eng.songBarCount = 0; }
 uint8_t red_song_get_bars_idx(void)        { return g_eng.songBarsIdx; }
-void    red_song_set_bars_idx(uint8_t idx) { g_eng.songBarsIdx = (uint8_t)(idx % 4u); }
+void    red_song_set_bars_idx(uint8_t idx) { g_eng.songBarsIdx = (uint8_t)(idx % 5u); }
 uint8_t red_song_get_pos(void)             { return g_eng.songPos; }
-uint8_t red_song_get_step(uint8_t pos)     { return (pos < RED_SONG_LEN) ? g_eng.songChain[pos] : 4u; }
+uint8_t red_song_get_step(uint8_t pos)     { return (pos < RED_SONG_LEN) ? g_eng.songChain[pos] : (uint8_t)RED_NUM_SCENES; }
 void    red_song_set_step(uint8_t pos, uint8_t val) {
     if (pos < RED_SONG_LEN) g_eng.songChain[pos] = (uint8_t)(val % (RED_NUM_SCENES + 1u));
 }
@@ -736,6 +1157,18 @@ void red_track_set_mute(uint8_t trk, int muted) {
 }
 int red_track_is_muted(uint8_t trk) {
     return (trk < RED_NUM_TRACKS && ((red::curScene().muteMask >> trk) & 1u)) ? 1 : 0;
+}
+int red_track_is_empty(uint8_t trk) {
+    return (trk < RED_NUM_TRACKS && red::curScene().trees[trk].isEmpty()) ? 1 : 0;
+}
+int red_track_ensure_seed(uint8_t trk) {
+    if (trk >= RED_NUM_TRACKS) return 0;
+    red::SceneData &sc = red::curScene();
+    if (!sc.trees[trk].isEmpty()) return 0;
+    red::buildStarterTree(sc.trees[trk], trk);
+    sc.cyclesIdx[trk] = 2; /* 1.0 cycle */
+    sc.muteMask &= (uint8_t)~(1u << trk);
+    return 1;
 }
 uint8_t red_track_active_leaf(uint8_t trk) {
     return (trk < RED_NUM_TRACKS) ? g_eng.tracks[trk].activeLeaf : RED_NO_NODE;
@@ -751,13 +1184,13 @@ void red_track_adjust_src_param(uint8_t trk, uint8_t k, int32_t delta) {
     if (k == 0) {
         int v = (int)sc.cyclesIdx[trk] + delta;
         if (v < 0) v = 0;
-        if (v > 3) v = 3;
+        if (v > 5) v = 5;
         sc.cyclesIdx[trk] = (uint8_t)v;
         sc.trees[trk].setCycles(red::kCycleLens[v]);
     } else if (k == 1) {
         int v = (int)rt.transpose + delta;
-        if (v < -12) v = -12;
-        if (v > 12) v = 12;
+        if (v < -24) v = -24;
+        if (v > 24) v = 24;
         rt.transpose = (int8_t)v;
     } else if (k == 2) {
         int v = (int)rt.tone + delta * 5;
@@ -784,8 +1217,8 @@ void red_track_format_src_param(uint8_t trk, uint8_t k, char *out, uint32_t cap)
     if (!out || cap == 0 || trk >= RED_NUM_TRACKS || k >= 4u) return;
     char *p = out, *end = out + cap - 1;
     if (k == 0) {
-        static const char *const CL[4] = {"0.5", "1", "2", "4"};
-        red::cpyS(p, end, CL[red::curScene().cyclesIdx[trk] % 4u]);
+        static const char *const CL[6] = {"0.25", "0.5", "1", "2", "4", "8"};
+        red::cpyS(p, end, CL[red::curScene().cyclesIdx[trk] % 6u]);
     } else if (k == 1) {
         int8_t tr = g_eng.tracks[trk].transpose;
         if (tr > 0) p = red::cpyS(p, end, "+");
@@ -823,101 +1256,215 @@ void red_synth_param_adjust(uint8_t trk, uint8_t k, int32_t delta) {
         rt.level = (uint8_t)v;
     }
 }
+void red_math_param_adjust(uint8_t trk, uint8_t k, int32_t delta) {
+    if (trk >= RED_NUM_TRACKS || k >= 4u) return;
+    red::TrackRuntime &rt = g_eng.tracks[trk];
+    if (k == 0) {
+        int v = (int)rt.mathMod + delta * 5;
+        rt.mathMod = (uint8_t)(v < 0 ? 0 : v > 100 ? 100 : v);
+    } else if (k == 1) {
+        int v = (int)rt.mathFold + delta * 5;
+        rt.mathFold = (uint8_t)(v < 0 ? 0 : v > 100 ? 100 : v);
+    } else if (k == 2) {
+        int v = (int)rt.mathPenv + delta * 5;
+        rt.mathPenv = (int8_t)(v < -50 ? -50 : v > 50 ? 50 : v);
+    } else {
+        int v = (int)rt.mathNoise + delta * 5;
+        rt.mathNoise = (uint8_t)(v < 0 ? 0 : v > 100 ? 100 : v);
+    }
+}
 uint8_t red_track_get_voice(uint8_t trk) { return (trk < RED_NUM_TRACKS) ? g_eng.tracks[trk].voice : 0u; }
 uint8_t red_track_get_tone(uint8_t trk)  { return (trk < RED_NUM_TRACKS) ? g_eng.tracks[trk].tone  : 60u; }
 uint8_t red_track_get_decay(uint8_t trk) { return (trk < RED_NUM_TRACKS) ? g_eng.tracks[trk].decay : 55u; }
 uint8_t red_track_get_level(uint8_t trk) { return (trk < RED_NUM_TRACKS) ? g_eng.tracks[trk].level : 85u; }
+int8_t  red_track_get_math_param(uint8_t trk, uint8_t k) {
+    if (trk >= RED_NUM_TRACKS || k >= 4u) return 0;
+    const red::TrackRuntime &rt = g_eng.tracks[trk];
+    if (k == 0) return (int8_t)rt.mathMod;
+    if (k == 1) return (int8_t)rt.mathFold;
+    if (k == 2) return rt.mathPenv;
+    return (int8_t)rt.mathNoise;
+}
 const char *red_track_voice_name(uint8_t trk, uint8_t v) {
     return red::kVoiceNames[trk & 3u][v % RED_NUM_VOICES];
 }
+const char *red_track_voice_formula(uint8_t trk, uint8_t v) {
+    v %= RED_NUM_VOICES;
+    if (v < 8u) return "Classic DSP Synth";
+    return red::kMathFormulas[((trk & 3u) == 3u) ? 1u : 0u][v - 8u];
+}
 
-/* ---- 8 Full-Track Genre Sound Packs ---- */
+/* ---- 24 Full-Track Genre Sound Packs across 6 Categories (stored in XIP .rodata, 0 B RAM) ---- */
 struct PackSpec {
     float   bpm;
     uint8_t root, scale, prog;
     uint8_t voice[4], tone[4], decay[4], level[4];
     uint8_t dlyMix, dlyDiv, crush, sendMask;
     int8_t  djFilt;
+    uint8_t revMix, revSize, chorus, punch;
     uint8_t lfoRate, lfoDepth, lfoTgt;
     /* Track patterns (8 slots each: -99=REST, -98=HOLD, else degree/drum) */
     int8_t  pat[4][8];
-    uint8_t blk0[4]; /* snippet idx for block 0 on each track */
+    uint8_t blk0[4]; /* snippet idx (0..24) for block 0 on each track */
 };
 
 static const int8_t R = -99, H = -98;
-static const PackSpec kPacks[8] = {
-    /* 0: CYBER (124 BPM, C MIN, Reese + FMBel + DetSw + 909Cl) */
+static const PackSpec kPacks[24] = {
+    /* ===== 1: CLUB (1..4) ===== */
+    /* 1: CYBER (124 BPM, C MIN, Reese + FMBel + DetSw + 909Cl) */
     {124.0f, 0, RED_SCALE_MIN, RED_PROG_EPIC,
      {2, 0, 0, 0}, {65, 65, 60, 60}, {60, 55, 55, 50}, {88, 82, 78, 90},
-     30, 1, 20, (1u<<1)|(1u<<2), 0, 1, 25, RED_LFO_TGT_FILT,
-     {{0, H, R, R, 0, 2, R, R},
-      {0, H, 2, H, 4, 5, R, R},
-      {7, 5, R, R, 4, H, 2, 0},
-      {0, H, 2, H, 1, H, 2, 3}},
-     {0, 1, 11, 6}},
-    /* 1: ACID (132 BPM, A MIN, Acid303 + ChrdS + ZapFM + 909Cl) */
+     30, 1, 20, (1u<<1)|(1u<<2), 0, 22, 55, 25, 35, 1, 25, RED_LFO_TGT_FILT,
+     {{0, H, R, R, 0, 2, R, R}, {0, H, 2, H, 4, 5, R, R}, {7, 5, R, R, 4, H, 2, 0}, {0, H, 2, H, 1, H, 2, 3}},
+     {0, 1, 20, 24}},
+    /* 2: ACID (132 BPM, A MIN, Acid303 + ChrdS + ZapFM + 909Cl) */
     {132.0f, 9, RED_SCALE_MIN, RED_PROG_ANDALUS,
      {1, 3, 7, 0}, {80, 60, 75, 70}, {45, 45, 40, 45}, {92, 78, 76, 92},
-     25, 0, 30, (1u<<0)|(1u<<2), 0, 2, 40, RED_LFO_TGT_TONE,
-     {{0, 0, 7, 0, 3, H, 5, 2},
-      {0, R, R, 0, R, R, 2, R},
-      {7, R, 5, 4, R, 2, 0, R},
-      {0, 2, 1, 2, 0, 2, 1, 3}},
-     {7, 2, 5, 6}},
-    /* 2: LOFI (86 BPM, D DOR, MoogB + EPian + Flute + LoFiD) */
+     25, 0, 30, (1u<<0)|(1u<<2), 0, 15, 45, 10, 50, 2, 40, RED_LFO_TGT_TONE,
+     {{0, 0, 7, 0, 3, H, 5, 2}, {0, R, R, 0, R, R, 2, R}, {7, R, 5, 4, R, 2, 0, R}, {0, 2, 1, 2, 0, 2, 1, 3}},
+     {14, 2, 23, 24}},
+    /* 3: TECHNO (136 BPM, F MIN, SubFM + ChrdS + Tranc + 909Cl) */
+    {136.0f, 5, RED_SCALE_MIN, RED_PROG_OFF,
+     {0, 3, 6, 0}, {55, 68, 65, 75}, {50, 40, 45, 45}, {94, 80, 72, 95},
+     35, 1, 35, (1u<<1)|(1u<<2), 0, 28, 65, 15, 65, 2, 35, RED_LFO_TGT_FILT,
+     {{0, R, 0, 0, R, 0, 2, R}, {R, R, 0, R, R, 2, R, 0}, {7, R, R, 4, R, 7, R, 5}, {0, 2, 0, 2, 0, 2, 0, 3}},
+     {0, 4, 21, 17}},
+    /* 4: HOUSE (122 BPM, G MIN, FM80s + Organ + EPian + 909Cl) */
+    {122.0f, 7, RED_SCALE_DOR, RED_PROG_JAZZ,
+     {4, 5, 1, 0}, {60, 65, 60, 65}, {55, 60, 55, 50}, {88, 84, 78, 90},
+     22, 1, 10, (1u<<1)|(1u<<2), 0, 25, 50, 35, 40, 1, 15, RED_LFO_TGT_FILT,
+     {{0, R, 0, 2, R, 4, 2, R}, {0, R, R, 2, R, 4, R, 2}, {7, H, 5, R, 4, H, 2, R}, {0, 2, 1, 2, 0, 2, 1, 3}},
+     {8, 10, 16, 8}},
+
+    /* ===== 2: CHILL (5..8) ===== */
+    /* 5: LOFI (86 BPM, D DOR, MoogB + EPian + Flute + LoFiD) */
     {86.0f, 2, RED_SCALE_DOR, RED_PROG_JAZZ,
      {6, 1, 5, 5}, {40, 50, 45, 40}, {70, 75, 75, 55}, {85, 86, 75, 82},
-     38, 1, 15, (1u<<1)|(1u<<2), -15, 0, 20, RED_LFO_TGT_FILT,
-     {{0, H, H, 2, 4, H, R, R},
-      {0, 2, 4, H, 6, 4, 2, R},
-      {7, H, R, 5, 4, H, R, R},
-      {0, R, 2, R, 1, R, 2, 3}},
-     {0, 11, 5, 0}},
-    /* 3: DUB (118 BPM, G MIN, 808Bs + ChrdS + Brass + DubKt) */
-    {118.0f, 7, RED_SCALE_MIN, RED_PROG_MINOR,
-     {7, 3, 3, 2}, {45, 60, 55, 65}, {80, 45, 70, 55}, {92, 84, 78, 88},
-     58, 1, 20, (1u<<1)|(1u<<2)|(1u<<3), 0, 0, 30, RED_LFO_TGT_DLY,
-     {{0, H, R, 0, R, R, 4, H},
-      {R, R, 0, R, R, R, 2, R},
-      {4, H, R, R, 2, H, R, R},
-      {0, R, 2, 2, 1, R, 2, 3}},
-     {0, 2, 8, 5}},
-    /* 4: CHIP (140 BPM, C MAJ, PlukB + Kalim + Chip8 + ChipD) */
-    {140.0f, 0, RED_SCALE_MAJ, RED_PROG_POP,
-     {3, 4, 2, 7}, {75, 75, 80, 70}, {40, 45, 45, 40}, {85, 80, 82, 88},
-     18, 0, 25, (1u<<2), 0, 3, 20, RED_LFO_TGT_TONE,
-     {{0, 4, 0, 4, 2, 4, 5, 4},
-      {0, 2, 4, 7, 4, 2, 4, 5},
-      {7, 7, 5, 4, 2, 4, 5, 7},
-      {0, 2, 1, 2, 0, 0, 1, 3}},
-     {0, 9, 7, 6}},
-    /* 5: AFRO (116 BPM, E PMIN, SubFM + Kalim + Harp + AfroP) */
-    {116.0f, 4, RED_SCALE_PENTA_MIN, RED_PROG_OFF,
-     {0, 4, 2, 6}, {55, 70, 70, 65}, {55, 60, 55, 60}, {88, 86, 80, 90},
-     28, 3, 10, (1u<<1)|(1u<<2), 0, 1, 20, RED_LFO_TGT_PAN,
-     {{0, H, R, 0, R, 2, 0, R},
-      {0, 2, 4, 2, 5, 4, 2, 0},
-      {7, R, 5, 4, R, 2, 4, R},
-      {0, 3, 2, 3, 1, 3, 2, 3}},
-     {2, 3, 1, 3}},
+     38, 1, 15, (1u<<1)|(1u<<2), -15, 38, 65, 30, 25, 0, 20, RED_LFO_TGT_FILT,
+     {{0, H, H, 2, 4, H, R, R}, {0, 2, 4, H, 6, 4, 2, R}, {7, H, R, 5, 4, H, R, R}, {0, R, 2, R, 1, R, 2, 3}},
+     {0, 10, 20, 8}},
     /* 6: AMBI (78 BPM, F LYD, SubFM + PadWv + Choir + LoFiD) */
     {78.0f, 5, RED_SCALE_LYD, RED_PROG_EPIC,
      {0, 7, 4, 5}, {35, 55, 60, 30}, {90, 95, 95, 50}, {82, 88, 84, 55},
-     55, 2, 5, (1u<<1)|(1u<<2), -10, 0, 45, RED_LFO_TGT_FILT,
-     {{0, H, H, H, 4, H, H, H},
-      {0, H, 2, H, 4, H, 6, H},
-      {7, H, H, 5, 4, H, H, R},
-      {0, R, R, 2, R, R, 3, R}},
-     {10, 5, 11, 8}},
-    /* 7: DNB (166 BPM, F MIN, Reese + EPian + Tranc + DubKt) */
+     55, 2, 5, (1u<<1)|(1u<<2), -10, 68, 88, 55, 10, 0, 45, RED_LFO_TGT_REV,
+     {{0, H, H, H, 4, H, H, H}, {0, H, 2, H, 4, H, 6, H}, {7, H, H, 5, 4, H, H, R}, {0, R, R, 2, R, R, 3, R}},
+     {6, 9, 14, 20}},
+    /* 7: CHILL (94 BPM, Eb MAJ, MoogB + Kalim + Flute + Acous) */
+    {94.0f, 3, RED_SCALE_MAJ, RED_PROG_POP,
+     {6, 4, 5, 4}, {48, 60, 55, 50}, {70, 65, 75, 55}, {84, 84, 76, 78},
+     34, 1, 5, (1u<<1)|(1u<<2), -5, 42, 70, 40, 20, 0, 20, RED_LFO_TGT_CHOR,
+     {{0, H, R, 2, 4, H, R, 0}, {0, 2, 4, 6, 4, 2, 0, R}, {7, H, 5, H, 4, R, 2, R}, {0, R, 2, R, 1, R, 2, R}},
+     {0, 16, 13, 8}},
+    /* 8: DRONE (68 BPM, C PMIN, Reese + PadWv + Choir + DubKt) */
+    {68.0f, 0, RED_SCALE_PENTA_MIN, RED_PROG_MINOR,
+     {2, 7, 4, 2}, {30, 45, 50, 35}, {95, 98, 98, 60}, {86, 90, 84, 48},
+     60, 2, 10, (1u<<0)|(1u<<1)|(1u<<2), -20, 78, 92, 65, 20, 0, 50, RED_LFO_TGT_FILT,
+     {{0, H, H, H, 0, H, 2, H}, {0, H, H, 3, 4, H, H, 2}, {5, H, H, H, 7, H, 4, H}, {0, R, R, R, 3, R, R, R}},
+     {6, 21, 15, 20}},
+
+    /* ===== 3: BASS (9..12) ===== */
+    /* 9: DUB (118 BPM, G MIN, 808Bs + ChrdS + Brass + DubKt) */
+    {118.0f, 7, RED_SCALE_MIN, RED_PROG_MINOR,
+     {7, 3, 3, 2}, {45, 60, 55, 65}, {80, 45, 70, 55}, {92, 84, 78, 88},
+     58, 1, 20, (1u<<1)|(1u<<2)|(1u<<3), 0, 45, 72, 15, 55, 0, 30, RED_LFO_TGT_DLY,
+     {{0, H, R, 0, R, R, 4, H}, {R, R, 0, R, R, R, 2, R}, {4, H, R, R, 2, H, R, R}, {0, R, 2, 2, 1, R, 2, 3}},
+     {0, 2, 18, 23}},
+    /* 10: DNB (166 BPM, F MIN, Reese + EPian + Tranc + DubKt) */
     {166.0f, 5, RED_SCALE_MIN, RED_PROG_EPIC,
      {2, 1, 6, 2}, {75, 65, 75, 75}, {75, 60, 50, 45}, {92, 80, 82, 95},
-     32, 1, 25, (1u<<1)|(1u<<2), 0, 2, 35, RED_LFO_TGT_FILT,
-     {{0, H, H, 2, 0, H, 4, H},
-      {0, R, 4, R, 2, R, 5, R},
-      {7, 5, 4, 2, 4, 5, 7, 9},
-      {0, 2, 1, 2, 2, 0, 1, 3}},
-     {0, 1, 5, 6}},
+     32, 1, 25, (1u<<1)|(1u<<2), 0, 26, 58, 30, 55, 2, 35, RED_LFO_TGT_FILT,
+     {{0, H, H, 2, 0, H, 4, H}, {0, R, 4, R, 2, R, 5, R}, {7, 5, 4, 2, 4, 5, 7, 9}, {0, 2, 1, 2, 2, 0, 1, 3}},
+     {0, 1, 23, 24}},
+    /* 11: TRAP (140 BPM, C MIN, 808Bs + FMBel + SqSyn + 808Dp) */
+    {140.0f, 0, RED_SCALE_MIN, RED_PROG_ANDALUS,
+     {7, 0, 1, 1}, {55, 70, 60, 75}, {85, 60, 50, 50}, {95, 80, 76, 94},
+     28, 0, 30, (1u<<1)|(1u<<2), 0, 30, 62, 15, 65, 1, 20, RED_LFO_TGT_TONE,
+     {{0, H, R, 0, R, 3, H, R}, {0, 2, 4, R, 0, 2, 5, R}, {7, R, 5, R, 4, R, 2, 0}, {0, 2, 2, 2, 1, 2, 2, 3}},
+     {0, 14, 13, 17}},
+    /* 12: GARAGE (130 BPM, A MIN, Wobbl + Organ + Choir + Elctr) */
+    {130.0f, 9, RED_SCALE_MIN, RED_PROG_MINOR,
+     {5, 5, 4, 3}, {65, 62, 65, 70}, {55, 50, 55, 45}, {92, 82, 74, 92},
+     24, 1, 18, (1u<<1)|(1u<<2), 0, 22, 48, 25, 50, 2, 35, RED_LFO_TGT_TONE,
+     {{0, R, R, 2, R, 0, 4, R}, {0, R, 2, R, 4, R, 2, 0}, {7, R, 5, 4, R, 2, R, 0}, {0, R, 2, 1, R, 0, 2, 3}},
+     {8, 10, 16, 8}},
+
+    /* ===== 4: RETRO (13..16) ===== */
+    /* 13: CHIP (140 BPM, C MAJ, PlukB + Kalim + Chip8 + ChipD) */
+    {140.0f, 0, RED_SCALE_MAJ, RED_PROG_POP,
+     {3, 4, 2, 7}, {75, 75, 80, 70}, {40, 45, 45, 40}, {85, 80, 82, 88},
+     18, 0, 25, (1u<<2), 0, 12, 35, 10, 35, 3, 20, RED_LFO_TGT_TONE,
+     {{0, 4, 0, 4, 2, 4, 5, 4}, {0, 2, 4, 7, 4, 2, 4, 5}, {7, 7, 5, 4, 2, 4, 5, 7}, {0, 2, 1, 2, 0, 0, 1, 3}},
+     {0, 5, 19, 24}},
+    /* 14: SYNTHW (112 BPM, A MIN, FM80s + PadWv + Brass + 909Cl) */
+    {112.0f, 9, RED_SCALE_MIN, RED_PROG_EPIC,
+     {4, 7, 3, 0}, {70, 68, 72, 65}, {55, 80, 70, 60}, {90, 84, 82, 90},
+     38, 1, 12, (1u<<1)|(1u<<2)|(1u<<3), 0, 48, 74, 55, 40, 1, 25, RED_LFO_TGT_CHOR,
+     {{0, 0, 0, 0, 2, 2, 4, 4}, {0, H, 2, H, 4, H, 5, H}, {7, H, 5, 4, 5, H, 7, 9}, {0, 2, 1, 2, 0, 2, 1, 3}},
+     {0, 9, 13, 0}},
+    /* 15: ELECTR (128 BPM, E MIN, 808Bs + ChrdS + ZapFM + Elctr) */
+    {128.0f, 4, RED_SCALE_MIN, RED_PROG_OFF,
+     {7, 3, 7, 3}, {75, 68, 80, 72}, {50, 42, 45, 45}, {92, 80, 78, 92},
+     26, 0, 30, (1u<<1)|(1u<<2), 0, 18, 45, 25, 50, 2, 35, RED_LFO_TGT_PAN,
+     {{0, R, 0, 4, R, 2, 0, 7}, {0, R, R, 4, R, R, 2, R}, {7, 5, R, 4, 2, R, 0, 4}, {0, 2, 1, 3, 0, 2, 1, 2}},
+     {0, 2, 19, 17}},
+    /* 16: DISCO (120 BPM, D MIN, PlukB + EPian + Brass + Acous) */
+    {120.0f, 2, RED_SCALE_DOR, RED_PROG_POP,
+     {3, 1, 3, 4}, {68, 70, 72, 65}, {50, 55, 60, 50}, {88, 84, 80, 90},
+     20, 1, 8, (1u<<1)|(1u<<2), 0, 24, 50, 35, 40, 1, 15, RED_LFO_TGT_FILT,
+     {{0, 7, 0, 7, 2, 9, 4, 7}, {0, 2, 4, 2, 5, 4, 2, 0}, {7, R, 5, 4, 5, R, 7, 9}, {0, 2, 1, 2, 0, 2, 1, 3}},
+     {0, 11, 13, 8}},
+
+    /* ===== 5: WORLD (17..20) ===== */
+    /* 17: AFRO (116 BPM, E PMIN, SubFM + Kalim + Harp + AfroP) */
+    {116.0f, 4, RED_SCALE_PENTA_MIN, RED_PROG_OFF,
+     {0, 4, 2, 6}, {55, 70, 70, 65}, {55, 60, 55, 60}, {88, 86, 80, 90},
+     28, 3, 10, (1u<<1)|(1u<<2), 0, 25, 55, 20, 35, 1, 20, RED_LFO_TGT_PAN,
+     {{0, H, R, 0, R, 2, 0, R}, {0, 2, 4, 2, 5, 4, 2, 0}, {7, R, 5, 4, R, 2, 4, R}, {0, 3, 2, 3, 1, 3, 2, 3}},
+     {2, 3, 1, 3}},
+    /* 18: ORIENT (108 BPM, D PHRYG, SubFM + Sitar + Flute + AfroP) */
+    {108.0f, 2, RED_SCALE_PHRYG, RED_PROG_ANDALUS,
+     {0, 6, 5, 6}, {48, 72, 62, 65}, {65, 65, 75, 55}, {86, 86, 78, 88},
+     36, 1, 8, (1u<<1)|(1u<<2), 0, 42, 70, 20, 30, 0, 25, RED_LFO_TGT_TONE,
+     {{0, H, R, 1, 0, H, 3, R}, {0, 1, 3, 4, 3, 1, 0, R}, {7, 5, 4, 3, 1, 0, 1, 3}, {0, 3, 2, 3, 1, 2, 3, 2}},
+     {0, 13, 22, 1}},
+    /* 19: LATIN (104 BPM, A MIN, MoogB + EPian + Brass + AfroP) */
+    {104.0f, 9, RED_SCALE_MIN, RED_PROG_MINOR,
+     {6, 1, 3, 6}, {58, 72, 68, 65}, {55, 50, 55, 50}, {88, 86, 80, 90},
+     20, 1, 8, (1u<<1)|(1u<<2), 0, 22, 48, 15, 35, 1, 15, RED_LFO_TGT_PAN,
+     {{0, R, R, 4, R, R, 2, R}, {0, 2, 4, 2, 0, 4, 5, 4}, {7, R, 5, 4, R, 2, 4, 5}, {0, 3, 2, 3, 1, 3, 2, 3}},
+     {2, 9, 13, 2}},
+    /* 20: ZEN (88 BPM, G PMAJ, SubFM + Harp + Flute + Acous) */
+    {88.0f, 7, RED_SCALE_PENTA_MAJ, RED_PROG_OFF,
+     {0, 2, 5, 4}, {40, 68, 58, 40}, {80, 75, 85, 55}, {80, 86, 80, 62},
+     48, 2, 0, (1u<<1)|(1u<<2), -8, 60, 82, 35, 10, 0, 30, RED_LFO_TGT_REV,
+     {{0, H, H, R, 2, H, H, R}, {0, 2, 4, 7, 4, 2, 5, 4}, {9, H, 7, 5, 4, H, 2, R}, {0, R, R, 3, R, R, 2, R}},
+     {6, 21, 16, 20}},
+
+    /* ===== 6: IDM (21..24) ===== */
+    /* 21: IDM (148 BPM, C MIN, Acid3 + FMBel + ZapFM + Elctr) */
+    {148.0f, 0, RED_SCALE_MIN, RED_PROG_OFF,
+     {1, 0, 7, 3}, {75, 78, 72, 75}, {42, 45, 40, 40}, {88, 82, 78, 92},
+     40, 3, 35, (1u<<1)|(1u<<2)|(1u<<3), 0, 30, 60, 25, 45, 3, 45, RED_LFO_TGT_PAN,
+     {{0, R, 5, 0, R, 2, 7, R}, {0, 4, 7, 2, 5, 9, 4, 0}, {9, 7, R, 4, 2, 5, R, 0}, {0, 3, 1, 2, 3, 0, 1, 3}},
+     {4, 17, 15, 18}},
+    /* 22: GLITCH (134 BPM, F# MIN, Wobbl + Sitar + Chip8 + ChipD) */
+    {134.0f, 6, RED_SCALE_MIN, RED_PROG_ANDALUS,
+     {5, 6, 2, 7}, {80, 75, 82, 78}, {38, 40, 38, 35}, {90, 82, 80, 92},
+     35, 0, 55, (1u<<0)|(1u<<1)|(1u<<2), 0, 24, 52, 20, 55, 4, 60, RED_LFO_TGT_TONE,
+     {{0, 7, R, 0, 3, R, 5, 2}, {0, 2, R, 6, 4, R, 7, 5}, {9, R, 5, 7, 2, 4, R, 0}, {0, 2, 3, 1, 2, 3, 0, 1}},
+     {18, 19, 20, 17}},
+    /* 23: MINIML (126 BPM, A MIN, PlukB + FMBel + SqSyn + DubKt) */
+    {126.0f, 9, RED_SCALE_MIN, RED_PROG_OFF,
+     {3, 0, 1, 2}, {55, 65, 55, 65}, {45, 50, 45, 42}, {88, 80, 74, 90},
+     32, 1, 12, (1u<<1)|(1u<<2), 0, 28, 55, 20, 40, 1, 25, RED_LFO_TGT_FILT,
+     {{0, R, 0, R, 2, R, 0, 4}, {0, 2, R, 4, 0, R, 5, 2}, {7, R, R, 4, R, 2, R, 0}, {0, 2, 0, 2, 1, 2, 0, 3}},
+     {21, 1, 22, 4}},
+    /* 24: CINEMA (96 BPM, D MIN, Reese + PadWv + Brass + Acous) */
+    {96.0f, 2, RED_SCALE_MIN, RED_PROG_EPIC,
+     {2, 7, 3, 4}, {55, 62, 72, 55}, {85, 92, 82, 65}, {90, 88, 86, 84},
+     42, 2, 10, (1u<<1)|(1u<<2), 0, 62, 85, 50, 45, 0, 35, RED_LFO_TGT_FILT,
+     {{0, H, H, H, 0, H, 2, H}, {0, H, 2, H, 4, H, 5, H}, {7, H, 5, H, 4, 5, 7, H}, {0, R, R, 0, 1, R, 2, 3}},
+     {0, 10, 14, 0}},
 };
 
 void red_pack_load(uint8_t pack_idx) {
@@ -936,14 +1483,19 @@ void red_pack_load(uint8_t pack_idx) {
     g_eng.globalScale = pk.scale;
     g_eng.progId      = pk.prog;
 
+    static const uint8_t kLfoMap[5] = {1, 2, 3, 4, 6};
     g_eng.fx.dly_mix     = pk.dlyMix;
-    g_eng.fx.dly_div     = pk.dlyDiv;
+    g_eng.fx.dly_div     = (uint8_t)((pk.dlyDiv + 2u) % 8u);
     g_eng.fx.dj_filter   = pk.djFilt;
     g_eng.fx.crush_drive = pk.crush;
     g_eng.fx.send_mask   = pk.sendMask;
+    g_eng.fx.rev_mix     = pk.revMix;
+    g_eng.fx.rev_size    = pk.revSize;
+    g_eng.fx.chorus      = pk.chorus;
+    g_eng.fx.punch       = pk.punch;
 
-    g_eng.lfo.rate_idx   = pk.lfoRate;
-    g_eng.lfo.wave       = RED_LFO_SIN;
+    g_eng.lfo.rate_idx   = kLfoMap[pk.lfoRate % 5u];
+    g_eng.lfo.wave       = (pack_idx == 22u) ? RED_LFO_SH : RED_LFO_SIN;
     g_eng.lfo.depth      = pk.lfoDepth;
     g_eng.lfo.target     = pk.lfoTgt;
 
@@ -974,7 +1526,7 @@ void red_pack_load(uint8_t pack_idx) {
             else             g[i] = red::mkSlot(RED_NODE_NOTE, v, t != 3u);
         }
         red::buildCompressedTree(sB.trees[t], g, 8, 1.0f);
-        sB.cyclesIdx[t] = 1;
+        sB.cyclesIdx[t] = 2; /* 1.0 cycle */
         for (uint8_t b = 0; b < RED_NUM_BLOCKS; b++) red::blockInit(sB.blocks[t][b], RED_BLK_NONE);
         if (pk.blk0[t] > 0 && pk.blk0[t] < RED_NUM_SNIPPETS) {
             const red::SnippetDef &sn = red::kSnippets[pk.blk0[t]];
@@ -982,29 +1534,30 @@ void red_pack_load(uint8_t pack_idx) {
             for (int j = 0; j < 4; j++) sB.blocks[t][0].p[j] = sn.p[j];
         }
     }
-    /* Populate Bank 2 layers (T5 SUB, T6 PAD, T7 SYN, T8 PRC) so Scene D Drop hits with all 8 tracks */
+    /* Populate Bank 2 layers (T5 SUB, T6 PAD, T7 SYN, T8 PRC) so Scene D/G hit with all 8 tracks */
     {
         red::GridSlot g[4] = { red::mkSlot(RED_NODE_NOTE, 0), red::mkSlot(RED_NODE_HOLD), red::mkSlot(RED_NODE_NOTE, 4), red::mkSlot(RED_NODE_HOLD) };
-        red::buildCompressedTree(sB.trees[4], g, 4, 2.0f); sB.cyclesIdx[4] = 2;
+        red::buildCompressedTree(sB.trees[4], g, 4, 2.0f); sB.cyclesIdx[4] = 3; /* 2.0 cycles */
         red::GridSlot gp[4] = { red::mkSlot(RED_NODE_NOTE, 0), red::mkSlot(RED_NODE_HOLD), red::mkSlot(RED_NODE_NOTE, 2), red::mkSlot(RED_NODE_HOLD) };
-        red::buildCompressedTree(sB.trees[5], gp, 4, 2.0f); sB.cyclesIdx[5] = 2;
+        red::buildCompressedTree(sB.trees[5], gp, 4, 2.0f); sB.cyclesIdx[5] = 3; /* 2.0 cycles */
         red::GridSlot gs[8] = {
             red::mkSlot(RED_NODE_REST), red::mkSlot(RED_NODE_NOTE, 9), red::mkSlot(RED_NODE_REST), red::mkSlot(RED_NODE_NOTE, 7),
             red::mkSlot(RED_NODE_REST), red::mkSlot(RED_NODE_NOTE, 4), red::mkSlot(RED_NODE_NOTE, 5), red::mkSlot(RED_NODE_REST)
         };
-        red::buildCompressedTree(sB.trees[6], gs, 8, 1.0f); sB.cyclesIdx[6] = 1;
+        red::buildCompressedTree(sB.trees[6], gs, 8, 1.0f); sB.cyclesIdx[6] = 2;
         red::GridSlot gd[8] = {
             red::mkSlot(RED_NODE_NOTE, 2, false), red::mkSlot(RED_NODE_NOTE, 3, false), red::mkSlot(RED_NODE_REST), red::mkSlot(RED_NODE_NOTE, 2, false),
             red::mkSlot(RED_NODE_NOTE, 3, false), red::mkSlot(RED_NODE_REST), red::mkSlot(RED_NODE_NOTE, 2, false), red::mkSlot(RED_NODE_NOTE, 3, false)
         };
-        red::buildCompressedTree(sB.trees[7], gd, 8, 1.0f); sB.cyclesIdx[7] = 1;
+        red::buildCompressedTree(sB.trees[7], gd, 8, 1.0f); sB.cyclesIdx[7] = 2;
         for (uint8_t t = 4; t < 8u; t++) {
             for (uint8_t b = 0; b < RED_NUM_BLOCKS; b++) red::blockInit(sB.blocks[t][b], RED_BLK_NONE);
         }
         red::blockInit(sB.blocks[6][0], RED_BLK_EUC); sB.blocks[6][0].p[0] = 3; sB.blocks[6][0].p[1] = 8;
         red::blockInit(sB.blocks[7][0], RED_BLK_DEGRADE); sB.blocks[7][0].p[2] = 15; sB.blocks[7][0].p[3] = 25;
     }
-    /* Derive Scenes A (Intro), C (Break), D (Drop — all 8 tracks!) coherently */
+    /* Derive all 8 Scenes (A..H) coherently:
+     * A: Intro, B: Groove, C: Break, D: Drop, E: Rhythm, F: Melo, G: Peak, H: Outro */
     red::copyScene(g_eng.scenes[0], sB);
     g_eng.scenes[0].muteMask = (uint8_t)~((1u << 0) | (1u << 3) | (1u << 5));
 
@@ -1017,12 +1570,40 @@ void red_pack_load(uint8_t pack_idx) {
     g_eng.scenes[3].blocks[2][1].p[0] = 2;
     g_eng.scenes[3].blocks[2][1].p[1] = red::EVERY_OCTP;
 
+    red::copyScene(g_eng.scenes[4], sB);
+    g_eng.scenes[4].muteMask = (uint8_t)~((1u << 0) | (1u << 3) | (1u << 4) | (1u << 7)); /* E: Rhythm */
+
+    red::copyScene(g_eng.scenes[5], sB);
+    g_eng.scenes[5].muteMask = (uint8_t)~((1u << 1) | (1u << 2) | (1u << 4) | (1u << 5) | (1u << 6)); /* F: Melo */
+
+    red::copyScene(g_eng.scenes[6], sB);
+    g_eng.scenes[6].muteMask = 0x00u; /* G: Peak (all 8 + double-time drums & shimmer lead) */
+    red::blockInit(g_eng.scenes[6].blocks[3][1], RED_BLK_EVERY);
+    g_eng.scenes[6].blocks[3][1].p[0] = 4;
+    g_eng.scenes[6].blocks[3][1].p[1] = red::EVERY_FAST2;
+    red::blockInit(g_eng.scenes[6].blocks[2][1], RED_BLK_JUX);
+    g_eng.scenes[6].blocks[2][1].p[0] = red::JUX_OCTP;
+    g_eng.scenes[6].blocks[2][1].p[1] = 70;
+
+    red::copyScene(g_eng.scenes[7], sB);
+    g_eng.scenes[7].muteMask = (uint8_t)~((1u << 1) | (1u << 4) | (1u << 5)); /* H: Outro */
+
     g_eng.activeScene  = 1;
     g_eng.pendingScene = -1;
 }
 
 uint8_t     red_pack_get_active(void)        { return g_eng.activePack; }
 const char *red_pack_name(uint8_t pack_idx)  { return red::kPackNames[pack_idx % RED_NUM_PACKS]; }
+uint8_t     red_pack_cat(uint8_t pack_idx) {
+    pack_idx %= RED_NUM_PACKS;
+    if (pack_idx == 0u) return 0u;
+    return (uint8_t)(1u + ((pack_idx - 1u) / 4u));
+}
+const char *red_pack_cat_name(uint8_t cat_idx) { return red::kPackCatNames[cat_idx % RED_NUM_PACK_CATS]; }
+uint8_t     red_pack_first_in_cat(uint8_t cat_idx) {
+    cat_idx %= RED_NUM_PACK_CATS;
+    return (cat_idx == 0u) ? 0u : (uint8_t)(1u + (cat_idx - 1u) * 4u);
+}
 
 const char *red_snippet_code(uint8_t idx) {
     return red::kSnippets[idx % RED_NUM_SNIPPETS].code;
@@ -1030,6 +1611,15 @@ const char *red_snippet_code(uint8_t idx) {
 const char *red_snippet_desc(uint8_t idx, uint8_t lang) {
     const red::SnippetDef &sn = red::kSnippets[idx % RED_NUM_SNIPPETS];
     return lang ? sn.desc_fr : sn.desc_en;
+}
+uint8_t red_snippet_cat(uint8_t idx) {
+    return red::kSnippets[idx % RED_NUM_SNIPPETS].cat;
+}
+const char *red_snippet_cat_name(uint8_t cat_idx) {
+    return red::kSnipCatNames[cat_idx % RED_NUM_SNIP_CATS];
+}
+uint8_t red_snippet_first_in_cat(uint8_t cat_idx) {
+    return (uint8_t)(1u + (cat_idx % RED_NUM_SNIP_CATS) * 4u);
 }
 void red_snippet_apply(uint8_t trk, uint8_t slot, uint8_t idx) {
     if (trk >= RED_NUM_TRACKS || slot >= RED_NUM_BLOCKS) return;
@@ -1042,30 +1632,26 @@ void red_snippet_apply(uint8_t trk, uint8_t slot, uint8_t idx) {
 
 /* ---- FX & LFO ---- */
 void red_fx_adjust(uint8_t k, int32_t delta) {
-    if (k == 0) {
-        int v = (int)g_eng.fx.dly_mix + delta * 5;
-        g_eng.fx.dly_mix = (uint8_t)(v < 0 ? 0 : v > 100 ? 100 : v);
-    } else if (k == 1) {
-        int v = (int)g_eng.fx.dly_div + delta;
-        g_eng.fx.dly_div = (uint8_t)(v < 0 ? 0 : v > 3 ? 3 : v);
-    } else if (k == 2) {
-        int v = (int)g_eng.fx.dj_filter + delta * 5;
-        g_eng.fx.dj_filter = (int8_t)(v < -100 ? -100 : v > 100 ? 100 : v);
-    } else if (k == 3) {
-        int v = (int)g_eng.fx.crush_drive + delta * 5;
-        g_eng.fx.crush_drive = (uint8_t)(v < 0 ? 0 : v > 100 ? 100 : v);
-    }
+    auto clamp100 = [](int v) -> uint8_t { return (uint8_t)(v < 0 ? 0 : v > 100 ? 100 : v); };
+    if (k == 0)      g_eng.fx.dly_mix     = clamp100((int)g_eng.fx.dly_mix + delta * 5);
+    else if (k == 1) { int v = (int)g_eng.fx.dly_div + delta; g_eng.fx.dly_div = (uint8_t)(v < 0 ? 0 : v > 7 ? 7 : v); }
+    else if (k == 2) { int v = (int)g_eng.fx.dj_filter + delta * 5; g_eng.fx.dj_filter = (int8_t)(v < -100 ? -100 : v > 100 ? 100 : v); }
+    else if (k == 3) g_eng.fx.crush_drive = clamp100((int)g_eng.fx.crush_drive + delta * 5);
+    else if (k == 4) g_eng.fx.rev_mix     = clamp100((int)g_eng.fx.rev_mix + delta * 5);
+    else if (k == 5) g_eng.fx.rev_size    = clamp100((int)g_eng.fx.rev_size + delta * 5);
+    else if (k == 6) g_eng.fx.chorus      = clamp100((int)g_eng.fx.chorus + delta * 5);
+    else if (k == 7) g_eng.fx.punch       = clamp100((int)g_eng.fx.punch + delta * 5);
 }
 void red_fx_toggle_send(uint8_t trk) {
     if (trk < RED_NUM_TRACKS) g_eng.fx.send_mask ^= (uint8_t)(1u << trk);
 }
 void red_fx_get(red_fx_cfg_t *out) { if (out) *out = g_eng.fx; }
-const char *red_fx_div_name(uint8_t d) { return red::kDlyDivNames[d % 4u]; }
+const char *red_fx_div_name(uint8_t d) { return red::kDlyDivNames[d % 8u]; }
 
 void red_lfo_adjust(uint8_t k, int32_t delta) {
     if (k == 0) {
         int v = (int)g_eng.lfo.rate_idx + delta;
-        g_eng.lfo.rate_idx = (uint8_t)(v < 0 ? 0 : v > 4 ? 4 : v);
+        g_eng.lfo.rate_idx = (uint8_t)(v < 0 ? 0 : v > 7 ? 7 : v);
     } else if (k == 1) {
         int v = ((int)g_eng.lfo.wave + delta) % (int)RED_LFO_WAVE_COUNT;
         if (v < 0) v += (int)RED_LFO_WAVE_COUNT;
@@ -1081,7 +1667,7 @@ void red_lfo_adjust(uint8_t k, int32_t delta) {
 }
 void        red_lfo_get(red_lfo_cfg_t *out)    { if (out) *out = g_eng.lfo; }
 float       red_lfo_value(void)                { return g_eng.lfoVal; }
-const char *red_lfo_rate_name(uint8_t idx)     { return red::kLfoRateNames[idx % 5u]; }
+const char *red_lfo_rate_name(uint8_t idx)     { return red::kLfoRateNames[idx % 8u]; }
 const char *red_lfo_wave_name(uint8_t w)       { return red::kLfoWaveNames[w % RED_LFO_WAVE_COUNT]; }
 const char *red_lfo_target_name(uint8_t tgt)   { return red::kLfoTgtNames[tgt % RED_LFO_TGT_COUNT]; }
 
@@ -1166,16 +1752,65 @@ void red_track_format_code(uint8_t trk, char *out, uint32_t cap,
             p = red::cpyS(p, end, RED_SCALES[blk.p[0] % RED_SCALE_COUNT].name);
             p = red::cpyS(p, end, ")");
         } else if (blk.type == RED_BLK_EVERY) {
-            static const char *const A[4] = {"rev", "f2", "oct", "mut"};
+            static const char *const A[red::EVERY_COUNT] = {
+                "rev", "f2", "f3", "f4", "slw", "o+", "o-", "mut", "pal", "itr"
+            };
             p = red::cpyS(p, end, ".ev(");
             p = red::cpyI(p, end, blk.p[0]);
             p = red::cpyS(p, end, ",");
-            p = red::cpyS(p, end, A[blk.p[1] % 4]);
+            p = red::cpyS(p, end, A[blk.p[1] % red::EVERY_COUNT]);
             p = red::cpyS(p, end, ")");
         } else if (blk.type == RED_BLK_DEGRADE) {
-            p = red::cpyS(p, end, ".deg(");
-            p = red::cpyI(p, end, blk.p[2]);
+            if (blk.p[0] > 4) {
+                static const char *const FS[6] = {"1.5", "2", "3", "4", "6", "8"};
+                p = red::cpyS(p, end, ".fast(");
+                p = red::cpyS(p, end, FS[(blk.p[0] - 5) % 6]);
+                p = red::cpyS(p, end, ")");
+            } else if (blk.p[0] < 4) {
+                static const char *const SS[4] = {"4", "3", "2", "1.3"};
+                p = red::cpyS(p, end, ".slow(");
+                p = red::cpyS(p, end, SS[blk.p[0] % 4]);
+                p = red::cpyS(p, end, ")");
+            } else if (blk.p[1]) {
+                p = red::cpyS(p, end, ".rev()");
+            } else {
+                p = red::cpyS(p, end, ".deg(");
+                p = red::cpyI(p, end, blk.p[2]);
+                p = red::cpyS(p, end, ")");
+            }
+        } else if (blk.type == RED_BLK_JUX) {
+            static const char *const JA[red::JUX_COUNT] = {
+                "oct+", "oct-", "5th", "3rd", "7th", "2oct", "rev", "f2", "f3", "slw"
+            };
+            p = red::cpyS(p, end, blk.p[2] ? ".off(" : ".jux(");
+            p = red::cpyS(p, end, JA[blk.p[0] % red::JUX_COUNT]);
             p = red::cpyS(p, end, ")");
+        } else if (blk.type == RED_BLK_PLY) {
+            static const char *const RP[8] = {"2", "3", "4", "5", "6", "8", "12", "16"};
+            p = red::cpyS(p, end, blk.p[1] > 0 ? ".stut(" : ".ply(");
+            p = red::cpyS(p, end, RP[blk.p[0] % 8]);
+            p = red::cpyS(p, end, ")");
+        } else if (blk.type == RED_BLK_CHORD) {
+            static const char *const CV[red::CHORD_COUNT] = {
+                "5", "tri", "7", "9", "11", "sus2", "sus4", "oct", "drp"
+            };
+            p = red::cpyS(p, end, ".chd(");
+            p = red::cpyS(p, end, CV[blk.p[0] % red::CHORD_COUNT]);
+            p = red::cpyS(p, end, ")");
+        } else if (blk.type == RED_BLK_ITER) {
+            static const char *const IS[8] = {"2", "3", "4", "5", "6", "8", "12", "16"};
+            if (blk.p[0] == red::ITER_SHIFT) {
+                p = red::cpyS(p, end, ".iter(");
+                p = red::cpyS(p, end, IS[blk.p[1] % 8]);
+                p = red::cpyS(p, end, ")");
+            } else if (blk.p[0] == red::ITER_BACK) {
+                p = red::cpyS(p, end, ".ibk(");
+                p = red::cpyS(p, end, IS[blk.p[1] % 8]);
+                p = red::cpyS(p, end, ")");
+            } else {
+                static const char *const IM[red::ITER_COUNT] = {".iter()", ".pal()", ".shuf()", ".mir()", ".ibk()"};
+                p = red::cpyS(p, end, IM[blk.p[0] % red::ITER_COUNT]);
+            }
         }
     }
     if ((g_eng.fx.send_mask >> trk) & 1u) {
@@ -1196,9 +1831,11 @@ void red_format_global_chain(char *out, uint32_t cap) {
     }
     if (g_eng.fx.dly_mix > 0) {
         p = red::cpyS(p, end, " .dly(");
-        p = red::cpyS(p, end, red::kDlyDivNames[g_eng.fx.dly_div % 4u]);
+        p = red::cpyS(p, end, red::kDlyDivNames[g_eng.fx.dly_div % 8u]);
         p = red::cpyS(p, end, ")");
     }
+    if (g_eng.fx.rev_mix > 0) p = red::cpyS(p, end, " .rev");
+    if (g_eng.fx.chorus > 0)  p = red::cpyS(p, end, " .chr");
     if (g_eng.fx.dj_filter != 0) {
         p = red::cpyS(p, end, g_eng.fx.dj_filter < 0 ? " .lpf" : " .hpf");
     }
@@ -1225,13 +1862,13 @@ void red_arp_adjust(uint8_t k, int32_t delta) {
         a.style = (uint8_t)v;
     } else if (k == 1) {
         int v = (int)a.density + delta;
-        a.density = (uint8_t)(v < 1 ? 1 : v > 8 ? 8 : v);
+        a.density = (uint8_t)(v < 1 ? 1 : v > 16 ? 16 : v);
     } else if (k == 2) {
         int v = (int)a.range + delta;
-        a.range = (uint8_t)(v < 1 ? 1 : v > 2 ? 2 : v);
+        a.range = (uint8_t)(v < 1 ? 1 : v > 3 ? 3 : v);
     } else if (k == 3) {
-        int v = ((int)a.seed + delta) % 32;
-        if (v < 0) v += 32;
+        int v = ((int)a.seed + delta) % 64;
+        if (v < 0) v += 64;
         a.seed = (uint8_t)v;
     }
     red::arpRebuildPreview();
@@ -1242,11 +1879,11 @@ void red_arp_commit(void) {
     red::arpRebuildPreview();
     if (g_eng.playing) {
         g_eng.tracks[a.track].pendingTree.copyFrom(a.previewTree);
-        g_eng.tracks[a.track].pendingCyclesIdx = 1;
+        g_eng.tracks[a.track].pendingCyclesIdx = 2; /* 1.0 cycle */
         g_eng.tracks[a.track].hasPending = true;
     } else {
         red::curScene().trees[a.track].copyFrom(a.previewTree);
-        red::curScene().cyclesIdx[a.track] = 1;
+        red::curScene().cyclesIdx[a.track] = 2; /* 1.0 cycle */
         g_eng.tracks[a.track].hasPending = false;
     }
 }
@@ -1264,6 +1901,106 @@ void red_arp_format_preview(char *out, uint32_t cap) {
 }
 const char *red_arp_style_name(uint8_t s) { return red::kArpStyleNames[s % RED_ARP_COUNT]; }
 
+/* ---- In-Place Step Note Editor (EDIT 2/3: unpacks existing track PatternTree to 8/16 steps!) ---- */
+void red_stepedit_sync(uint8_t trk) {
+    if (trk >= RED_NUM_TRACKS) return;
+    g_eng.stepEditTrack = trk;
+    const red::PatternTree &tree = red::curScene().trees[trk];
+    bool isDrum = g_eng.tracks[trk].isDrum;
+    uint8_t len = 8u;
+    g_eng.stepEditLen = len;
+    if (tree.isEmpty()) {
+        for (uint8_t i = 0; i < len; i++) g_eng.stepEdit[i] = red::mkSlot(RED_NODE_REST, 0, !isDrum);
+        return;
+    }
+    uint8_t prevLeaf = RED_NO_NODE;
+    for (uint8_t i = 0; i < len; i++) {
+        float p0 = (float)i / (float)len;
+        float p1 = (float)(i + 1u) / (float)len;
+        red::EvalEvent ev[2];
+        uint8_t leaf = RED_NO_NODE;
+        uint32_t n = tree.evaluate(p0, p1 - 0.001f, true, ev, 2, &leaf);
+        if (n > 0u) {
+            int8_t val = ev[0].value;
+            if (!isDrum && !(ev[0].flags & RED_NODE_FLAG_REL)) {
+                val = red_midi_to_scale_degree(val, g_eng.globalRoot, g_eng.globalScale, red::kTrackOct[trk]);
+            }
+            g_eng.stepEdit[i] = red::GridSlot{RED_NODE_NOTE, val, ev[0].velocity,
+                                              isDrum ? (uint8_t)0 : (uint8_t)RED_NODE_FLAG_REL};
+            prevLeaf = ev[0].nodeIdx;
+        } else if (leaf != RED_NO_NODE && leaf == prevLeaf && tree.node(leaf).type == RED_NODE_NOTE) {
+            g_eng.stepEdit[i] = red::mkSlot(RED_NODE_HOLD, 0, !isDrum);
+        } else {
+            g_eng.stepEdit[i] = red::mkSlot(RED_NODE_REST, 0, !isDrum);
+            prevLeaf = RED_NO_NODE;
+        }
+    }
+}
+uint8_t red_stepedit_len(void) { return g_eng.stepEditLen ? g_eng.stepEditLen : 8u; }
+void red_stepedit_get(uint8_t pos, uint8_t *out_type, int8_t *out_val, uint8_t *out_vel) {
+    uint8_t len = red_stepedit_len();
+    const red::GridSlot &s = g_eng.stepEdit[pos % len];
+    if (out_type) *out_type = s.type;
+    if (out_val)  *out_val  = s.value;
+    if (out_vel)  *out_vel  = s.velocity;
+}
+static int8_t stepeditCommitAndAudition(uint8_t trk, uint8_t pos) {
+    red::SceneData &sc = red::curScene();
+    uint8_t len = red_stepedit_len();
+    red::buildCompressedTree(sc.trees[trk], g_eng.stepEdit, len, red::kCycleLens[sc.cyclesIdx[trk] % 6u]);
+    const red::GridSlot &s = g_eng.stepEdit[pos % len];
+    if (s.type != RED_NODE_NOTE) return -1;
+    if (g_eng.tracks[trk].isDrum) return (int8_t)(53 + (s.value & 3));
+    return red_scale_degree_to_midi(s.value, g_eng.globalRoot, g_eng.globalScale, red::kTrackOct[trk]);
+}
+int8_t red_stepedit_adjust(uint8_t trk, uint8_t pos, uint8_t k, int32_t delta) {
+    if (trk >= RED_NUM_TRACKS) return -1;
+    if (g_eng.stepEditTrack != trk || g_eng.stepEditLen == 0u) red_stepedit_sync(trk);
+    uint8_t len = red_stepedit_len();
+    pos %= len;
+    red::GridSlot &s = g_eng.stepEdit[pos];
+    bool isDrum = g_eng.tracks[trk].isDrum;
+    if (k == 1u) { /* K2: Note value */
+        if (s.type != RED_NODE_NOTE) {
+            s.type = RED_NODE_NOTE;
+            s.value = 0;
+            s.velocity = 105;
+            s.flags = isDrum ? 0u : (uint8_t)RED_NODE_FLAG_REL;
+        } else if (isDrum) {
+            int d = ((int)s.value + delta) % 4; if (d < 0) d += 4;
+            s.value = (int8_t)d;
+        } else {
+            int v = (int)s.value + delta;
+            if (v < -7) v = -7;
+            if (v > 14) v = 14;
+            s.value = (int8_t)v;
+        }
+    } else if (k == 2u) { /* K3: Type (NOTE / REST ~ / HOLD _) */
+        static const uint8_t kTypes[3] = {RED_NODE_NOTE, RED_NODE_REST, RED_NODE_HOLD};
+        int idx = (s.type == RED_NODE_NOTE) ? 0 : (s.type == RED_NODE_REST) ? 1 : 2;
+        idx = (idx + (delta > 0 ? 1 : 2)) % 3;
+        s.type = kTypes[idx];
+        if (s.type == RED_NODE_NOTE && s.velocity < 30u) s.velocity = 105u;
+        s.flags = isDrum ? 0u : (uint8_t)RED_NODE_FLAG_REL;
+    } else if (k == 3u) { /* K4: Velocity */
+        int v = (int)s.velocity + delta * 5;
+        if (v < 30) v = 30;
+        if (v > 127) v = 127;
+        s.velocity = (uint8_t)v;
+    }
+    return stepeditCommitAndAudition(trk, pos);
+}
+int8_t red_stepedit_set_note(uint8_t trk, uint8_t pos, int8_t deg_or_drum) {
+    if (trk >= RED_NUM_TRACKS) return -1;
+    if (g_eng.stepEditTrack != trk || g_eng.stepEditLen == 0u) red_stepedit_sync(trk);
+    uint8_t len = red_stepedit_len();
+    pos %= len;
+    bool isDrum = g_eng.tracks[trk].isDrum;
+    g_eng.stepEdit[pos] = red::GridSlot{RED_NODE_NOTE, isDrum ? (int8_t)(deg_or_drum & 3) : deg_or_drum,
+                                        108u, isDrum ? (uint8_t)0 : (uint8_t)RED_NODE_FLAG_REL};
+    return stepeditCommitAndAudition(trk, pos);
+}
+
 /* ---- Draft Editor ("Piano -> Code") ---- */
 void red_draft_begin(uint8_t trk, uint8_t mode) {
     if (trk >= RED_NUM_TRACKS) return;
@@ -1271,7 +2008,7 @@ void red_draft_begin(uint8_t trk, uint8_t mode) {
     d.mode         = mode;
     d.track        = trk;
     d.gridIdx      = 1;
-    d.cyclesIdx    = 1;
+    d.cyclesIdx    = 2; /* 1.0 cycle */
     d.relativeMode = g_eng.tracks[trk].isDrum ? 0 : 1;
     d.legatoPct    = 25;
     d.stepCount    = 0;
@@ -1302,7 +2039,7 @@ void red_draft_adjust_knob(uint8_t k, int32_t delta) {
     red::DraftEditor &d = g_eng.draft;
     if (d.mode == 0) return;
     if (k == 0) { int v = (int)d.gridIdx + delta; d.gridIdx = (uint8_t)(v < 0 ? 0 : v > 3 ? 3 : v); }
-    else if (k == 1) { int v = (int)d.cyclesIdx + delta; d.cyclesIdx = (uint8_t)(v < 0 ? 0 : v > 3 ? 3 : v); }
+    else if (k == 1) { int v = (int)d.cyclesIdx + delta; d.cyclesIdx = (uint8_t)(v < 0 ? 0 : v > 5 ? 5 : v); }
     else if (k == 2) { d.relativeMode = (delta > 0) ? 1 : 0; }
     else if (k == 3) { int v = (int)d.legatoPct + delta * 10; d.legatoPct = (uint8_t)(v < 0 ? 0 : v > 100 ? 100 : v); }
     red::draftRebuildPreview();
@@ -1351,7 +2088,7 @@ void red_draft_step_undo(void) {
 void red_draft_live_record(int8_t midi_note, uint8_t vel, float duration_cycles) {
     red::DraftEditor &d = g_eng.draft;
     if (d.mode != 2 || d.rawCount >= RED_MAX_RAW_EVENTS) return;
-    float cyc = red::kCycleLens[d.cyclesIdx % 4u];
+    float cyc = red::kCycleLens[d.cyclesIdx % 6u];
     float p = g_eng.phase + (float)(g_eng.cycle % (uint32_t)(cyc >= 1.0f ? cyc : 1.0f));
     while (p >= cyc) p -= cyc;
     red_raw_event_t &ev = d.rawEvents[d.rawCount++];
@@ -1399,56 +2136,69 @@ uint32_t red_draft_get_grid(uint8_t *out_types, int8_t *out_vals, uint32_t max_s
     return gsz;
 }
 
-/* ---- Compact Variable-Length Flash Persistence (v3, 8 tracks x 4 scenes <= 3840 B) ---- */
-static const uint32_t kPersistMagicV3 = 0x33444552u; /* "RED3" */
+/* ---- Compact Dual-Object Flash Persistence (v5: 8 tracks x 8 scenes A..H across OBJ_PROJ + OBJ_BANKB) ---- */
+static const uint32_t kPersistMagicV5 = 0x35444552u; /* "RED5" */
 
-uint32_t red_state_save(void *dst, uint32_t max_len) {
-    if (!dst || max_len < 128u) return 0u;
+static uint32_t saveStateInternal(uint8_t part, void *dst, uint32_t max_len) {
+    if (!dst || max_len < 64u) return 0u;
     uint8_t *b = (uint8_t *)dst;
     uint32_t p = 0;
     auto put8  = [&](uint8_t v)  { if (p < max_len) b[p++] = v; };
     auto put16 = [&](uint16_t v) { put8((uint8_t)(v & 0xFFu)); put8((uint8_t)(v >> 8)); };
     auto put32 = [&](uint32_t v) { put16((uint16_t)(v & 0xFFFFu)); put16((uint16_t)(v >> 16)); };
 
-    put32(kPersistMagicV3);
-    put16(3u);
-    put16((uint16_t)(g_eng.bpm * 10.0f + 0.5f));
-    put8(g_eng.globalRoot);
-    put8(g_eng.globalScale);
-    put8(g_eng.progId);
-    put8(g_eng.activePack);
-    put8(g_eng.lang);
-    put8(g_eng.activeScene);
-    put8(g_eng.songEnabled ? 1u : 0u);
-    put8(g_eng.songBarsIdx);
-    for (uint32_t i = 0; i < RED_SONG_LEN; i++) put8(g_eng.songChain[i]);
+    put32(kPersistMagicV5);
+    put8(5u);
+    put8(part); /* 0 = globals+A..D, 1 = E..H, 2 = full globals+A..H */
 
-    put8(g_eng.fx.dly_mix);
-    put8(g_eng.fx.dly_div);
-    put8((uint8_t)g_eng.fx.dj_filter);
-    put8(g_eng.fx.crush_drive);
-    put8(g_eng.fx.send_mask);
+    if (part == 0u || part == 2u) {
+        put16((uint16_t)(g_eng.bpm * 10.0f + 0.5f));
+        put8(g_eng.globalRoot);
+        put8(g_eng.globalScale);
+        put8(g_eng.progId);
+        put8(g_eng.activePack);
+        put8(g_eng.lang);
+        put8(g_eng.activeScene);
+        put8(g_eng.songEnabled ? 1u : 0u);
+        put8(g_eng.songBarsIdx);
+        for (uint32_t i = 0; i < RED_SONG_LEN; i++) put8(g_eng.songChain[i]);
 
-    put8(g_eng.lfo.rate_idx);
-    put8(g_eng.lfo.wave);
-    put8(g_eng.lfo.depth);
-    put8(g_eng.lfo.target);
+        put8(g_eng.fx.dly_mix);
+        put8(g_eng.fx.dly_div);
+        put8((uint8_t)g_eng.fx.dj_filter);
+        put8(g_eng.fx.crush_drive);
+        put8(g_eng.fx.send_mask);
+        put8(g_eng.fx.rev_mix);
+        put8(g_eng.fx.rev_size);
+        put8(g_eng.fx.chorus);
+        put8(g_eng.fx.punch);
 
-    for (uint32_t t = 0; t < RED_NUM_TRACKS; t++) {
-        const red::TrackRuntime &rt = g_eng.tracks[t];
-        put8((uint8_t)rt.transpose);
-        put8(rt.voice);
-        put8(rt.tone);
-        put8(rt.decay);
-        put8(rt.level);
+        put8(g_eng.lfo.rate_idx);
+        put8(g_eng.lfo.wave);
+        put8(g_eng.lfo.depth);
+        put8(g_eng.lfo.target);
+
+        for (uint32_t t = 0; t < RED_NUM_TRACKS; t++) {
+            const red::TrackRuntime &rt = g_eng.tracks[t];
+            put8((uint8_t)rt.transpose);
+            put8(rt.voice);
+            put8(rt.tone);
+            put8(rt.decay);
+            put8(rt.level);
+            put8(rt.mathMod);
+            put8(rt.mathFold);
+            put8((uint8_t)rt.mathPenv);
+            put8(rt.mathNoise);
+        }
     }
 
-    for (uint32_t s = 0; s < RED_NUM_SCENES; s++) {
+    uint32_t s0 = (part == 1u) ? 4u : 0u;
+    uint32_t s1 = (part == 0u) ? 4u : (uint32_t)RED_NUM_SCENES;
+    for (uint32_t s = s0; s < s1; s++) {
         const red::SceneData &sc = g_eng.scenes[s];
         put8(sc.muteMask);
         for (uint32_t t = 0; t < RED_NUM_TRACKS; t++) {
             put8(sc.cyclesIdx[t]);
-            /* Compact blocks: only serialize non-NONE blocks! */
             uint8_t bmask = 0;
             for (uint32_t k = 0; k < RED_NUM_BLOCKS; k++) {
                 if (sc.blocks[t][k].type != RED_BLK_NONE) bmask |= (uint8_t)(1u << k);
@@ -1477,55 +2227,69 @@ uint32_t red_state_save(void *dst, uint32_t max_len) {
     return p;
 }
 
-int red_state_load(const void *src, uint32_t len) {
-    if (!src || len < 64u) return -1;
+static int loadStateInternal(uint8_t expect_part, const void *src, uint32_t len) {
+    if (!src || len < 16u) return -1;
     const uint8_t *b = (const uint8_t *)src;
     uint32_t p = 0;
     auto get8  = [&]() -> uint8_t  { return (p < len) ? b[p++] : 0u; };
     auto get16 = [&]() -> uint16_t { uint16_t lo = get8(); return (uint16_t)(lo | ((uint16_t)get8() << 8)); };
     auto get32 = [&]() -> uint32_t { uint32_t lo = get16(); return lo | ((uint32_t)get16() << 16); };
 
-    if (get32() != kPersistMagicV3) return -2;
-    if (get16() != 3u) return -3;
+    if (get32() != kPersistMagicV5) return -2;
+    if (get8() != 5u) return -3;
+    uint8_t part = get8();
+    if (expect_part != 0xFFu && part != expect_part) return -4;
 
-    red_engine_set_bpm((float)get16() * 0.1f);
-    uint8_t gr = get8(), gs = get8();
-    red_engine_set_global_scale(gr, gs);
-    red_engine_set_prog(get8());
-    g_eng.activePack   = (uint8_t)(get8() % RED_NUM_PACKS);
-    red_engine_set_lang(get8());
-    g_eng.activeScene  = (uint8_t)(get8() % RED_NUM_SCENES);
-    g_eng.pendingScene = -1;
-    g_eng.songEnabled  = (get8() != 0);
-    g_eng.songBarsIdx  = (uint8_t)(get8() % 4u);
-    for (uint32_t i = 0; i < RED_SONG_LEN; i++) g_eng.songChain[i] = (uint8_t)(get8() % (RED_NUM_SCENES + 1u));
+    if (part == 0u || part == 2u) {
+        red_engine_set_bpm((float)get16() * 0.1f);
+        uint8_t gr = get8(), gs = get8();
+        red_engine_set_global_scale(gr, gs);
+        red_engine_set_prog(get8());
+        g_eng.activePack   = (uint8_t)(get8() % RED_NUM_PACKS);
+        red_engine_set_lang(get8());
+        g_eng.activeScene  = (uint8_t)(get8() % RED_NUM_SCENES);
+        g_eng.pendingScene = -1;
+        g_eng.songEnabled  = (get8() != 0);
+        g_eng.songBarsIdx  = (uint8_t)(get8() % 5u);
+        for (uint32_t i = 0; i < RED_SONG_LEN; i++) g_eng.songChain[i] = (uint8_t)(get8() % (RED_NUM_SCENES + 1u));
 
-    g_eng.fx.dly_mix     = get8();
-    g_eng.fx.dly_div     = (uint8_t)(get8() % 4u);
-    g_eng.fx.dj_filter   = (int8_t)get8();
-    g_eng.fx.crush_drive = get8();
-    g_eng.fx.send_mask   = get8();
+        g_eng.fx.dly_mix     = get8();
+        g_eng.fx.dly_div     = (uint8_t)(get8() % 8u);
+        g_eng.fx.dj_filter   = (int8_t)get8();
+        g_eng.fx.crush_drive = get8();
+        g_eng.fx.send_mask   = get8();
+        g_eng.fx.rev_mix     = get8();
+        g_eng.fx.rev_size    = get8();
+        g_eng.fx.chorus      = get8();
+        g_eng.fx.punch       = get8();
 
-    g_eng.lfo.rate_idx   = (uint8_t)(get8() % 5u);
-    g_eng.lfo.wave       = (uint8_t)(get8() % RED_LFO_WAVE_COUNT);
-    g_eng.lfo.depth      = get8();
-    g_eng.lfo.target     = (uint8_t)(get8() % RED_LFO_TGT_COUNT);
+        g_eng.lfo.rate_idx   = (uint8_t)(get8() % 8u);
+        g_eng.lfo.wave       = (uint8_t)(get8() % RED_LFO_WAVE_COUNT);
+        g_eng.lfo.depth      = get8();
+        g_eng.lfo.target     = (uint8_t)(get8() % RED_LFO_TGT_COUNT);
 
-    for (uint32_t t = 0; t < RED_NUM_TRACKS; t++) {
-        red::TrackRuntime &rt = g_eng.tracks[t];
-        rt.transpose  = (int8_t)get8();
-        rt.voice      = (uint8_t)(get8() % RED_NUM_VOICES);
-        rt.tone       = get8();
-        rt.decay      = get8();
-        rt.level      = get8();
-        rt.hasPending = false;
+        for (uint32_t t = 0; t < RED_NUM_TRACKS; t++) {
+            red::TrackRuntime &rt = g_eng.tracks[t];
+            rt.transpose  = (int8_t)get8();
+            rt.voice      = (uint8_t)(get8() % RED_NUM_VOICES);
+            rt.tone       = get8();
+            rt.decay      = get8();
+            rt.level      = get8();
+            rt.mathMod    = get8();
+            rt.mathFold   = get8();
+            rt.mathPenv   = (int8_t)get8();
+            rt.mathNoise  = get8();
+            rt.hasPending = false;
+        }
     }
 
-    for (uint32_t s = 0; s < RED_NUM_SCENES; s++) {
+    uint32_t s0 = (part == 1u) ? 4u : 0u;
+    uint32_t s1 = (part == 0u) ? 4u : (uint32_t)RED_NUM_SCENES;
+    for (uint32_t s = s0; s < s1; s++) {
         red::SceneData &sc = g_eng.scenes[s];
         sc.muteMask = get8();
         for (uint32_t t = 0; t < RED_NUM_TRACKS; t++) {
-            sc.cyclesIdx[t] = (uint8_t)(get8() % 4u);
+            sc.cyclesIdx[t] = (uint8_t)(get8() % 6u);
             uint8_t bmask = get8();
             for (uint32_t k = 0; k < RED_NUM_BLOCKS; k++) {
                 if (bmask & (1u << k)) {
@@ -1562,6 +2326,19 @@ int red_state_load(const void *src, uint32_t len) {
     return 0;
 }
 
+uint32_t red_state_save_part(uint8_t part, void *dst, uint32_t max_len) {
+    return saveStateInternal((part == 0u) ? 0u : 1u, dst, max_len);
+}
+int red_state_load_part(uint8_t part, const void *src, uint32_t len) {
+    return loadStateInternal((part == 0u) ? 0u : 1u, src, len);
+}
+uint32_t red_state_save(void *dst, uint32_t max_len) {
+    return saveStateInternal(2u, dst, max_len);
+}
+int red_state_load(const void *src, uint32_t len) {
+    return loadStateInternal(0xFFu, src, len);
+}
+
 uint32_t red_state_hash(void) {
     uint32_t h = 2166136261u;
     auto mix = [&](uint32_t v) { h = (h ^ v) * 16777619u; };
@@ -1570,11 +2347,13 @@ uint32_t red_state_hash(void) {
     mix(g_eng.activeScene | ((uint32_t)(g_eng.songEnabled ? 1u : 0u) << 4) | ((uint32_t)g_eng.songBarsIdx << 8));
     for (uint32_t i = 0; i < RED_SONG_LEN; i++) mix(g_eng.songChain[i]);
     mix(g_eng.fx.dly_mix | ((uint32_t)g_eng.fx.dly_div << 8) | ((uint32_t)(uint8_t)g_eng.fx.dj_filter << 16) | ((uint32_t)g_eng.fx.crush_drive << 24));
+    mix(g_eng.fx.rev_mix | ((uint32_t)g_eng.fx.rev_size << 8) | ((uint32_t)g_eng.fx.chorus << 16) | ((uint32_t)g_eng.fx.punch << 24));
     mix(g_eng.fx.send_mask | ((uint32_t)g_eng.lfo.rate_idx << 8) | ((uint32_t)g_eng.lfo.wave << 12) | ((uint32_t)g_eng.lfo.depth << 16) | ((uint32_t)g_eng.lfo.target << 24));
     for (uint32_t t = 0; t < RED_NUM_TRACKS; t++) {
         const red::TrackRuntime &rt = g_eng.tracks[t];
         mix((uint32_t)(uint8_t)rt.transpose | ((uint32_t)rt.voice << 8) | ((uint32_t)rt.tone << 12) | ((uint32_t)rt.decay << 20));
-        mix(rt.level);
+        mix(rt.level | ((uint32_t)rt.mathMod << 8) | ((uint32_t)rt.mathFold << 16) | ((uint32_t)(uint8_t)rt.mathPenv << 24));
+        mix(rt.mathNoise);
     }
     for (uint32_t s = 0; s < RED_NUM_SCENES; s++) {
         const red::SceneData &sc = g_eng.scenes[s];

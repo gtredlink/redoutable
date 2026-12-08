@@ -4,9 +4,9 @@
 #include <stdint.h>
 
 #define RED_NUM_TRACKS      8u   /* Bank 1: T1..T4, Bank 2: T5..T8 */
-#define RED_NUM_BLOCKS      3u
-#define RED_NUM_SCENES      4u   /* Scenes A, B, C, D */
-#define RED_SONG_LEN        8u   /* 8-step Song Arranger chain */
+#define RED_NUM_BLOCKS      6u   /* Chain up to 6 Strudel functions per track (B1..B6)! */
+#define RED_NUM_SCENES      8u   /* 8 Independent Scenes A..H (each with own mutes, patterns & blocks) */
+#define RED_SONG_LEN        16u  /* 16-step Song Arranger chain */
 #define RED_MAX_TREE_NODES  64u
 #define RED_MAX_RAW_EVENTS  64u
 #define RED_MAX_GRID_SLOTS  64u
@@ -29,7 +29,11 @@ typedef enum {
     RED_BLK_SCALE   = 2,     /* K1:Scale, K2:Root, K3:Transp, K4:Oct */
     RED_BLK_EVERY   = 3,     /* K1:EveryN, K2:Action, K3:Param, K4:Offset */
     RED_BLK_DEGRADE = 4,     /* K1:Speed, K2:Rev, K3:DropProb, K4:Swing */
-    RED_BLK_COUNT   = 5
+    RED_BLK_JUX     = 5,     /* K1:Act(OCT+/5TH/REV..), K2:Vel, K3:Off, K4:Prob */
+    RED_BLK_PLY     = 6,     /* K1:Rep(2..6x), K2:Decay, K3:Ramp, K4:Prob */
+    RED_BLK_CHORD   = 7,     /* K1:Voic(5TH/TRI/7TH..), K2:Inv, K3:Strum, K4:Vel */
+    RED_BLK_ITER    = 8,     /* K1:Mode(ITER/PAL/SHF/MIR), K2:Step, K3:Acc, K4:Hum */
+    RED_BLK_COUNT   = 9
 } red_block_type_t;
 
 typedef enum {
@@ -67,6 +71,8 @@ typedef enum {
     RED_LFO_TGT_TONE,
     RED_LFO_TGT_DLY,
     RED_LFO_TGT_PAN,
+    RED_LFO_TGT_REV,
+    RED_LFO_TGT_CHOR,
     RED_LFO_TGT_COUNT
 } red_lfo_target_t;
 

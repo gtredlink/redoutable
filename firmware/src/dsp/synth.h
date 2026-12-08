@@ -13,6 +13,7 @@ extern "C" {
 void red_synth_init(void);
 void red_synth_trigger(uint8_t track, int8_t pitch, uint8_t velocity, float gate_sec);
 void red_synth_set_track(uint8_t track, uint8_t voice, uint8_t tone, uint8_t decay, uint8_t level);
+void red_synth_set_track_math(uint8_t track, uint8_t mod, uint8_t fold, int8_t penv, uint8_t noise);
 void red_synth_set_fx(const red_fx_cfg_t *fx, float bpm);
 void red_synth_set_lfo(uint8_t target, float lfo_val);
 void red_synth_panic(void);

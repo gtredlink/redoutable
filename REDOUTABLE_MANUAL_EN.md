@@ -1,75 +1,90 @@
-# User Manual — REDOUTABLE (`v0.1.0`)
+# REDOUTABLE (`v0.2.0`) — Complete User Manual (EN)
 
-**REDOUTABLE** turns the **M-VAVE FM-1** into a standalone *live-coding by blocks* groovebox (and 4-channel USB/TRS MIDI sequencer) where **all 14 physical buttons map directly to their printed labels**.
+**REDOUTABLE** is a standalone **"Live-Coding by Blocks" & Mathematical Synthesis** custom firmware for the **M-VAVE FM-1**, inspired by **Strudel / TidalCycles**, **Sonic Pi**, **FoxDot**, **MusicLab**, and **Loopmaster** — completely playable on the hardware with no computer keyboard.
 
 ---
 
-## 1. All 14 FM-1 Buttons at a Glance
+## 1. Multi-Page Navigation & 14-Button Ergonomics
 
-| Button | View / Function |
+Every top-level button opens its view; **pressing it again** cycles through its numbered pages (`1/2`, `2/2` or `1/3`, `2/3`, `3/3`). Every confirmed action pops an informative **toast notification** in the header.
+
+| Button | Role (1-Click / Multi-Page / Shift) |
 | :--- | :--- |
-| **`HOME`** | **Global Live Code Terminal**: shows live Strudel/Sonic Pi code across all 4 tracks + quick knobs (`PACK`, `SCEN`, `FILT`, `DLY`) |
-| **`SEQ`** | **4 Scenes (`A–D`) & Song Arranger**: launch/copy scenes or chain up to 8 sections (`1/2/4/8` bars each) |
-| **`EDIT`** | **Track Pipeline `[SRC > B1 > B2 > B3]`** + **Live Autocomplete Snippets** on `PRESET` · **2nd press `EDIT`** = **Piano -> Code Step-Capture** |
-| **`REC`** | **Piano -> Code Live-Capture** (loop recording + MusicLab timeline + live bottom-up compression) |
-| **`ENV`** | **32 Synth Voices & Drum Kits** (8 per track) + `Tone`, `Decay`, `Level` |
-| **`FX`** | **Cycle-Synced Stereo Ping-Pong Delay**, **Master DJ Filter (LP/HP)**, **Crush/Drive** & per-track Sends (keys `1–4`) |
-| **`LFO`** | **Cyclic LFO Modulator** (`1/4c..4c`, `SIN/TRI/SQR/S&H`, targets `FILT/TONE/DLY/PAN`) with live waveform display |
-| **`ARP`** | **Instant Pattern / Arp Generator** (`UP`, `DOWN`, `UPDN`, `RND`, `BASS`, `CHRD`, `BRK`, `EUCL`) + `SAVE` hot-swap |
-| **`GLO`** | **FoxDot Global Scale**, **6 Auto Chord Progressions**, **EN/FR Language**, CPU/RAM telemetry & Flash Save |
-| **`SEL`** | **Hold + WHITE `1–8`**: **Mute / Unmute `T1–T8`** (Shift!) · **Short press**: `EDIT` or `~` Rest in Step-Capture · **Long press (≥ 0.45 s)**: **Context-Aware ROM Help (EN/FR)** |
-| **`SAVE`** | In `DRAFT` / `ARP`: commit with **quantized hot-swap at next cycle** · Elsewhere: **save all 4 Scenes + Song + FX to Flash** |
-| **`PLAY`** | Start / Stop continuous cycle clock from any view |
-| **`OCT-` / `OCT+`** | **Hybrid mode**: **`◄ / ►`** in `EDIT` (slots `SRC↔B1↔B2↔B3`), `SEQ` (Song steps `1..8`), and `Help` (pages `1..8`) · **Octave (`-2..+2`)** for live keyboard (`B9–16`) and `DRAFT` (`SEL + OCT-/+` for octave inside `EDIT`/`SEQ`) · **Hold both 5 s** = `UBOOT` |
+| **`HOME`** | **Global Live Code Terminal** (8 tracks `T1..T8`, 24 Packs across 6 Categories, quick FX) |
+| **`SEQ`** | **8 Scenes (`A–H`) & 16-Step Song Arranger** for complete track arrangement (each scene stores its own mutes, patterns & blocks) |
+| **`EDIT`** | **Cycles 3 pages**: **`1/3 Blocks`** (`[SRC > B1..B6]` + `ALGO` 24 recipes) → **`2/3 Notes`** (in-place step editor on preset `SRC`) → **`3/3 Piano -> Code`** (27 keys) |
+| **`REC`** | **Live Loop Capture** (`Piano -> Code` directly over the running cycle) |
+| **`ENV`** | **Cycles 2 pages**: **`1/2 Voices & Math`** (32 Classic + **32 Math Formulas** via `SEL` Shift) ↔ **`2/2 Math Sculpt`** (`MOD / FOLD / P-ENV / NOISE`, saved in Flash) |
+| **`FX`** | **Cycles 2 pages**: **`1/2 Delay & DJ Filter`** (Ping-Pong, LP/HP, Crush) ↔ **`2/2 Reverb & Chorus`** (Stereo Reverb, Size, BBD Chorus, Punch) |
+| **`LFO`** | **Cyclic LFO Modulator** (`1/8c..8c`, 8 rates, 4 waveforms, **6 targets**: `FILT/TONE/DLY/PAN/REV/CHOR`) |
+| **`ARP`** | **Instant Pattern Generator** (8 styles, density `1..16`, `1..3` oct, **64 seeds**) + **`TOP 10` (`TEST`)** before committing with `SAVE` |
+| **`GLO`** | **Short press**: **`1/2 Tempo/Scale/Chords`** (`K1 BPM`, `K2 Root`, `K3 Scale`, `K4 Prog`) ↔ **`2/2 System/Lang/Flash`** · **Long press (≥ 0.45 s)**: **Bilingual ROM Help (8 cards)** |
+| **`SEL`** | **Pure `SHIFT` key**: `SEL + B1–8` Mute · `SEL + PRESET/ALGO` Categories & Math Bank · `SEL + OCT-/+` Octave · `SEL + T11` Clear Block |
+| **`SAVE`** | In `DRAFT` / `ARP`: **quantized hot-swap at next cycle** · Elsewhere: **dual-slot Flash `v5` save** (8 tracks × 8 Scenes `A–H` × 6 blocks + Math Sculpt + FX) |
+| **`PLAY`** | Start / Stop the continuous cycle clock from any view |
+| **`OCT-` / `OCT+`** | **Hybrid mode**: **`◄ / ►`** in `EDIT 1/3` (slots `SRC..B6`), `EDIT 2/3` (steps `1..8`), `SEQ` (Song steps `1..16`), and `Help` · **Octave (`-2..+2`)** for live keyboard (`B9–16`) and `DRAFT` · **Hold both 5 s** = `UBOOT` |
 
-> **Global Encoders**: **`SELECT`** switches active track (`T1..T8`) everywhere · **`ALGO`** adjusts **BPM (`40..240`)** everywhere · **`PRESET`** scrolls **Autocomplete Snippets** (`EDIT`), **Genre Packs** (`HOME`), **Voices** (`ENV`), or **Arp Styles** (`ARP`).
+> **Encoders**: **`SELECT`** = Track `T1..T8` everywhere · **`ALGO`** = **24 Strudel Functions** in `EDIT 1/3` (`SEL + ALGO` = 6 categories) or **Pack Categories** on `HOME` (`SEL + ALGO` = quick BPM) · **`PRESET`** = **24 Packs** on `HOME` (`SEL + PRESET` = 6 categories), **Voices/Math** on `ENV`, **Styles** on `ARP`.
+
+### Physical FM-1 Keyboard Mapping (Zero-Flicker LEDs)
+- **Bottom WHITE `1–8` (left)**: Select Track `T1–T8` (`ENV 1/2`: pick Voice `1–8`; **`SEL + B1–8`**: **Mute / Unmute `T1–T8`** with live Mute LEDs!).
+- **Bottom WHITE `9–16` (right)**: **Play the active track live** in the global FoxDot scale (and in `EDIT 2/3`: write notes directly into the active step!).
+- **Top BLACK `1–8`**: **Scenes `A–H`** (`HOME`/`SEQ` — **`SEL + TOP 1–8`** in `SEQ` copies active scene to `A–H`), Slots `SRC..B6` (`EDIT 1/3`), Steps `1–8` (`EDIT 2/3`), FX Sends `T1–T8` (`FX`).
+- **BLACK `9`**: **Bank Shift `T1–4 ↔ T5–8`** (`SEL + T9` = Next Scene) · **BLACK `10`**: **`TEST` (1–2 cycle solo audition even when stopped!)** · **BLACK `11`**: Toggle `SONG` (`SEL + T11` in `EDIT 1/3` = Clear Block).
 
 ---
 
-## 2. `HOME` — Global Live Code & 8 Full-Track Genre Packs
+## 2. `HOME` — Global Live Code & 24 Categorized Packs
 
 ![Global Live Code](docs/screens/main.png)
 
-- Displays the live Strudel/Sonic Pi code running on all 4 tracks (`bas(...)`, `plk(...)`, `led(...)`, `drm(...)`) with live playhead highlight and global FX/Harmony chain (`fx: i-VI-III-VII .dly(3/16)`).
-- **`K1` (`PACK`)** or **`PRESET`** loads any of the **8 full-track genre packs** (`CYBER`, `ACID`, `LOFI`, `DUB`, `CHIP`, `AFRO`, `AMBI`, `DNB`), updating BPM, scale, progression, 4 synth voices, FX, LFO, and 4 cohesive scenes (`A–D`).
-- **Clean Blank Boot (`INIT`)**: boots after the **REDOUTABLE submarine splashscreen** onto a silent blank canvas (`~`, no pre-applied blocks), ready to write from scratch or load any of the 8 genre packs via `K1 PACK` / `PRESET`.
-- **8 Independent Tracks (`T1..T8`, MIDI Ch 1–8)**: Bank 1 (`T1 BAS`, `T2 PLK`, `T3 LED`, `T4 DRM`) + Bank 2 (`T5 SUB`, `T6 PAD`, `T7 SYN`, `T8 PRC`).
-- **Juxtaposed Physical White/Black Keyboard Layout (`HOME` / `SEQ` / `EDIT` / `FX`)**:
-  - **Bottom WHITE `1–8` (left)**: direct Track select `T1–T8` (auto-switches Bank `1–4` ↔ `5–8`).
-  - **`SEL` + WHITE `1–8`**: **Mute / Unmute `T1–T8`** on the exact same keys (with live Mute LEDs shown while holding `SEL`!).
-  - **Bottom WHITE `9–16` (right)**: **play the active track live** in the global FoxDot scale!
-  - **Top BLACK `1–4`**: Scenes `A–D` (`HOME`/`SEQ`) or Slots `SRC/B1/B2/B3` (`EDIT`) · **BLACK `5–8`**: Copy Scene (`SEQ`) or Delay Sends `T5–T8` (`FX`) · **BLACK `9`**: **Bank Shift `T1-4 ↔ T5-8`** · **BLACK `10`**: Audition · **BLACK `11`**: Toggle `SONG`.
+- **Clean Blank Boot (`INIT`)**: boots silent after the **SNLE submarine splashscreen**, zero pre-applied blocks.
+- **6 Big Categories (`SEL + PRESET` or `ALGO`) × 4 Packs (`PRESET` or `K1`) = 24 Full-Track 8-Track Packs**:
+  - **`CLUB`**: `CYBER`, `ACID`, `TECHNO`, `HOUSE` · **`CHILL`**: `LOFI`, `AMBI`, `CHILL`, `DRONE`
+  - **`BASS`**: `DUB`, `DNB`, `TRAP`, `GARAGE` · **`RETRO`**: `CHIP`, `SYNTHW`, `ELECTR`, `DISCO`
+  - **`WORLD`**: `AFRO`, `ORIENT`, `LATIN`, `ZEN` · **`IDM`**: `IDM`, `GLITCH`, `MINIML`, `CINEMA`
 
 ---
 
-## 3. `SEQ` — Complete Song Arrangement (4 Scenes + 8-Step Chain)
+## 3. `EDIT` (`1/3`, `2/3`, `3/3`) — 6 Strudel Blocks, Step Note Editor & Piano -> Code
 
-![Scenes & Song](docs/screens/seq-song.png)
+![6 Strudel Blocks 1/3](docs/screens/edit-blocks.png) ![Step Note Editor 2/3](docs/screens/edit-notes.png) ![Piano -> Code 3/3](docs/screens/draft-piano.png)
 
-- **4 Scenes (`A` Intro, `B` Groove, `C` Break, `D` Drop)** each hold independent patterns, blocks, and mutes.
-- **Top BLACK keys `1–4`**: quantized Scene launch (switches cleanly on next cycle boundary). **Top BLACK keys `5–8`**: copy active Scene into `A–D`. **Bottom WHITE keys `1–8`**: select `T1–T8` (`SEL + B1–8` = Mute). **`OCT-` / `OCT+`**: move cursor left/right across the 8 Song steps.
-- **Song Mode (`K1 = SONG`)**: plays through the 8-step chain (`A B B C D D B A` default), `K2` Bars per scene (`1/2/4/8`), `K3` Edit step (`1..8`), `K4` Scene (`A/B/C/D/-`).
-
----
-
-## 4. `EDIT` — Block Pipeline & Autocomplete Snippets
-
-![Blocks & Autocomplete](docs/screens/edit-blocks.png)
-
-- Navigate **`[SRC] ↔ [B1] ↔ [B2] ↔ [B3]`** with **`OCT-` / `OCT+`** (or Top Black `1–4` / `SEL`) and turn **`PRESET`** to browse **13 live-coding autocomplete recipes** (`.euc(5,8)`, `.euc(3,8)`, `.euc(7,12)`, `.ev(4,rev)`, `.ev(4,f2)`, `.ev(2,oct)`, `.fast(2)`, `.slow(2)`, `.deg(30%)`, `.scl(PMIN)`, ...) with instant audition and descriptions, then fine-tune with **`K1–K4`**.
-- Press **`EDIT` a second time** (or **`REC`** for Live-Capture) to enter the **Piano -> Code Draft Editor** with MusicLab visual timeline and live compression (`SAVE` hot-swaps on next cycle).
-
-![Piano -> Code](docs/screens/draft-piano.png)
+- **`EDIT 1/3` — 6-Block Pipeline (`[SRC] > [B1..B6]`)**:
+  - **8 Strudel/TidalCycles Block Types (expanded ranges)**: **`EUC`** (`0..32` pulses/steps), **`SCALE`** (`-24..+24` transp, `-3..+3` oct), **`EVERY`** (`1..16` cyc, 10 actions `REV/F2/F3/F4/SLW/O+/O-/MUT/PAL/ITR`), **`DEGRADE`** (11 speeds `0.25x..8x`, rev, drop, swing), **`JUX / OFF`** (10 parallel actions & 9 canon offsets `0..1/2`), **`PLY / STUT`** (`2x..16x` ratchets & decaying stutters with `-7..+7` pitch ramp), **`CHORD`** (9 voicings `5TH/TRI/7TH/9TH/11TH/SUS2/SUS4/OCT2/DROP` + inversions `0..3` + 7 strums), and **`ITER / PALIN`** (5 modes `ITER/PALN/SHUF/MIRR/BACK`, `2..16` steps, accent & humanize).
+  - Turn **`ALGO`** for **24 ready-made recipes**, **`SEL + ALGO`** to jump the **6 categories** (`RHYTHM`, `TIME`, `HARMONY`, `JUX/OFF`, `GLITCH`, `EVOLVE`).
+  - **Auto-seed on empty tracks**: applying a function on a blank `~` track seeds a starter motif automatically (`AUTO+`).
+  - **`TEST` key (`TOP 10`)**: auditions the active track + pipeline solo for 1–2 cycles **even when `PLAY` is stopped**!
+- **`EDIT 2/3` — Step-by-Step Note Editor**: edits the active track's existing `SRC` notes (`OCT-/+` / `K1` step cursor, `K2` note + audition, `K3` `NOTE / ~ / _`, `K4` velocity, `B9–16` write notes).
+- **`EDIT 3/3` / `REC` — Piano -> Code**: 27-key step or live loop capture with AST compression (`SAVE` hot-swaps on next cycle).
 
 ---
 
-## 5. `ENV` (32 Voices), `FX`, `LFO`, `ARP` & `GLO`
+## 4. `ENV` (`1/2`, `2/2`) — 64 Voices & Mathematical Formula Lab
 
-![32 Voices](docs/screens/env-voices.png) ![FX Delay](docs/screens/fx-delay.png) ![LFO](docs/screens/lfo.png) ![ARP](docs/screens/arp-gen.png)
+![64 Voices 1/2](docs/screens/env-voices.png) ![Math Sculpt 2/2](docs/screens/env-math.png)
 
-- **`ENV`**: 8 synth/drum engines per track family (white keys `1–8` pick voice, white `9–16` audition scale, black `1–8` pick track `T1–T8`) + `K2 Tone`, `K3 Decay`, `K4 Level`.
-- **`FX`**: Cycle-synced stereo ping-pong delay (`K1 Mix`, `K2 Div 1/8..1/3`), `K3 Master DJ Filter` (`LP <-> HP`), `K4 Crush/Drive`, top black keys `1–8` toggle Delay Sends for all 8 tracks `T1–T8`.
-- **`LFO`**: Cyclic modulation (`K1 Rate 1/4c..4c`, `K2 Wave`, `K3 Depth`, `K4 Target FILT/TONE/DLY/PAN`).
-- **`ARP`**: Instant pattern generator (`K1 Style`, `K2 Density`, `K3 Range`, `K4 Seed`) + `SAVE` hot-swap.
-- **`GLO`**: `K1 Root`, `K2 FoxDot Global Scale`, `K3 Auto Chord Progression (6 choices)`, `K4 EN/FR Language`.
-- **Context-Aware ROM Help (`Hold SEL`)**: 8 bilingual EN/FR cards in XIP (`0 B` RAM).
+- **`ENV 1/2`**: **Bank 1 (`1..8`)** = 32 Classic Synth & Drum engines; **`SEL` Shift → Bank 2 (`9..16`)** = **32 Pure Mathematical Formulas** (`WaveF`, `Phase`, `Karpl`, `RingM`, `AddHv`, `SyncS`, `Formt`, `ByteB` + `FMDrM`, `Modal`, `Glitc`, `ZapDr`, `Sub8M`, `Metal`, `WoodM`, `Noise`).
+- **`ENV 2/2` (`MATH SCULPT`)**: live formula equation + 4 sculptable per-track parameters (`K1 MOD`, `K2 FOLD`, `K3 P-ENV`, `K4 NOISE/SUB`) saved in Flash `v5`.
+
+---
+
+## 5. `FX` (`1/2`, `2/2`), `LFO`, `SEQ`, `ARP` & `GLO` (`1/2`, `2/2`)
+
+![FX Delay 1/2](docs/screens/fx-delay.png) ![FX Reverb 2/2](docs/screens/fx-reverb.png) ![LFO](docs/screens/lfo.png) ![GLO Tempo 1/2](docs/screens/global.png)
+
+- **`FX 1/2`**: Stereo Ping-Pong Delay (`DLY`, `TIME 1/16..1/2`, 8 divisions), `DJ Filter`, `Crush/Drive` + `TOP 1–8` Sends.
+- **`FX 2/2`**: **Stereo Schroeder Reverb** (`REV`, `SIZE`), **Stereo BBD Chorus** (`CHOR`), **Analog Punch** (`PNCH`).
+- **`LFO`**: `1/8c..8c` (8 rates), `SIN/TRI/SQR/S&H`, 6 targets (`FILT/TONE/DLY/PAN/REV/CHOR`).
+- **`SEQ`**: **8 Scenes `A–H`** (`TOP 1–8` launch, **`SEL + TOP 1–8`** copy) + **16-step Song** (`1..16` bars per step, `OCT-/+` scrolls `1–8 / 9–16`). Each scene remembers its own per-track mutes, patterns & blocks!
+- **`GLO 1/2`**: **`K1 BPM (40..240)`**, `K2 Root`, `K3 Scale`, `K4 Auto Chord Prog`. **`GLO 2/2`**: `K1 Lang`, `K2 BPM`, `K3 Bank`, `K4 Panic` + telemetry. **`Hold GLO`**: 8-card ROM Help.
+
+---
+
+## 6. Practical Use Cases
+
+1. **Zero-to-Groove (`INIT`)**: Pick `T4` (`B4`) → `EDIT` → turn `ALGO` to `.euc(5,8)` (auto-seeds `x - o *`) → `OCT+` (`B2`) → `SEL + ALGO` → `GLITCH` → `.ply(3)` → hit **`TOP 10` (`TEST`)** to hear solo → switch to `T1` → `ARP` (`BASS`) → `SAVE` → `PLAY`!
+2. **Edit Preset Melodies Note-by-Note**: Load **`RETRO / SYNTHW`** (`SEL + PRESET`) → pick `T3` → press `EDIT` twice (`2/3 Notes`) → move with `OCT-/+`, tweak `K2 NOTE` or play `B9–16` to rewrite steps live!
+3. **Design & Save a Custom Math Synth**: Open `ENV 1/2` → `SEL + B1` (`WaveF`) or `SEL + B7` (`Formt`) → press `ENV` (`2/2 Sculpt`) → shape `MOD / FOLD / PENV / NOIS` → open `FX 2/2` and raise `REV` & `CHOR` → press **`SAVE`**!
+4. **Arrange a Complete Song**: Open `SEQ`, trigger all 8 Scenes `A–H` (`TOP 1–8`), copy variations (`SEL + TOP 1–8`), enable `K1 = SONG` (`TOP 11`), set `K2 BARS` (`1..16`), and edit the 16-step chain with `OCT-/+` + `K4`.
+5. **External MIDI Live-Coding Brain**: Connect USB (`REDOUTABLE FM-1`) or TRS MIDI Out — all 8 tracks output MIDI Ch 1–8 with `.jux()`, `.chd()`, `.ply()`, `.euc()`, and `.iter()` live!

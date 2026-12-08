@@ -14,19 +14,24 @@ FWSC = ROOT / "web-sim" / "redoutable-current.fwsc"
 OUT  = ROOT / "docs" / "screens"
 WORK = ROOT / "work"
 
+# Note: fm1-emu holds single-timestamp button presses ~100 ms, and splashscreen skips at >200 ms.
+# Space consecutive button presses by >= 180 ms starting at 440 ms after 260:HOME!
 SCENES = [
     ("splash.png",       "", 450, 500),
-    ("init-blank.png",   "260:HOME", 440, 480),
-    ("main.png",         "260:HOME,320:enc2:+1,380:PLAY", 640, 680),
-    ("seq-song.png",     "260:HOME,320:enc2:+1,380:PLAY,440:SEQ", 620, 660),
-    ("edit-blocks.png",  "260:HOME,320:enc2:+1,380:PLAY,440:EDIT,500:enc6:+1", 660, 700),
-    ("draft-piano.png",  "260:HOME,310:EDIT,360:EDIT,400:n7,440:ENV,480:n10,520:ENV,560:n14,600:n15", 680, 720),
-    ("env-voices.png",   "260:HOME,320:ENV", 460, 500),
-    ("fx-delay.png",     "260:HOME,320:enc2:+1,380:FX", 500, 540),
-    ("lfo.png",          "260:HOME,320:PLAY,380:LFO,440:enc4:+8", 600, 640),
-    ("arp-gen.png",      "260:HOME,320:ARP,380:enc2:+2", 520, 560),
-    ("global.png",       "260:HOME,320:GLO", 460, 500),
-    ("help-fr.png",      "260:HOME,310-860:SCL", 920, 960),
+    ("init-blank.png",   "260:HOME", 460, 500),
+    ("main.png",         "260:HOME,440:enc2:+1,520:PLAY", 760, 800),
+    ("seq-song.png",     "260:HOME,440:enc2:+1,520:PLAY,640:SEQ", 820, 860),
+    ("edit-blocks.png",  "260:HOME,440:enc2:+1,520:PLAY,640:EDIT,820:enc1:+1", 960, 1000),
+    ("edit-notes.png",   "260:HOME,440:enc2:+1,520:EDIT,720:EDIT", 900, 940),
+    ("draft-piano.png",  "260:HOME,440:EDIT,640:EDIT,840:EDIT,1040:n7,1140:ENV,1240:n10,1340:n14", 1500, 1540),
+    ("env-voices.png",   "260:HOME,440:ENV", 620, 660),
+    ("env-math.png",     "260:HOME,440:ENV,640-760:SCL,680:n0,880:ENV", 1040, 1080),
+    ("fx-delay.png",     "260:HOME,440:enc2:+1,540:FX", 720, 760),
+    ("fx-reverb.png",    "260:HOME,440:enc2:+6,540:FX,740:FX", 920, 960),
+    ("lfo.png",          "260:HOME,440:PLAY,560:LFO,720:enc4:+8", 880, 920),
+    ("arp-gen.png",      "260:HOME,440:ARP,640:enc2:+2", 800, 840),
+    ("global.png",       "260:HOME,440-490:GLO", 660, 700),
+    ("help-fr.png",      "260:HOME,440-1000:GLO", 1040, 1080),
 ]
 
 
@@ -38,7 +43,10 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     WORK.mkdir(parents=True, exist_ok=True)
 
+    only = set(sys.argv[1:])
     for fname, keys, snap_ms, total_ms in SCENES:
+        if only and fname not in only:
+            continue
         bmp = WORK / f"lcd_{snap_ms}.bmp"
         if bmp.exists():
             bmp.unlink()

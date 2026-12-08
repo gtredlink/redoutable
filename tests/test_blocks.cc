@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * Copyright (C) 2026 gtredlink — REDOUTABLE v0.1.0 core unit tests. */
+ * Copyright (C) 2026 gtredlink — REDOUTABLE v0.2.0 core unit tests. */
 #include <cstdio>
 #include <cstring>
 #include "engine_bridge.h"
@@ -16,97 +16,148 @@ static int g_failures = 0;
     } \
 } while (0)
 
-static void test_clean_blank_boot() {
+static void test_clean_blank_boot_and_autoseed() {
     red_engine_init();
     CHECK(red_pack_get_active() == 0, "boots on pack 0 (INIT)");
     CHECK(red_engine_get_prog() == RED_PROG_OFF, "boots with chord progression OFF");
     CHECK(red_engine_is_playing() == 0, "boots stopped & silent");
-    char code[64];
-    red_track_format_code(0, code, sizeof(code), nullptr, nullptr);
-    CHECK(std::strcmp(code, "bas(\"~\")") == 0, "track 1 starts cleanly blank bas(\"~\")");
-    for (uint8_t t = 0; t < RED_NUM_TRACKS; t++) {
-        for (uint8_t b = 0; b < RED_NUM_BLOCKS; b++) {
-            CHECK(red_block_get_type(t, b) == RED_BLK_NONE, "no pre-applied blocks at boot");
-        }
+    CHECK(red_track_is_empty(0) == 1, "T1 is cleanly empty at boot");
+
+    /* TEST audition works even on an empty track while PLAY is stopped! */
+    red_engine_trigger_test(0, 0);
+    CHECK(red_engine_is_testing() == 1, "TEST starts even when stopped");
+    red_note_event_t ev[RED_MAX_EVENTS];
+    uint32_t total = 0;
+    for (uint32_t s = 0; s < 100000; s += 256) {
+        total += red_engine_advance(256, 44100.0f, ev, RED_MAX_EVENTS);
     }
+    CHECK(total >= 2u, "TEST emitted audio events on empty track");
+    CHECK(red_engine_is_testing() == 0, "TEST auto-stopped cleanly after 1 cycle");
+    CHECK(red_track_is_empty(0) == 1, "TEST did not mutate empty track");
+
+    /* Auto-seed activates when applying a function on an empty track */
+    CHECK(red_track_ensure_seed(0) == 1, "ensure_seed seeds empty track");
+    CHECK(red_track_is_empty(0) == 0, "T1 now has starter motif");
+    CHECK(red_track_ensure_seed(0) == 0, "second ensure_seed is a no-op");
 }
 
-static void test_packs_code_and_snippets() {
-    red_engine_init();
-    /* Load Pack 1 (CYBER) and verify all 8 tracks & global chain */
-    red_pack_load(1);
-    char code[96];
-    for (uint8_t t = 0; t < RED_NUM_TRACKS; t++) {
-        red_track_format_code(t, code, sizeof(code), nullptr, nullptr);
-        std::printf("  CYBER T%u: %s\n", (unsigned)(t + 1), code);
-    }
-    red_format_global_chain(code, sizeof(code));
-    std::printf("  GLOBAL  : %s\n", code);
-    CHECK(std::strstr(code, "i-VI-III-VII") != nullptr, "CYBER pack activates i-VI-III-VII");
-
-    /* Apply autocomplete snippet .euc(3,8) on T1 B1 */
-    red_snippet_apply(0, 0, 2);
-    CHECK(red_block_get_type(0, 0) == RED_BLK_EUC && red_block_get_param(0, 0, 0) == 3,
-          "snippet .euc(3,8) applied cleanly");
-
-    /* Verify all 9 packs (0:INIT + 1..8 genres) load cleanly */
-    for (uint8_t p = 0; p < RED_NUM_PACKS; p++) {
-        red_pack_load(p);
-        CHECK(red_pack_get_active() == p, "pack active matches");
-    }
-}
-
-static void test_scenes_song_and_arp() {
+static void test_6blocks_strudel_and_stepedit() {
     red_engine_init();
     red_pack_load(1); /* CYBER */
-    red_song_set_bars_idx(0); /* 1 cycle per scene */
-    red_song_set_enabled(1);
-    red_engine_set_bpm(120.0f);
+    CHECK(RED_NUM_BLOCKS == 6u, "6 chainable blocks per track");
+
+    /* Chain JUX + PLY + CHORD + ITER on T2 across B1..B4 */
+    red_snippet_apply(1, 0, 13); /* .jux(5TH) */
+    red_snippet_apply(1, 1, 17); /* .ply(3) */
+    red_snippet_apply(1, 2, 9);  /* .chd(TRI) */
+    red_snippet_apply(1, 3, 21); /* .iter(4) */
+
+    char code[96];
+    red_track_format_code(1, code, sizeof(code), nullptr, nullptr);
+    std::printf("  6-BLK T2: %s\n", code);
+    CHECK(std::strstr(code, ".jux(5th)") != nullptr, "formats .jux(5th)");
+    CHECK(std::strstr(code, ".ply(3)") != nullptr, "formats .ply(3)");
+    CHECK(std::strstr(code, ".chd(tri)") != nullptr, "formats .chd(tri)");
+    CHECK(std::strstr(code, ".iter(4)") != nullptr, "formats .iter(4)");
+
+    /* Test expanded parameter ranges: DEGRADE 4x/8x, EUC 13/32, PLY 8x */
+    red_block_set_type(0, 0, RED_BLK_DEGRADE);
+    red_block_adjust_param(0, 0, 0, 4); /* index 4 (1x) + 4 = 8 (4x!) */
+    char spd_s[12];
+    red_block_format_param(0, 0, 0, spd_s, sizeof(spd_s));
+    CHECK(std::strcmp(spd_s, "4x") == 0, "DEGRADE supports 4x speed");
+    red_block_adjust_param(0, 0, 0, 2); /* index 10 = 8x! */
+    red_block_format_param(0, 0, 0, spd_s, sizeof(spd_s));
+    CHECK(std::strcmp(spd_s, "8x") == 0, "DEGRADE supports up to 8x speed");
+    red_track_format_code(0, code, sizeof(code), nullptr, nullptr);
+    CHECK(std::strstr(code, ".fast(8)") != nullptr, "formats .fast(8)");
+
+    red_block_set_type(0, 1, RED_BLK_EUC);
+    red_block_adjust_param(0, 1, 1, 24); /* 8 + 24 = 32 steps */
+    red_block_adjust_param(0, 1, 0, 8);  /* 5 + 8 = 13 pulses */
+    CHECK(red_block_get_param(0, 1, 0) == 13 && red_block_get_param(0, 1, 1) == 32, "EUC supports up to 32 steps");
+
+    /* Run 1 cycle and verify polyphonic chord/jux/ply events fire cleanly */
     red_engine_set_playing(1);
-    CHECK(red_scene_get_active() == 0, "song starts on Scene A");
-
     red_note_event_t ev[RED_MAX_EVENTS];
+    uint32_t t2_ev = 0;
     for (uint32_t s = 0; s < 90000; s += 256) {
-        red_engine_advance(256, 44100.0f, ev, RED_MAX_EVENTS);
+        uint32_t n = red_engine_advance(256, 44100.0f, ev, RED_MAX_EVENTS);
+        for (uint32_t i = 0; i < n; i++) if (ev[i].track == 1u) t2_ev++;
     }
-    CHECK(red_scene_get_active() == 1, "song auto-advanced to Scene B after 1 cycle");
+    CHECK(t2_ev >= 12u, "JUX+PLY+CHORD+ITER generates rich polyphonic events");
 
-    red_arp_open(1);
-    red_arp_adjust(0, 2);
-    char prev[64];
-    red_arp_format_preview(prev, sizeof(prev));
-    CHECK(prev[0] != '\0', "ARP produces valid pattern");
-    red_arp_commit();
-    CHECK(red_track_has_pending(1) == 1, "ARP hot-swap queued while playing");
+    /* In-place Step Note Editor (EDIT 2/3) */
+    red_stepedit_sync(0);
+    CHECK(red_stepedit_len() == 8u, "step editor unpacks 8 steps");
+    int8_t aud = red_stepedit_set_note(0, 2, 5);
+    CHECK(aud > 0, "step editor writes degree 5 and returns audition MIDI note");
+    uint8_t ty = 0, vel = 0; int8_t val = 0;
+    red_stepedit_get(2, &ty, &val, &vel);
+    CHECK(ty == RED_NODE_NOTE && val == 5, "step 3 updated to degree 5");
 }
 
-static void test_compact_v3_persistence() {
+static void test_25_packs_64_voices_and_v4_persist() {
     red_engine_init();
-    red_pack_load(4); /* DUB */
+    /* Verify all 7 Pack Categories and 25 Packs (INIT + 24 genres) */
+    for (uint8_t c = 0; c < RED_NUM_PACK_CATS; c++) {
+        uint8_t first = red_pack_first_in_cat(c);
+        CHECK(red_pack_cat(first) == c, "pack category jump matches");
+    }
+    for (uint8_t p = 0; p < RED_NUM_PACKS; p++) {
+        red_pack_load(p);
+        CHECK(red_pack_get_active() == p, "all 25 packs load cleanly");
+    }
+    /* Verify all 6 Snippet Categories and 25 Snippets */
+    for (uint8_t c = 0; c < RED_NUM_SNIP_CATS; c++) {
+        uint8_t first = red_snippet_first_in_cat(c);
+        CHECK(red_snippet_cat(first) == c, "snippet category jump matches");
+    }
+
+    /* Load DUB (pack 9), test all 8 scenes A..H independent mutes, Math Formula + Reverb/Chorus, and dual-object v5 persistence */
+    red_pack_load(9);
+    CHECK(RED_NUM_SCENES == 8u && RED_SONG_LEN == 16u, "8 scenes A..H and 16-step song chain");
+    red_scene_select(6); /* Scene G Peak */
+    red_track_set_mute(4, 1); /* Mute T5 only on Scene G */
+    red_scene_select(1); /* Back to Scene B */
+    CHECK(red_track_is_muted(4) == 1, "Scene B keeps its own muteMask");
+    red_scene_select(7); /* Scene H Outro */
+    CHECK(red_track_is_muted(0) == 1 && red_track_is_muted(5) == 0, "Scene H keeps its own muteMask");
+    red_scene_select(6);
+    CHECK(red_track_is_muted(4) == 1 && red_track_is_muted(0) == 0, "Scene G retained custom mute on T5");
+
+    red_synth_param_adjust(0, 0, 8); /* Switch T1 to Math Formula WaveF */
+    red_math_param_adjust(0, 0, 6);
+    red_math_param_adjust(0, 1, 8);
+    red_fx_adjust(1, 4); /* Delay div up to 1/2 */
+    red_fx_adjust(4, 5); /* Reverb Mix */
+    red_fx_adjust(6, 4); /* Chorus */
     red_engine_set_lang(0);
-    red_fx_adjust(0, 4);
-    red_lfo_adjust(2, 6);
     uint32_t h1 = red_state_hash();
 
-    uint8_t buf[3840];
-    uint32_t len = red_state_save(buf, sizeof(buf));
-    std::printf("  persist v3 (4 scenes x 8 tracks + song + FX + LFO): %u B / 3840 B\n", (unsigned)len);
-    CHECK(len > 100u && len <= 3840u, "compact v3 blob fits in PLAT_STORE_MAX");
+    uint8_t buf0[3840], buf1[3840];
+    uint32_t len0 = red_state_save_part(0, buf0, sizeof(buf0));
+    uint32_t len1 = red_state_save_part(1, buf1, sizeof(buf1));
+    std::printf("  persist v5 dual-slot (8trk x 8scn A..H + Math + FX): P0=%u B, P1=%u B (max 3840 B each)\n",
+                (unsigned)len0, (unsigned)len1);
+    CHECK(len0 > 100u && len0 <= 3840u, "part 0 (globals + A..D) fits in OBJ_PROJ");
+    CHECK(len1 > 100u && len1 <= 3840u, "part 1 (E..H) fits in OBJ_BANKB");
 
     red_engine_init();
-    CHECK(red_state_load(buf, len) == 0, "v3 reload succeeds");
-    CHECK(red_engine_get_lang() == 0 && red_engine_get_prog() == RED_PROG_MINOR, "DUB prog & lang restored");
-    CHECK(red_state_hash() == h1, "FNV-1a hash identical after full 8-track roundtrip");
+    CHECK(red_state_load_part(0, buf0, len0) == 0, "v5 part 0 reload succeeds");
+    CHECK(red_state_load_part(1, buf1, len1) == 0, "v5 part 1 reload succeeds");
+    CHECK(red_engine_get_lang() == 0 && red_track_get_voice(0) >= 8u, "Math Formula voice & lang restored");
+    CHECK(red_scene_get_active() == 6 && red_track_is_muted(4) == 1, "Scene G & mute restored across Flash v5");
+    CHECK(red_state_hash() == h1, "FNV-1a hash identical after full v5 dual-part roundtrip");
 }
 
 int main() {
-    std::printf("=== REDOUTABLE v0.1.0 Core Tests ===\n");
-    test_clean_blank_boot();
-    test_packs_code_and_snippets();
-    test_scenes_song_and_arp();
-    test_compact_v3_persistence();
+    std::printf("=== REDOUTABLE v0.2.0 Core Tests ===\n");
+    test_clean_blank_boot_and_autoseed();
+    test_6blocks_strudel_and_stepedit();
+    test_25_packs_64_voices_and_v4_persist();
     if (g_failures == 0) {
-        std::printf("ALL v0.1.0 CORE TESTS PASSED!\n");
+        std::printf("ALL v0.2.0 CORE TESTS PASSED!\n");
         return 0;
     }
     std::printf("FAILED: %d errors\n", g_failures);

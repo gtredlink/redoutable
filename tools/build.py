@@ -42,8 +42,8 @@ SDK_SHA256 = {
     "cfg/eq_cfg_hw.bin": "41167491bffed4651750719c973d2758adeb9021a5670d02d6a53c85ed80ea7d",
 }
 
-PRODUCT = "FM-1_7000100"
-VERSION = "0.1.0"
+PRODUCT = "FM-1_7000200"
+VERSION = "0.2.0"
 
 
 def toolchain():
