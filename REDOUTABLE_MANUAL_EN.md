@@ -98,7 +98,7 @@ Every top-level button opens its view; **pressing it again** cycles through its 
 - **Write:** press `SAVE`. Overwriting a used slot asks for confirmation (`OVERWRITE SLOT n`), then a second `SAVE` within 2.5 s writes it.
 - **Delete:** inside the slot menu only, press `SEL` + `SAVE` on a used slot. After `DELETE SLOT n?`, a second `SEL` + `SAVE` within 2.5 s erases it; the live project and the boot copy are untouched.
 - **Load:** press `PLAY`. The slot is restored immediately and also becomes the boot state.
-- **Close:** `HOME` or `GLO`.
+- **Close:** `HOME`, `GLO`, or any top-level page button (`SEQ`, `EDIT`, `ENV`, `FX`, `LFO`, `ARP`, `REC`).
 - A factory-fresh REDOUTABLE starts on `SLOT 1`; after that the last saved/loaded slot is remembered.
 - In `DRAFT` and `ARP`, a **short** `SAVE` keeps its original role (commit the draft / apply the generated pattern at the next cycle); a long press still opens the slot menu.
 

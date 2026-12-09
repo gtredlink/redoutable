@@ -370,11 +370,17 @@ static void ui_input_only(void)
         g_ui.save_hold_ms    = now;
         g_ui.save_long_fired = 0;
     }
-    if (save_held && !g_ui.save_long_fired &&
-        g_ui.view != RED_VIEW_SAVE && g_ui.view != RED_VIEW_HELP &&
-        (now - g_ui.save_hold_ms >= 450u)) {
-        g_ui.save_long_fired = 1;
-        ui_open_save_menu();
+    if (save_held && !g_ui.save_long_fired) {
+        /* Another button/key during the hold means the user is navigating, not
+         * opening the slot menu: cancel the long press instead of popping it
+         * open after they already pressed HOME/SEQ/... */
+        if ((rise_btn & ~(1u << B_SAVE)) || rise_keys) {
+            g_ui.save_long_fired = 1;
+        } else if (g_ui.view != RED_VIEW_SAVE && g_ui.view != RED_VIEW_HELP &&
+                   (now - g_ui.save_hold_ms >= 450u)) {
+            g_ui.save_long_fired = 1;
+            ui_open_save_menu();
+        }
     }
     int save_short = ((fall_btn & (1u << B_SAVE)) && !g_ui.save_long_fired);
 
@@ -399,6 +405,26 @@ static void ui_input_only(void)
             return;
         }
         if (rise_btn & (1u << B_PLAY)) { ui_save_menu_load(sfr);  return; }
+        /* Every top-level page button leaves the slot menu immediately; a held
+         * SAVE cannot trap the UI here. HOME goes HOME, not back to prev_view. */
+        if (rise_btn & (1u << B_HOME)) { g_ui.view = RED_VIEW_HOME; g_ui.force_redraw = 1; return; }
+        if (rise_btn & (1u << B_SEQ))  { g_ui.view = RED_VIEW_SEQ;  g_ui.force_redraw = 1; return; }
+        if (rise_btn & (1u << B_LFO))  { g_ui.view = RED_VIEW_LFO;  g_ui.force_redraw = 1; return; }
+        if (rise_btn & (1u << B_ARP))  {
+            red_arp_open(g_ui.sel_track);
+            g_ui.view = RED_VIEW_ARP; g_ui.force_redraw = 1; return;
+        }
+        if (rise_btn & (1u << B_ENV))  { g_ui.view = RED_VIEW_ENV;  g_ui.force_redraw = 1; return; }
+        if (rise_btn & (1u << B_FX))   { g_ui.view = RED_VIEW_FX;   g_ui.force_redraw = 1; return; }
+        if (rise_btn & (1u << B_EDIT)) { g_ui.view = RED_VIEW_EDIT; g_ui.force_redraw = 1; return; }
+        if (rise_btn & (1u << B_REC)) {
+            red_draft_begin(g_ui.sel_track, 2u);
+            if (!red_engine_is_playing()) {
+                uint32_t f = irq_save(); red_engine_set_playing(1); irq_restore(f);
+            }
+            g_ui.view = RED_VIEW_DRAFT; g_ui.force_redraw = 1; return;
+        }
+        if (glo_short) { g_ui.view = RED_VIEW_GLO; g_ui.glo_page = 0; g_ui.force_redraw = 1; return; }
         int32_t dk1 = plat_enc(EN_K1);
         if (dk1) ui_save_menu_step(dk1 > 0 ? 1 : -1);
         (void)plat_enc(EN_SELECT); (void)plat_enc(EN_ALGO); (void)plat_enc(EN_PRESET);
@@ -414,10 +440,6 @@ static void ui_input_only(void)
                     g_ui.force_redraw = 1;
                 }
             }
-        }
-        if ((rise_btn & (1u << B_HOME)) || glo_short) {
-            g_ui.view = g_ui.prev_view;
-            g_ui.force_redraw = 1;
         }
         return;
     }

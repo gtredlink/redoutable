@@ -102,7 +102,7 @@ Chaque bouton principal ouvre sa vue ; **rappuyer dessus** fait défiler ses pag
 - **Écrire** : appuyez sur `SAVE`. Écraser un slot utilisé demande une confirmation (`ECRASER SLOT n`), puis un second `SAVE` sous 2,5 s.
 - **Effacer** : uniquement dans le menu des slots, appuyez sur `SEL` + `SAVE` sur un slot utilisé. Après `EFFACER SLOT n ?`, un second `SEL` + `SAVE` sous 2,5 s l'efface ; le projet live et la copie de démarrage ne sont pas touchés.
 - **Charger** : appuyez sur `PLAY`. Le slot est restauré immédiatement et devient l'état de démarrage.
-- **Fermer** : `HOME` ou `GLO`.
+- **Fermer** : `HOME`, `GLO` ou n'importe quel bouton de page (`SEQ`, `EDIT`, `ENV`, `FX`, `LFO`, `ARP`, `REC`).
 - Un REDOUTABLE neuf démarre sur `SLOT 1` ; ensuite le dernier slot sauvegardé/chargé est mémorisé.
 - En `DRAFT` et `ARP`, un **appui court** sur `SAVE` garde son rôle d'origine (valider le brouillon / appliquer le motif au cycle suivant) ; un appui long ouvre quand même le menu des slots.
 
