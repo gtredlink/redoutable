@@ -42,8 +42,10 @@ SDK_SHA256 = {
     "cfg/eq_cfg_hw.bin": "41167491bffed4651750719c973d2758adeb9021a5670d02d6a53c85ed80ea7d",
 }
 
-PRODUCT = "FM-1_7000401"
-VERSION = "0.4.1"
+# Stable identity: the Hub requires one card per FM-1_ number, so new versions
+# keep the same identity instead of deriving it from the version digits.
+PRODUCT = "FM-1_4700402"
+VERSION = "0.4.2"
 
 
 def toolchain():
@@ -288,7 +290,6 @@ def main():
         m = re.fullmatch(r"(\d{1,2})\.(\d{1,2})(?:\.(\d{1,2}))?(-[A-Za-z0-9]+)?", a.release)
         if not m:
             raise SystemExit(f"--release {a.release}: use X.Y[.Z][-suffix]")
-        PRODUCT = "FM-1_7%02d%02d%02d" % (int(m[1]), int(m[2]), int(m[3] or 0))
         VERSION = a.release.upper().replace("-", " ")
         name = f"redoutable-{a.release}.fwsc"
 

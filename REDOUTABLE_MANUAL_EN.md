@@ -1,4 +1,4 @@
-# REDOUTABLE (`v0.4.1`) — Complete User Manual (EN)
+# REDOUTABLE (`v0.4.2`) — Complete User Manual (EN)
 
 **REDOUTABLE** is a standalone **"Live-Coding by Blocks" & Mathematical Synthesis** custom firmware for the **M-VAVE FM-1**, inspired by **Strudel / TidalCycles**, **Sonic Pi**, **FoxDot**, **MusicLab**, and **Loopmaster** — completely playable on the hardware with no computer keyboard.
 
