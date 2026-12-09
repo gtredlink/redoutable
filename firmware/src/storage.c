@@ -20,7 +20,8 @@
 /* flash map, OMNI (plat.h OBJ_*): the project at 0xFC000 (Felucca's FL_GLOB), the panel calibration at
  * 0xDC000 (Felucca's user-preset area), scene banks B and C at 0x97000 and 0x99000 and the Presets saved over at
  * 0x9B000, D, E and F (v0.3) at 0x9D000, 0xDE000 and 0x9F000 / 0xFE000 (Felucca's main store,
- * above the app area our loader writes, 0x4000..0x93000). 0xE0000..0xE5000 is the update loader's staging area: no
+ * above the app area our loader writes, 0x4000..0x93000). The eight save slots (A/B pairs, two objects per slot)
+ * occupy 0xA2000..0xC1000 and the selected-slot setting 0xC2000. 0xE0000..0xE5000 is the update loader's staging area: no
  * object there (the project at 0xFC000 and F's second copy at 0xFE000 are above it, where the update loader never
  * writes: it stops at 0xFC000). The magic is X0X's, so a project is told apart by its own magic (project.c). */
 typedef struct {
@@ -52,8 +53,11 @@ static uint32_t st_crc32(const void *p, uint32_t n) { return st_crc32c(0u, p, n)
 
 static uint32_t st_sector(uint32_t obj, uint32_t copy)  /* flash offset of copy A (0) / B (1) */
 {
-    static const uint32_t BASE[OBJ_NOBJ] = {0xFC000u, 0xDC000u, 0x97000u, 0x99000u, 0x9B000u, 0x9D000u, 0xDE000u,
-                                            0x9F000u, 0xA0000u};
+    static const uint32_t BASE[OBJ_NOBJ] = {
+        0xFC000u, 0xDC000u, 0x97000u, 0x99000u, 0x9B000u, 0x9D000u, 0xDE000u, 0x9F000u, 0xA0000u,
+        0xA2000u, 0xA4000u, 0xA6000u, 0xA8000u, 0xAA000u, 0xAC000u, 0xAE000u, 0xB0000u,
+        0xB2000u, 0xB4000u, 0xB6000u, 0xB8000u, 0xBA000u, 0xBC000u, 0xBE000u, 0xC0000u,
+        0xC2000u};
     if (obj == OBJ_BANKF && copy)             /* F's second copy: the last free sector, after the project's (Felucca
                                                * keeps its FM6 bank's two copies so, 0x9F000 / 0xFE000) */
         return 0xFE000u;

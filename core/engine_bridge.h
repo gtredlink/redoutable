@@ -203,6 +203,8 @@ uint32_t red_state_save(void *dst, uint32_t max_len);
 int      red_state_load(const void *src, uint32_t len);
 uint32_t red_state_save_part(uint8_t part, void *dst, uint32_t max_len); /* part 0: Global+A..D, part 1: E..H */
 int      red_state_load_part(uint8_t part, const void *src, uint32_t len);
+int      red_state_check_part(uint8_t part, const void *src, uint32_t len); /* header only, no state change */
+int      red_state_peek_part0(const void *src, uint32_t len, uint16_t *bpm, uint8_t *pack, uint8_t *scene);
 uint32_t red_state_hash(void);
 
 #ifdef __cplusplus

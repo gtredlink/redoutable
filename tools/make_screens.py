@@ -31,7 +31,11 @@ SCENES = [
     ("lfo.png",          "260:HOME,440:PLAY,560:LFO,720:enc4:+8", 880, 920),
     ("arp-gen.png",      "260:HOME,440:ARP,640:enc2:+2", 800, 840),
     ("global.png",       "260:HOME,440-490:GLO", 660, 700),
-    ("help-fr.png",      "260:HOME,440-1000:GLO", 1040, 1080),
+    ("help-en.png",      "260:HOME,440:GLO,700-1200:GLO", 1240, 1280),
+    ("help-fr.png",      "260:HOME,440:GLO,700-1200:GLO,1240:K4:+1", 1320, 1360),
+    ("save-slots.png",   "260:HOME,440:enc2:+1,620:SAVE,840-1340:SAVE,1520:enc2:+1,1720:SAVE,1980:HOME,"
+                         "2180:enc2:+1,2380-2880:SAVE,3040:enc2:+1,3240:SAVE,3480:HOME,3680:enc2:+1,"
+                         "3880-4380:SAVE", 4450, 4550),
 ]
 
 

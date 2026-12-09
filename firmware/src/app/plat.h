@@ -51,11 +51,18 @@ int plat_store_held(void);             /* 1: a restore from USB is staged, saves
 #define PLAT_STORE_MAX 3840u           /* bytes per object */
 void *plat_store_buf(void);            /* the store's own buffer, PLAT_STORE_MAX bytes, 4-aligned: a load into it is in
                                         * place (no second copy in RAM); the next store call reuses it */
-enum { OBJ_PROJ, OBJ_PANEL, OBJ_BANKB, OBJ_BANKC, OBJ_BANKP, OBJ_BANKD, OBJ_BANKE, OBJ_BANKF, OBJ_SILLAGE, OBJ_NOBJ };
+enum { OBJ_PROJ, OBJ_PANEL, OBJ_BANKB, OBJ_BANKC, OBJ_BANKP, OBJ_BANKD, OBJ_BANKE, OBJ_BANKF, OBJ_SILLAGE,
+       OBJ_SLOT0A, OBJ_SLOT0B, OBJ_SLOT1A, OBJ_SLOT1B, OBJ_SLOT2A, OBJ_SLOT2B, OBJ_SLOT3A, OBJ_SLOT3B,
+       OBJ_SLOT4A, OBJ_SLOT4B, OBJ_SLOT5A, OBJ_SLOT5B, OBJ_SLOT6A, OBJ_SLOT6B, OBJ_SLOT7A, OBJ_SLOT7B,
+       OBJ_CFG, OBJ_NOBJ };
+#define OBJ_SLOT_A(s) ((uint32_t)OBJ_SLOT0A + 2u * (uint32_t)(s))
+#define OBJ_SLOT_B(s) ((uint32_t)OBJ_SLOT0B + 2u * (uint32_t)(s))
 /* flash: OBJ_PROJ 0xFC000, OBJ_PANEL 0xDC000, OBJ_BANKB 0x97000, OBJ_BANKC 0x99000, OBJ_BANKP 0x9B000 (the Presets
  * saved over), OBJ_BANKD 0x9D000, OBJ_BANKE 0xDE000, OBJ_BANKF 0x9F000 and 0xFE000 (its two copies apart, as
  * Felucca's FM6 bank); 2 sectors each, inside
- * Felucca's data areas; our installer writes only 0x4000..0x93000 and 0xE0000..0xE5000) */
+ * Felucca's data areas; our installer writes only 0x4000..0x93000 and 0xE0000..0xE5000.
+ * The 8 user save slots live at 0xA2000..0xC1000 (two objects each, part 0 + part 1) and the
+ * selected-slot setting at 0xC2000: well below OBJ_PANEL (0xDC000), far from the update staging. */
 
 /* audio load in % of the render budget, and xruns since boot (device: from the ISR) */
 int plat_headphones(void);              /* 1: headphones in (the speaker off) */

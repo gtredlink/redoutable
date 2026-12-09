@@ -236,7 +236,8 @@ static void fm1_main(void)
     plat_pressure_init();
     red_engine_init();
     red_synth_init();
-    red_project_load();
+    ui_init();              /* clears the UI state first ... */
+    red_project_load();     /* ... then restore state, saved_hash and the selected slot */
 
     audio_init();
     usb_start();
@@ -259,7 +260,7 @@ static void fm1_main(void)
             if (fm1_in.buttons && (fm1_ms - t_sp > 200u)) break;
         }
     }
-    ui_init();
+    g_ui.force_redraw = 1;
 
     for (;;) {
         fm1_wdt_feed();
@@ -299,6 +300,7 @@ static void fm1_main(void)
             red_engine_set_playing(0);
             ota_session();
             ui_init();
+            red_project_load();
         }
         if (usb.uboot_req)
             enter_uboot("UBOOT (USB)");

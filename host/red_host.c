@@ -173,9 +173,8 @@ static void boot(void)
 {
     red_engine_init();
     red_synth_init();
-    red_project_load();
-    lcd_fill(0, 0, RED_FB_W, RED_FB_H, 0);
     ui_init();
+    red_project_load();     /* after ui_init: keeps saved_hash and the selected slot */
 }
 
 static uint32_t red_master_q12;

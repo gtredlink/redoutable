@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 gtredlink — REDOUTABLE firmware for M-VAVE FM-1
  * v0.2.0 Input Handler:
- * - SEL = Pure SHIFT (SEL+BOT 1..8 Mute, SEL+PRESET/ALGO Categories & Math Bank, SEL+OCT Octave)
- * - Long-press GLO (>= 420 ms) = Context-Aware Bilingual ROM Help (8 cards)
+ * - SEL = Pure SHIFT (SEL+BOT 1..8 Mute, PRESET Styles, ALGO packs, SEL+ALGO BPM/Math Bank, SEL+OCT Octave)
+ * - Long-press GLO (>= 420 ms) = Context-Aware Bilingual ROM Help (10 cards)
  * - Multi-page numbered tabs: EDIT 1/3..3/3, ENV 1/2..2/2, FX 1/2..2/2, GLO 1/2..2/2
  * - Tempo (BPM) in GLO 1/2 K1 (+ SEL+ALGO quick shortcut); ALGO in EDIT 1/3 = Strudel Functions!
  * - Zero-flicker hardware LEDs: strictly 0 / 128 / 255 PWM levels! */
@@ -53,6 +53,8 @@ static void ui_init(void)
     g_ui.sel_track   = 1;
     g_ui.sel_slot    = 1;
     g_ui.snippet_idx = 1;
+    g_ui.save_confirm = 0xFFu;
+    g_ui.save_delete  = 0xFFu;
     g_ui.force_redraw = 1;
     palette_set(2);
     red_sync_synth_params();
@@ -63,16 +65,17 @@ static void ui_init(void)
 static uint8_t help_page_for_view(uint8_t view)
 {
     switch ((red_view_t)view) {
-    case RED_VIEW_HOME:     return 0;
-    case RED_VIEW_SEQ:      return 1;
+    case RED_VIEW_HOME:     return 2;   /* HOME-specific card */
+    case RED_VIEW_SEQ:      return 3;
     case RED_VIEW_EDIT:
-    case RED_VIEW_STEPEDIT: return 2;
-    case RED_VIEW_DRAFT:    return 3;
-    case RED_VIEW_ENV:      return 4;
+    case RED_VIEW_STEPEDIT: return 4;
+    case RED_VIEW_DRAFT:    return 5;
+    case RED_VIEW_ENV:      return 6;
     case RED_VIEW_FX:
-    case RED_VIEW_LFO:      return 5;
-    case RED_VIEW_ARP:      return 6;
-    case RED_VIEW_GLO:      return 7;
+    case RED_VIEW_LFO:      return 7;
+    case RED_VIEW_ARP:      return 8;
+    case RED_VIEW_SAVE:     return 10;  /* save-slot card */
+    case RED_VIEW_GLO:      return 0;   /* general notation + quick start, only from GLO */
     default:                return 0;
     }
 }
@@ -136,12 +139,118 @@ static void ui_trigger_test(int fr)
     }
 }
 
+static void ui_slot_label(char *buf, uint32_t cap, uint8_t slot)
+{
+    char *p = r_cpy(buf, buf + cap - 1u, "SLOT ");
+    r_int(p, buf + cap - 1u, (int32_t)slot + 1);
+}
+
 static void ui_do_flash_save(int fr)
 {
-    int rc = red_project_save();
-    if (rc == 0)      red_ui_toast(fr ? "PROJET SAUVEGARDE" : "PROJECT SAVED", 1200);
-    else if (rc == 1) red_ui_toast(fr ? "DEJA SAUVEGARDE" : "ALREADY SAVED", 900);
-    else              red_ui_toast(fr ? "ERR FLASH SAVE" : "FLASH SAVE ERR", 1200);
+    uint8_t slot = (uint8_t)(g_ui.save_slot % RED_SAVE_SLOTS);
+    int rc = red_save_current(slot);
+    char sb[12];
+    ui_slot_label(sb, sizeof sb, slot);
+    if (rc == 0)      ui_toast2(sb, fr ? " SAUVE" : " SAVED", 1200);
+    else if (rc == 1) ui_toast2(sb, fr ? " DEJA" : " SAVED", 900);
+    else              ui_toast2(fr ? "ERR FLASH " : "FLASH ERR ", sb, 1300);
+    g_ui.force_redraw = 1;
+}
+
+static void ui_open_save_menu(void)
+{
+    if (g_ui.view != RED_VIEW_SAVE) g_ui.prev_view = g_ui.view;
+    g_ui.view = RED_VIEW_SAVE;
+    g_ui.save_confirm = 0xFFu;
+    g_ui.save_delete  = 0xFFu;
+    red_slots_scan();
+    g_ui.force_redraw = 1;
+}
+
+static void ui_save_menu_step(int dir)
+{
+    int s = (int)g_ui.save_slot + (dir > 0 ? 1 : -1);
+    if (s < 0) s = (int)RED_SAVE_SLOTS - 1;
+    if (s >= (int)RED_SAVE_SLOTS) s = 0;
+    g_ui.save_slot = (uint8_t)s;
+    g_ui.save_confirm = 0xFFu;
+    g_ui.save_delete  = 0xFFu;
+    g_ui.force_redraw = 1;
+}
+
+static void ui_save_menu_write(int fr)
+{
+    uint8_t slot = (uint8_t)(g_ui.save_slot % RED_SAVE_SLOTS);
+    uint32_t now = plat_ms();
+    char sb[12];
+    ui_slot_label(sb, sizeof sb, slot);
+    if ((g_ui.save_used & (uint8_t)(1u << slot)) &&
+        !(g_ui.save_confirm == slot && (int32_t)(g_ui.save_confirm_until_ms - now) > 0)) {
+        g_ui.save_confirm = slot;
+        g_ui.save_delete  = 0xFFu;
+        g_ui.save_confirm_until_ms = now + 2500u;
+        ui_toast2(fr ? "ECRASER " : "OVERWRITE ", sb, 1500);
+        g_ui.force_redraw = 1;
+        return;
+    }
+    int rc = red_save_current(slot);
+    g_ui.save_confirm = 0xFFu;
+    g_ui.save_delete  = 0xFFu;
+    red_slots_scan();
+    if (rc == 0)      ui_toast2(fr ? "SAUVE " : "SAVED ", sb, 1200);
+    else if (rc == 1) ui_toast2(sb, fr ? " DEJA" : " SAVED", 900);
+    else              ui_toast2(fr ? "ERR FLASH " : "FLASH ERR ", sb, 1300);
+    g_ui.force_redraw = 1;
+}
+
+static void ui_save_menu_delete(int fr)
+{
+    uint8_t slot = (uint8_t)(g_ui.save_slot % RED_SAVE_SLOTS);
+    uint32_t now = plat_ms();
+    char sb[12];
+    ui_slot_label(sb, sizeof sb, slot);
+    if (!(g_ui.save_used & (uint8_t)(1u << slot))) {
+        red_ui_toast(fr ? "SLOT VIDE" : "SLOT EMPTY", 1000);
+        g_ui.force_redraw = 1;
+        return;
+    }
+    if (!(g_ui.save_delete == slot && (int32_t)(g_ui.save_delete_until_ms - now) > 0)) {
+        g_ui.save_delete = slot;
+        g_ui.save_delete_until_ms = now + 2500u;
+        g_ui.save_confirm = 0xFFu;
+        ui_toast2(fr ? "EFFACER " : "DELETE ", sb, 1500);
+        g_ui.force_redraw = 1;
+        return;
+    }
+    int rc = red_slot_erase(slot);
+    g_ui.save_delete = 0xFFu;
+    red_slots_scan();
+    if (rc == 0) ui_toast2(fr ? "EFFACE " : "DELETED ", sb, 1200);
+    else         ui_toast2(fr ? "ERR EFFACER " : "DELETE ERR ", sb, 1300);
+    g_ui.force_redraw = 1;
+}
+
+static void ui_save_menu_load(int fr)
+{
+    uint8_t slot = (uint8_t)(g_ui.save_slot % RED_SAVE_SLOTS);
+    char sb[12];
+    ui_slot_label(sb, sizeof sb, slot);
+    if (!(g_ui.save_used & (uint8_t)(1u << slot))) {
+        red_ui_toast(fr ? "SLOT VIDE" : "SLOT EMPTY", 1000);
+        g_ui.force_redraw = 1;
+        return;
+    }
+    int rc = red_slot_load(slot);
+    if (rc == 0) {
+        int lfr = (red_engine_get_lang() != 0);
+        ui_toast2(lfr ? "CHARGE " : "LOADED ", sb, 1200);
+    } else {
+        red_ui_toast(fr ? "ERR LECTURE SLOT" : "SLOT LOAD ERR", 1300);
+    }
+    g_ui.save_confirm = 0xFFu;
+    g_ui.save_delete  = 0xFFu;
+    red_slots_scan();
+    g_ui.force_redraw = 1;
 }
 
 static void ui_shift_bank(void)
@@ -173,22 +282,37 @@ static void ui_select_scene(uint8_t sc, int fr)
               playing ? " (NEXT)" : "", 950);
 }
 
-static void ui_load_pack(uint8_t pk, int cat_jump)
+static void ui_load_pack(uint8_t pk)
 {
     uint32_t f = irq_save();
     red_pack_load(pk);
     irq_restore(f);
     red_sync_synth_params();
-    if (cat_jump) {
-        ui_toast3(red_pack_cat_name(red_pack_cat(pk)), ": ", red_pack_name(pk), 1200);
-    } else {
-        ui_toast3("[", red_pack_cat_name(red_pack_cat(pk)), "] ", 1);
-        char b[28];
-        char *p = r_cpy(b, b + 27, red_pack_cat_name(red_pack_cat(pk)));
-        p = r_cpy(p, b + 27, " / ");
-        r_cpy(p, b + 27, red_pack_name(pk));
-        red_ui_toast(b, 1150);
-    }
+    /* One notification for both axes: STYLE / PACK, whatever moved (PRESET, ALGO or K1).
+     * No hidden second toast with a different format. */
+    char b[28];
+    char *p = r_cpy(b, b + 27, red_pack_cat_name(red_pack_cat(pk)));
+    p = r_cpy(p, b + 27, " / ");
+    r_cpy(p, b + 27, red_pack_name(pk));
+    red_ui_toast(b, 1100);
+}
+
+/* HOME: PRESET steps the 12 styles, ALGO/K1 step the 6 packs inside the current style.
+ * Keeping the two axes separate is what makes the left encoder a genre choice and the right one a fine
+ * variation, instead of both walking the same 72-pack list. */
+static void ui_pack_step_cat(int dir)
+{
+    int cat = ((int)red_pack_cat(red_pack_get_active()) + dir) % (int)RED_NUM_PACK_CATS;
+    if (cat < 0) cat += (int)RED_NUM_PACK_CATS;
+    ui_load_pack(red_pack_first_in_cat((uint8_t)cat));
+}
+static void ui_pack_step_fine(int dir)
+{
+    /* ALGO/K1 walk the 72 packs in order: after the sixth pack of a style comes the first pack of
+     * the next style, then INIT wraps around. PRESET remains the fast style jump. */
+    int pk = ((int)red_pack_get_active() + dir) % (int)RED_NUM_PACKS;
+    if (pk < 0) pk += (int)RED_NUM_PACKS;
+    ui_load_pack((uint8_t)pk);
 }
 
 static void ui_input_only(void)
@@ -239,24 +363,109 @@ static void ui_input_only(void)
     }
     int glo_short = ((fall_btn & (1u << B_GLO)) && !g_ui.glo_long_fired);
 
+    /* ---- Long-press SAVE (>= 450 ms): 8-slot save/load menu from any page.
+     * A short press keeps the page's own SAVE role (quick-save, DRAFT commit, ARP apply). ---- */
+    int save_held = ((btn & (1u << B_SAVE)) != 0);
+    if (rise_btn & (1u << B_SAVE)) {
+        g_ui.save_hold_ms    = now;
+        g_ui.save_long_fired = 0;
+    }
+    if (save_held && !g_ui.save_long_fired) {
+        /* Another button/key during the hold means the user is navigating, not
+         * opening the slot menu: cancel the long press instead of popping it
+         * open after they already pressed HOME/SEQ/... */
+        if ((rise_btn & ~(1u << B_SAVE)) || rise_keys) {
+            g_ui.save_long_fired = 1;
+        } else if (g_ui.view != RED_VIEW_SAVE && g_ui.view != RED_VIEW_HELP &&
+                   (now - g_ui.save_hold_ms >= 450u)) {
+            g_ui.save_long_fired = 1;
+            ui_open_save_menu();
+        }
+    }
+    int save_short = ((fall_btn & (1u << B_SAVE)) && !g_ui.save_long_fired);
+
+    /* ==================== SAVE / LOAD SLOTS ==================== */
+    if (g_ui.view == RED_VIEW_SAVE) {
+        int sfr = (red_engine_get_lang() != 0);
+        if (g_ui.save_confirm != 0xFFu && (int32_t)(g_ui.save_confirm_until_ms - now) <= 0) {
+            g_ui.save_confirm = 0xFFu;
+            g_ui.force_redraw = 1;
+        }
+        if (g_ui.save_delete != 0xFFu && (int32_t)(g_ui.save_delete_until_ms - now) <= 0) {
+            g_ui.save_delete = 0xFFu;
+            g_ui.force_redraw = 1;
+        }
+        if (rise_btn & (1u << B_SAVE)) {
+            if (sel_held) {
+                g_ui.sel_combo_used = 1;
+                ui_save_menu_delete(sfr);
+            } else {
+                ui_save_menu_write(sfr);
+            }
+            return;
+        }
+        if (rise_btn & (1u << B_PLAY)) { ui_save_menu_load(sfr);  return; }
+        /* Every top-level page button leaves the slot menu immediately; a held
+         * SAVE cannot trap the UI here. HOME goes HOME, not back to prev_view. */
+        if (rise_btn & (1u << B_HOME)) { g_ui.view = RED_VIEW_HOME; g_ui.force_redraw = 1; return; }
+        if (rise_btn & (1u << B_SEQ))  { g_ui.view = RED_VIEW_SEQ;  g_ui.force_redraw = 1; return; }
+        if (rise_btn & (1u << B_LFO))  { g_ui.view = RED_VIEW_LFO;  g_ui.force_redraw = 1; return; }
+        if (rise_btn & (1u << B_ARP))  {
+            red_arp_open(g_ui.sel_track);
+            g_ui.view = RED_VIEW_ARP; g_ui.force_redraw = 1; return;
+        }
+        if (rise_btn & (1u << B_ENV))  { g_ui.view = RED_VIEW_ENV;  g_ui.force_redraw = 1; return; }
+        if (rise_btn & (1u << B_FX))   { g_ui.view = RED_VIEW_FX;   g_ui.force_redraw = 1; return; }
+        if (rise_btn & (1u << B_EDIT)) { g_ui.view = RED_VIEW_EDIT; g_ui.force_redraw = 1; return; }
+        if (rise_btn & (1u << B_REC)) {
+            red_draft_begin(g_ui.sel_track, 2u);
+            if (!red_engine_is_playing()) {
+                uint32_t f = irq_save(); red_engine_set_playing(1); irq_restore(f);
+            }
+            g_ui.view = RED_VIEW_DRAFT; g_ui.force_redraw = 1; return;
+        }
+        if (glo_short) { g_ui.view = RED_VIEW_GLO; g_ui.glo_page = 0; g_ui.force_redraw = 1; return; }
+        int32_t dk1 = plat_enc(EN_K1);
+        if (dk1) ui_save_menu_step(dk1 > 0 ? 1 : -1);
+        (void)plat_enc(EN_SELECT); (void)plat_enc(EN_ALGO); (void)plat_enc(EN_PRESET);
+        (void)plat_enc(EN_K2); (void)plat_enc(EN_K3); (void)plat_enc(EN_K4);
+        if (rise_keys) {
+            for (uint32_t k = 0; k < NKEYS; k++) {
+                if (!(rise_keys & (1u << k))) continue;
+                int b = key_to_bot(k);
+                if (b >= 0 && b < (int)RED_SAVE_SLOTS) {
+                    g_ui.save_slot = (uint8_t)b;
+                    g_ui.save_confirm = 0xFFu;
+                    g_ui.save_delete  = 0xFFu;
+                    g_ui.force_redraw = 1;
+                }
+            }
+        }
+        return;
+    }
+
     /* ==================== HELP VIEW ==================== */
     if (g_ui.view == RED_VIEW_HELP) {
-        int32_t ds = plat_enc(EN_SELECT);
-        if (ds || (rise_btn & (1u << B_OCTUP)) || (rise_btn & (1u << B_OCTDN))) {
-            int delta = ds ? (ds > 0 ? 1 : -1) : ((rise_btn & (1u << B_OCTUP)) ? 1 : -1);
-            int p = (int)g_ui.help_page + delta;
+        /* Help from the current page: K1 turns the pages, K4 switches EN/FR. */
+        int32_t dk1 = plat_enc(EN_K1);
+        if (dk1) {
+            int p = (int)g_ui.help_page + (dk1 > 0 ? 1 : -1);
             if (p < 0) p = (int)RED_HELP_PAGES - 1;
             if (p >= (int)RED_HELP_PAGES) p = 0;
             g_ui.help_page = (uint8_t)p;
+            g_ui.force_redraw = 1;
         }
-        int32_t dk1 = plat_enc(EN_K1);
-        if (dk1) red_engine_set_lang(dk1 > 0 ? 1u : 0u);
+        int32_t dk4 = plat_enc(EN_K4);
+        if (dk4) {
+            red_engine_set_lang(dk4 > 0 ? 1u : 0u);
+            g_ui.force_redraw = 1;
+        }
         if ((rise_btn & (1u << B_HOME)) || glo_short || sel_short) {
             g_ui.view = g_ui.prev_view;
             g_ui.force_redraw = 1;
         }
-        (void)plat_enc(EN_ALGO); (void)plat_enc(EN_PRESET);
-        (void)plat_enc(EN_K2); (void)plat_enc(EN_K3); (void)plat_enc(EN_K4);
+        (void)plat_enc(EN_SELECT); (void)plat_enc(EN_ALGO); (void)plat_enc(EN_PRESET);
+        (void)plat_enc(EN_K2); (void)plat_enc(EN_K3);
         return;
     }
 
@@ -275,7 +484,7 @@ static void ui_input_only(void)
             red_ui_toast(fr ? "ANNULE" : "CANCELLED", 850);
             return;
         }
-        if (rise_btn & (1u << B_SAVE)) {
+        if (save_short) {
             uint8_t dt = di.track;
             uint32_t f = irq_save();
             red_draft_commit();
@@ -388,8 +597,9 @@ static void ui_input_only(void)
         }
     }
 
-    /* SAVE button */
-    if (rise_btn & (1u << B_SAVE)) {
+    /* SAVE button: short press = quick-save to the selected slot.
+     * Long press opened the 8-slot menu above; ARP keeps its pattern commit. */
+    if (save_short) {
         if (g_ui.view == RED_VIEW_ARP) {
             red_arp_cfg_t a; red_arp_get(&a);
             uint32_t f = irq_save(); red_arp_commit(); irq_restore(f);
@@ -437,30 +647,25 @@ static void ui_input_only(void)
     case RED_VIEW_HOME: {
         int32_t d0 = plat_enc(EN_K1), d1 = plat_enc(EN_K2), d2 = plat_enc(EN_K3), d3 = plat_enc(EN_K4);
         int32_t dp = plat_enc(EN_PRESET), da = plat_enc(EN_ALGO);
-        int32_t pack_d = d0 ? d0 : dp;
-        if (pack_d) {
-            if (sel_held) {
-                /* SEL + PRESET/K1: jump across Big Pack Categories (INIT -> CLUB -> CHILL -> BASS -> RETRO -> WORLD -> IDM)! */
-                g_ui.sel_combo_used = 1;
-                int cat = ((int)red_pack_cat(red_pack_get_active()) + (pack_d > 0 ? 1 : -1)) % (int)RED_NUM_PACK_CATS;
-                if (cat < 0) cat += (int)RED_NUM_PACK_CATS;
-                ui_load_pack(red_pack_first_in_cat((uint8_t)cat), 1);
-            } else {
-                int pk = ((int)red_pack_get_active() + (pack_d > 0 ? 1 : -1)) % (int)RED_NUM_PACKS;
-                if (pk < 0) pk += (int)RED_NUM_PACKS;
-                ui_load_pack((uint8_t)pk, 0);
-            }
+        if (dp) {
+            /* PRESET = the 12 styles (INIT, CLUB, CHILL, ...), one click each. SEL only marks the
+             * combo so releasing it does not open EDIT; there is no hidden second style shortcut. */
+            if (sel_held) g_ui.sel_combo_used = 1;
+            else ui_pack_step_cat(dp > 0 ? 1 : -1);
+        }
+        if (d0) {
+            /* K1 = the same visible pack axis as ALGO, crossing styles at the end. */
+            if (sel_held) g_ui.sel_combo_used = 1;
+            else ui_pack_step_fine(d0 > 0 ? 1 : -1);
         }
         if (da) {
-            /* On HOME, ALGO also jumps Big Categories (or SEL+ALGO adjusts BPM) */
+            /* ALGO = the six packs inside the current style; SEL+ALGO keeps the tempo shortcut. */
             if (sel_held) {
                 g_ui.sel_combo_used = 1;
                 uint32_t f = irq_save(); red_engine_set_bpm(red_engine_get_bpm() + (float)da); irq_restore(f);
                 red_sync_synth_params();
             } else {
-                int cat = ((int)red_pack_cat(red_pack_get_active()) + (da > 0 ? 1 : -1)) % (int)RED_NUM_PACK_CATS;
-                if (cat < 0) cat += (int)RED_NUM_PACK_CATS;
-                ui_load_pack(red_pack_first_in_cat((uint8_t)cat), 1);
+                ui_pack_step_fine(da > 0 ? 1 : -1);
             }
         }
         if (d1) {
@@ -528,13 +733,10 @@ static void ui_input_only(void)
                 if (!(rise_keys & (1u << k))) continue;
                 int b = key_to_bot(k), tp = key_to_top(k);
                 if (tp >= 0 && tp < (int)RED_NUM_SCENES) {
-                    if (sel_held) {
-                        g_ui.sel_combo_used = 1;
-                        uint32_t f = irq_save(); red_scene_copy(red_scene_get_active(), (uint8_t)tp); irq_restore(f);
-                        ui_toast2(fr ? "COPIE -> " : "COPIED -> ", R_SC_CHAR[tp], 1050);
-                    } else {
-                        ui_select_scene((uint8_t)tp, fr);
-                    }
+                    /* No scene-copy shortcut: the song chain stores the scene letter per step,
+                     * and K4 sets that letter case by case. */
+                    if (sel_held) g_ui.sel_combo_used = 1;
+                    ui_select_scene((uint8_t)tp, fr);
                 } else if (b >= 0 && b < 8) {
                     if (sel_held) { g_ui.sel_combo_used = 1; ui_toggle_mute((uint8_t)b, fr); }
                     else          { g_ui.sel_track = (uint8_t)b; }
@@ -949,6 +1151,12 @@ static void ui_update_leds(void)
         kled[K_BOT[a.style & 7u]] = 255;
         kled[K_BOT[8u + (g_ui.sel_track & 7u)]] = 255;
         kled[K_TOP[9]] = 255;
+    } else if (g_ui.view == RED_VIEW_SAVE) {
+        bled[B_SAVE] = 255;
+        bled[B_PLAY] = (g_ui.save_used & (uint8_t)(1u << g_ui.save_slot)) ? 128 : 0;
+        for (uint8_t s = 0; s < RED_SAVE_SLOTS; s++)
+            kled[K_BOT[s]] = (s == g_ui.save_slot) ? 255
+                            : ((g_ui.save_used >> s) & 1u) ? 128 : 0;
     } else {
         int sel_shift = ((g_ui.prev_btn & (1u << B_SEL)) != 0);
         for (uint8_t t = 0; t < RED_NUM_TRACKS; t++) {
