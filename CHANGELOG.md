@@ -2,10 +2,10 @@
 
 All notable changes to **REDOUTABLE** follow [Semantic Versioning](https://semver.org/) starting at `v0.0.1`.
 
-## [0.4.1] — 2026-12-08
+## [0.4.1] — 2026-12-09
 
 ### Added
-- **8 project save slots:** short `SAVE` quick-saves to the selected slot; holding `SAVE` (≥ 0.45 s) opens an 8-slot browser with pack/scene/BPM metadata. `K1` or White `1–8` picks a slot, `SAVE` writes (second press confirms overwrite), `SEL`+`SAVE` deletes (second press confirms), `PLAY` loads, `HOME`/`GLO` closes. The selected slot is remembered, a fresh unit starts on `SLOT 1`, and a short `SAVE` keeps the `DRAFT`/`ARP` hot-swap while a long press still opens the slots. The boot copy is kept in sync on every save/load.
+- **8 project save slots:** short `SAVE` quick-saves to the selected slot; holding `SAVE` (≥ 0.45 s) opens an 8-slot browser with pack/scene/BPM metadata. `K1` or White `1–8` picks a slot, `SAVE` writes (second press confirms overwrite), `SEL`+`SAVE` deletes (second press confirms), `PLAY` loads, and `HOME`, `GLO` or any top-level page button closes. The selected slot is remembered, a fresh unit starts on `SLOT 1`, and a short `SAVE` keeps the `DRAFT`/`ARP` hot-swap while a long press still opens the slots. The boot copy is kept in sync on every save/load.
 
 ### Changed
 - **HOME pack navigation, one axis per encoder:** `PRESET` now steps the **12 Styles** (`INIT`, `CLUB`, `CHILL`, …, `LIVE`), while `ALGO` (or `K1`) walks the **72 packs in order**, continuing into the next Style after the sixth pack. `SEL + ALGO` keeps the quick BPM shortcut; there is no hidden SEL+PRESET/K1 style shortcut. The old behaviour walked both encoders through the same 72-pack list, which made fine selection awkward.
@@ -17,6 +17,8 @@ All notable changes to **REDOUTABLE** follow [Semantic Versioning](https://semve
 - **Coherent HOME toast:** every pack change (PRESET style, ALGO/K1 fine pack) now shows one `STYLE / PACK` notification at the top, for 1.1 s. The old duplicate 1 ms `[STYLE]` flash and the different `STYLE: PACK` format are gone.
 - **Default language is English:** a fresh REDOUTABLE boots in `EN`; `GLO 2/2 K1` still switches to French, and the choice is saved.
 
+### Fixed
+- **SAVE menu exit:** every top-level page button (`HOME`, `SEQ`, `EDIT`, `ENV`, `FX`, `LFO`, `ARP`, `REC`) now leaves the slot menu immediately; previously only `HOME`/`GLO` were handled, so `SEQ`/`EDIT`/etc. could feel stuck. Pressing another button during the `SAVE` hold also cancels the menu instead of opening it late.
 
 ## [0.4.0] — 2026-12-08
 
