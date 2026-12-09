@@ -5,7 +5,7 @@
 #include <stdint.h>
 
 #ifndef RED_VERSION
-#define RED_VERSION "0.4.1"
+#define RED_VERSION "0.4.2"
 #endif
 
 #define RED_SAVE_SLOTS 8u

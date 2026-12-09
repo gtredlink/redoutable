@@ -1,4 +1,4 @@
-# REDOUTABLE (`v0.4.1`)
+# REDOUTABLE (`v0.4.2`)
 
 > **Try it online:** [website](https://gtredlink.github.io/) · [native browser demo](https://gtredlink.github.io/redoutable-demo/) · [downloads](https://gtredlink.github.io/#firmwares)
 
@@ -12,9 +12,9 @@
 
 ---
 
-## Real Hardware Emulator Screenshots (`v0.4.1`)
+## Real Hardware Emulator Screenshots (`v0.4.2`)
 
-| Boot Splashscreen (`v0.4.1`) | Global Live Code (`HOME`) | Dynamic 12-Block Chain (`EDIT 1/3`) |
+| Boot Splashscreen (`v0.4.2`) | Global Live Code (`HOME`) | Dynamic 12-Block Chain (`EDIT 1/3`) |
 | :---: | :---: | :---: |
 | ![Boot Splash](docs/screens/splash.png) | ![Global Live Code](docs/screens/main.png) | ![12-Block Pipeline](docs/screens/edit-blocks.png) |
 
@@ -111,13 +111,13 @@
 ### 3. Build FM-1 Firmware Package (`.fwsc`)
 Requires Linux x86-64, Python 3 + Pillow, JieLi `pi32v2` toolchain (`~/.jieli/toolchain`), and AC79 SDK (`~/fw-AC79_AIoT_SDK`).
 ```bash
-./build.sh --release 0.4.1
+./build.sh --release 0.4.2
 ```
 Automatically enforces **zero `double`**, **zero heap allocation (`malloc`/`new`)**, and **`firmware/hal/`-only MMIO isolation**.
 
 ### 4. Flash to M-VAVE FM-1 (Linux)
 ```bash
-m-flasher flash build/redoutable-0.4.1.fwsc
+m-flasher flash build/redoutable-0.4.2.fwsc
 ```
 > Hold **`OCT-` + `OCT+`** for 5 seconds on REDOUTABLE to enter `UBOOT` update mode.
 

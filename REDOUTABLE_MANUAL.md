@@ -1,4 +1,4 @@
-# REDOUTABLE (`v0.4.1`) — Manuel Utilisateur Complet (FR)
+# REDOUTABLE (`v0.4.2`) — Manuel Utilisateur Complet (FR)
 
 **REDOUTABLE** est un firmware autonome de **« Live-Coding par Blocs » & Synthèse Mathématique** pour le **M-VAVE FM-1**, inspiré de **Strudel / TidalCycles**, **Sonic Pi**, **FoxDot**, **MusicLab** et **Loopmaster** — intégralement jouable sur le boîtier (sans clavier d'ordinateur).
 

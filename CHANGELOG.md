@@ -2,6 +2,11 @@
 
 All notable changes to **REDOUTABLE** follow [Semantic Versioning](https://semver.org/) starting at `v0.0.1`.
 
+## [0.4.2] — 2026-12-09
+
+### Fixed
+- **Firmware identity:** moved Redoutable to the free, stable Hub identity `FM-1_4700402`. The previous `FM-1_7000401` fell inside another card's range, so the Firmware Hub refused it. No project, save-slot or audio data changes; future versions keep the same identity.
+
 ## [0.4.1] — 2026-12-09
 
 ### Added
