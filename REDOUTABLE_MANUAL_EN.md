@@ -70,7 +70,7 @@ Every top-level button opens its view; **pressing it again** cycles through its 
 ![64 Voices 1/2](docs/screens/env-voices.png) ![Math Sculpt 2/2](docs/screens/env-math.png)
 
 - **`ENV 1/2`**: **Bank 1 (`1..8`)** = 32 Classic Synth & Drum engines; **`SEL` Shift → Bank 2 (`9..16`)** = **32 Pure Mathematical Formulas** (`WaveF`, `Phase`, `Karpl`, `RingM`, `AddHv`, `SyncS`, `Formt`, `ByteB` + `FMDrM`, `Modal`, `Glitc`, `ZapDr`, `Sub8M`, `Metal`, `WoodM`, `Noise`).
-- **`ENV 2/2` (`MATH SCULPT`)**: live formula equation + 4 sculptable per-track parameters (`K1 MOD`, `K2 FOLD`, `K3 P-ENV`, `K4 NOISE/SUB`) saved in Flash `v5`.
+- **`ENV 2/2` (`MATH SCULPT`)**: live formula equation + 4 sculptable per-track parameters (`K1 MOD`, `K2 FOLD`, `K3 P-ENV`, `K4 NOISE/SUB`) saved in Flash `v6`.
 
 ---
 

@@ -55,7 +55,7 @@
   - Applying a function on an empty `INIT` track automatically seeds a musical starter motif (`AUTO+`) so you hear results right away!
 - **8 Independent Scenes (`A..H`) & 16-Step Song Arranger (`SEQ`)**:
   - 8 full scenes (`A` Intro, `B` Groove, `C` Break, `D` Drop, `E` Rhythm, `F` Melo, `G` Peak, `H` Outro), each retaining its own per-track mutes, patterns, and 6-block pipelines.
-  - Launch any scene `A..H` in 1 tap with **Black `1–8`** on `HOME` or `SEQ`, set each song step’s scene letter with **`K4`**, and chain up to **16 song steps** (`1..16` bars per step) saved across dual Flash slots (`v5`).
+  - Launch any scene `A..H` in 1 tap with **Black `1–8`** on `HOME` or `SEQ`, set each song step’s scene letter with **`K4`**, and chain up to **16 song steps** (`1..16` bars per step) saved across dual Flash objects (`v6`).
 - **8 Project Save Slots (`SAVE` / long-press `SAVE`)**:
   - **Short `SAVE`** quick-saves the complete project to the **currently selected slot** and refreshes the boot copy; the toast confirms `SLOT n SAVED`.
   - **Hold `SAVE` (≥ 0.45 s)** opens the 8-slot browser: `K1` or White `1–8` picks a slot, `SAVE` writes (a second press confirms overwrite), `SEL` + `SAVE` deletes (a second press confirms), `PLAY` loads it, and `HOME`, `GLO` or any top-level page button (`SEQ`, `EDIT`, `ENV`, `FX`, `LFO`, `ARP`) closes. Used slots show their pack, scene and BPM; in `DRAFT` / `ARP`, a **short** `SAVE` keeps its hot-swap role, while a long press still opens the slots.
@@ -67,7 +67,7 @@
 - **64 Synthesis Engines = 32 Classic Voices + 32 Sculptable Mathematical Formulas (`ENV 1/2` & `ENV 2/2`)**:
   - **Bank 1 (`1..8`)**: 32 classic Bass, Pluck/Pad, Lead, and Drum engines.
   - **Bank 2 (`9..16`, `SEL` Shift in `ENV`)**: **8 Melodic Math Formulas** (`WaveF` Chebyshev wavefolder, `Phase` distortion, `Karpl` Karplus-Strong, `RingM` ring mod, `AddHv` additive, `SyncS` hard sync, `Formt` VOSIM vocal formant, `ByteB` bytebeat) + **8 Percussive Math Formulas** (`FMDrM`, `Modal`, `Glitc`, `ZapDr`, `Sub8M`, `Metal`, `WoodM`, `Noise`).
-  - Press `ENV` again for **`ENV 2/2: MATH SCULPT`** to sculpt `MOD/RATIO`, `FOLD/SHAPE`, `PITCH-ENV`, and `NOISE/SUB` per track — saved directly in Flash `v5`!
+  - Press `ENV` again for **`ENV 2/2: MATH SCULPT`** to sculpt `MOD/RATIO`, `FOLD/SHAPE`, `PITCH-ENV`, and `NOISE/SUB` per track — saved directly in Flash `v6`!
 - **Dual-Page Master FX (`FX 1/2` & `FX 2/2`) & 6-Target Cyclic LFO**:
   - **`FX 1/2`**: Cycle-synced **Stereo Ping-Pong Delay** (`1/16..1/2`, 8 divisions) + **Master DJ Filter (LP/HP)** + **Bitcrush/Drive**.
   - **`FX 2/2`**: **Stereo Lush Schroeder Reverb** (`REV`, `SIZE`) + **Stereo BBD Chorus** (`CHOR`) + **Analog Punch** (`PNCH`).
