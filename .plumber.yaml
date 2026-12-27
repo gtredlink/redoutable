@@ -1,0 +1,16 @@
+version: "2.0"
+extends: "plumber:default"
+
+github:
+  controls:
+    # Solo repository without GitHub branch/tag rulesets yet; re-enable once rulesets are configured.
+    branchMustBeProtected:
+      enabled: false
+    tagMustBeProtected:
+      enabled: false
+
+    githubActionMustComeFromAuthorizedSources:
+      includePlumberDefaults: true
+      trustedGithubActions:
+        - zvenson/fm1-build
+        - softprops/action-gh-release
